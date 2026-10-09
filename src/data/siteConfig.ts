@@ -75,6 +75,21 @@ export interface FeatureFlags {
   stories: boolean;
 }
 
+export interface StoryChapter {
+  n: string;
+  title: string;
+  text: string;
+  image?: string;
+}
+
+export interface StoriesConfig {
+  label: string;
+  title: string;
+  intro: string;
+  chapters: StoryChapter[];
+  closing: string;
+}
+
 export interface SiteConfig {
   fullName: string;
   avatarImage: string;
@@ -153,7 +168,9 @@ export interface SiteConfig {
     };
     portrait: string;
   };
+  stories: StoriesConfig;
 }
+
 
 
 const projectsData: Project[] = [
@@ -463,7 +480,41 @@ export const siteConfig: SiteConfig = {
     },
     portrait: "/assets/about.jpg",
   },
+  stories: {
+    label: "Stories",
+    title: "The story so far",
+    intro: "A few chapters from my journey of learning, teaching and building.",
+    chapters: [
+      {
+        n: "01",
+        title: "Teaching Python",
+        text: "I began by teaching. The Python Blueprint was a six-week live online course where I guided learners from their first line of code to real programs. Explaining code to others taught me to break complex ideas into simple steps.",
+      },
+      {
+        n: "02",
+        title: "Starting Rann Studio",
+        text: "With my friend Samay, I started a web development studio, first under the name Nexora and now as Rann Studio. We build websites, booking systems and e-commerce stores for businesses, working closely with every client from the first idea to launch day.",
+      },
+      {
+        n: "03",
+        title: "Learning from a family business",
+        text: "Away from the screen, I help my grandfather run our family's wholesale grains shop. Watching a real business deal with customers, stock and trust every day keeps my work grounded in how businesses actually operate.",
+      },
+      {
+        n: "04",
+        title: "Building under pressure",
+        text: "At a hackathon, my team of five built an AI-based resume and interview preparation assistant. As the main presenter and brainstorm lead, I learned how to turn an idea into a clear story within minutes.",
+      },
+      {
+        n: "05",
+        title: "What comes next",
+        text: "I am completing my BCA and plan to pursue an MCA while continuing to build with Rann Studio. I am also learning Spanish, because I want to keep growing in every direction.",
+      },
+    ],
+    closing: "Still writing the next chapter.",
+  },
 };
+
 
 export const projectHref = (slug: string): string | undefined => {
   return siteConfig.features.caseStudies ? `/casestudies/${slug}` : undefined;

@@ -17,9 +17,11 @@ import { Footer } from './components/Footer';
 import { AboutPage } from './pages/AboutPage';
 import { CaseStudiesListPage } from './pages/CaseStudiesListPage';
 import { CaseStudyDetailPage } from './pages/CaseStudyDetailPage';
+import { StoriesPage } from './pages/StoriesPage';
 import { ComingSoonPage } from './pages/ComingSoonPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { siteConfig } from './data/siteConfig';
+
 
 const ScrollToTop: React.FC = () => {
   const { pathname } = useLocation();
@@ -118,10 +120,11 @@ const AnimatedRoutes: React.FC = () => {
             path="/stories"
             element={
               <ErrorBoundary>
-                <NotFoundPage />
+                <StoriesPage />
               </ErrorBoundary>
             }
           />
+
           <Route
             path="/articles"
             element={
