@@ -1,0 +1,167 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --color-bg-dark: #050505;
+  --color-card-dark: #0d0d0d;
+}
+
+:root {
+  --hero-image-shift-y: -11vh;
+  --hero-image-shift-x: 0px;
+  --hero-image-scale: 1.1;
+
+  /* Shared Typography Token for all major section headings */
+  --heading-size: clamp(40px, 4.2vw, 72px);
+  --heading-weight: 600;
+  --heading-leading: 1.15;
+  --heading-tracking: -0.04em;
+}
+
+.heading-section {
+  font-size: var(--heading-size);
+  font-weight: var(--heading-weight);
+  line-height: var(--heading-leading);
+  letter-spacing: var(--heading-tracking);
+  color: #ffffff;
+}
+
+@layer base {
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-feature-settings: "cv11", "ss01";
+    text-rendering: optimizeLegibility;
+    background-color: #000000;
+    color: #ffffff;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Warm Amber Radial Glow at top-left */
+.hero-glow {
+  background: radial-gradient(
+    ellipse 700px 550px at 22% 18%,
+    rgba(140, 95, 35, 0.22) 0%,
+    rgba(95, 62, 22, 0.09) 40%,
+    rgba(0, 0, 0, 0) 75%
+  );
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 70%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 70%, transparent 100%);
+}
+
+/* Seamless Portrait Blend Mask */
+.hero-portrait-mask {
+  -webkit-mask-image: 
+    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.85) 15%, #000 85%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 5%, #000 70%, transparent 100%);
+  mask-image: 
+    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.85) 15%, #000 85%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 5%, #000 70%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.hero-portrait-image {
+  height: 100%;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  transform: translate(var(--hero-image-shift-x, 0px), var(--hero-image-shift-y, -11vh)) scale(var(--hero-image-scale, 1.1));
+  transform-origin: top right;
+}
+
+/* Additional vignette filter for high contrast low-key portrait */
+.hero-portrait-filter {
+  filter: grayscale(100%) contrast(118%) brightness(96%);
+}
+
+/* Infinite Marquee Animations */
+@keyframes marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes marquee-reverse {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--marquee-speed, 30s) linear infinite;
+}
+
+.animate-marquee-reverse {
+  display: flex;
+  width: max-content;
+  animation: marquee-reverse var(--marquee-speed, 30s) linear infinite;
+}
+
+.pause-on-hover:hover .animate-marquee,
+.pause-on-hover:hover .animate-marquee-reverse {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-marquee-reverse {
+    animation-play-state: paused;
+  }
+}
+
+.marquee-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
+}
+
+/* PLogo Amber Dot hover micro-interaction */
+.flip-logo-container:hover .amber-dot,
+.flip-logo-container:focus-visible .amber-dot {
+  transform: scale(1.25);
+}
+
+/* Reduced Motion Crossfade Fallback for Flip Logo */
+@media (prefers-reduced-motion: reduce) {
+  .flip-logo-container:hover .amber-dot,
+  .flip-logo-container:focus-visible .amber-dot {
+    transform: none !important;
+  }
+
+  .flip-logo-inner {
+    transform: none !important;
+    transform-style: flat !important;
+    transition: none !important;
+  }
+  .flip-logo-front,
+  .flip-logo-back {
+    backface-visibility: visible !important;
+    -webkit-backface-visibility: visible !important;
+    transform: none !important;
+    -webkit-transform: none !important;
+    transition: opacity 0.4s ease !important;
+  }
+  .flip-logo-inner:not(.is-flipped) .flip-logo-front {
+    opacity: 1;
+  }
+  .flip-logo-inner:not(.is-flipped) .flip-logo-back {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .flip-logo-inner.is-flipped .flip-logo-front {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .flip-logo-inner.is-flipped .flip-logo-back {
+    opacity: 1;
+  }
+}

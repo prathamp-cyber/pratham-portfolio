@@ -1,0 +1,254 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, useScroll, useTransform, MotionValue } from 'framer-motion';
+import { siteConfig } from '../data/siteConfig';
+import { Reveal } from '../components/Reveal';
+import { SkillsSection } from '../sections/SkillsSection';
+import { CTASection } from '../sections/CTASection';
+import { Footer } from '../components/Footer';
+
+const FactTextRoll: React.FC<{ text: string }> = ({ text }) => (
+  <span className="relative inline-block overflow-hidden h-[1.2em] leading-[1.2]">
+    <span className="flex flex-col transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1/2">
+      <span>{text}</span>
+      <span>{text}</span>
+    </span>
+  </span>
+);
+
+const ScrollParagraphWord: React.FC<{
+  word: string;
+  isWhite: boolean;
+  progress: MotionValue<number>;
+  index: number;
+  total: number;
+}> = ({ word, isWhite, progress, index, total }) => {
+  const n = Math.max(1, total);
+  const rawStart = index / n;
+  const start = Math.max(0, Math.min(1, rawStart));
+  let end = Math.max(0, Math.min(1, start + 1.5 / n));
+  if (end <= start) {
+    end = Math.min(1, start + 0.001);
+  }
+
+  // JS function form: safe from Web Animations API invalid keyframe offset errors
+  const opacity = useTransform(() => {
+    const p = progress.get();
+    const rangeSpan = end - start || 0.001;
+    const t = Math.min(1, Math.max(0, (p - start) / rangeSpan));
+    return 0.25 + 0.75 * t;
+  });
+
+  return (
+    <motion.span
+      style={{ opacity }}
+      className={`inline-block mr-[0.3em] ${isWhite ? 'text-white font-medium' : ''}`}
+    >
+      {word}
+    </motion.span>
+  );
+};
+
+export const AboutPage: React.FC = () => {
+  const { about } = siteConfig;
+  const paragraphRef = useRef<HTMLDivElement>(null);
+
+  const [portraitSrcIndex, setPortraitSrcIndex] = useState(0);
+  const portraitFallbackSources = [
+    about.portrait || '/assets/about.jpg',
+    '/assets/avatar.png',
+    '/assets/pratham.png',
+  ];
+
+  useEffect(() => {
+    document.title = 'About | Pratham Parmar';
+    window.scrollTo(0, 0);
+  }, []);
+
+  const { scrollYProgress } = useScroll({
+    target: paragraphRef,
+    offset: ['start 0.9', 'end 0.3'],
+  });
+
+  const statementLines = about.statement.split('. ').map((s, i, arr) => (i < arr.length - 1 ? `${s}.` : s));
+
+  return (
+    <main className="w-full bg-[#000000] text-white min-h-screen">
+      {/* 1. INTRO */}
+      <section className="w-full pt-[200px] pb-16 sm:pb-24 bg-[#000000] text-white">
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-10">
+          <Reveal>
+            <p className="text-[14px] font-medium text-[#8a8a8a] mb-6 select-none">
+              {about.label}
+            </p>
+          </Reveal>
+
+          <div className="max-w-[1100px]">
+            {statementLines.map((line, idx) => (
+              <div key={idx} className="pb-[0.18em] -mb-[0.18em] overflow-hidden">
+                <Reveal delay={0.1 + idx * 0.1}>
+                  <h1 className="heading-section max-w-[1100px]">
+                    {line}
+                  </h1>
+                </Reveal>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 2. TWO-COLUMN BLOCK */}
+      <section ref={paragraphRef} className="w-full py-16 sm:py-24 bg-[#000000] text-white border-t border-white/12">
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+            {/* LEFT: Sticky Portrait Card */}
+            <div className="lg:col-span-5">
+              <Reveal>
+                <div className="sticky top-[120px] aspect-[4/5] w-full rounded-[28px] overflow-hidden border border-white/12 bg-[#0b0b0b]">
+                  {portraitSrcIndex < portraitFallbackSources.length ? (
+                    <motion.img
+                      initial={{ scale: 1.04 }}
+                      whileInView={{ scale: 1 }}
+                      transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+                      src={portraitFallbackSources[portraitSrcIndex]}
+                      alt="Pratham Parmar"
+                      className="w-full h-full object-cover"
+                      onError={() => setPortraitSrcIndex((prev) => prev + 1)}
+                    />
+                  ) : (
+                    <div
+                      className="w-full h-full flex items-center justify-center p-8 text-center"
+                      style={{
+                        background: 'radial-gradient(ellipse at center, #1c1c24 0%, #0b0b0b 80%)',
+                      }}
+                    >
+                      <span className="text-sm font-mono text-[#8a8a8a] uppercase tracking-wider">
+                        Pratham Parmar
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </Reveal>
+            </div>
+
+            {/* RIGHT: 3 Paragraphs with Scroll-Linked Word Opacity */}
+            <div className="lg:col-span-7 space-y-[28px] text-[22px] leading-[1.55] text-[#a8a8a8]">
+              {about.paragraphs.map((p, pIdx) => {
+                const words = p.split(' ');
+                const totalWords = words.length;
+
+                return (
+                  <div key={pIdx} className="block">
+                    {words.map((word, wIdx) => {
+                      const isWhite = pIdx === 0 && wIdx < 3;
+
+                      return (
+                        <ScrollParagraphWord
+                          key={wIdx}
+                          word={word}
+                          isWhite={isWhite}
+                          progress={scrollYProgress}
+                          index={wIdx}
+                          total={totalWords}
+                        />
+                      );
+                    })}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. FACTS LIST */}
+      <section className="w-full py-16 sm:py-24 bg-[#000000] text-white border-t border-white/12">
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-10">
+          <div className="divide-y divide-white/12">
+            {about.facts.map((fact, idx) => (
+              <Reveal key={idx} delay={idx * 0.08}>
+                <div className="py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <span className="text-[16px] text-[#8a8a8a] font-normal">
+                    {fact.label}
+                  </span>
+
+                  {fact.href ? (
+                    <a
+                      href={fact.href}
+                      className="group text-[24px] font-medium text-white hover:text-neutral-300 transition-colors sm:text-right cursor-pointer select-none"
+                    >
+                      <FactTextRoll text={fact.value} />
+                    </a>
+                  ) : (
+                    <span className="text-[24px] font-medium text-white sm:text-right">
+                      {fact.value}
+                    </span>
+                  )}
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. HOW I WORK */}
+      <section className="w-full py-16 sm:py-24 bg-[#000000] text-white border-t border-white/12">
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-10">
+          <div className="pb-[0.18em] -mb-[0.18em] overflow-hidden mb-16">
+            <Reveal>
+              <h2 className="heading-section">
+                {about.principles.title}
+              </h2>
+            </Reveal>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {about.principles.items.map((principle, idx) => (
+              <Reveal key={idx} delay={idx * 0.08}>
+                <div className="bg-[#0b0b0b] border border-white/12 rounded-[24px] p-8 min-h-[260px] flex flex-col justify-between hover:border-white/30 hover:-translate-y-1 transition-all duration-300">
+                  <span className="text-[14px] font-medium text-[#8a8a8a]">
+                    0{idx + 1}
+                  </span>
+                  <div className="mt-8">
+                    <h3 className="text-[24px] font-medium text-white mb-2 leading-snug">
+                      {principle.title}
+                    </h3>
+                    <p className="text-[16px] text-[#8a8a8a] leading-[1.5]">
+                      {principle.text}
+                    </p>
+                  </div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. BEYOND THE CODE */}
+      <section className="w-full py-16 sm:py-24 bg-[#000000] text-white border-t border-white/12">
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-10">
+          <Reveal>
+            <div className="bg-[#0b0b0b] border border-white/12 rounded-[28px] p-8 sm:p-[48px]">
+              <h2 className="text-[32px] sm:text-[40px] font-semibold text-white tracking-tight mb-4">
+                {about.beyond.title}
+              </h2>
+              <p className="text-[#8a8a8a] text-[20px] leading-[1.5] max-w-[720px] font-normal">
+                {about.beyond.text}
+              </p>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 6. SKILLS MARQUEE */}
+      <SkillsSection />
+
+      {/* 7. FOOTER CTA */}
+      <CTASection />
+
+      {/* FOOTER */}
+      <Footer />
+    </main>
+  );
+};
+
+export default AboutPage;
