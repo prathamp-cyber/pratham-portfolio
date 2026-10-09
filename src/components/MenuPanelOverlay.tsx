@@ -14,8 +14,9 @@ export const MenuPanelOverlay: React.FC<MenuPanelOverlayProps> = ({
   isMenuOpen,
   setIsMenuOpen,
 }) => {
-  const { fullName, menuCards, menuLinks, menuDisabled } = siteConfig;
+  const { fullName, menuCards, menuDisabled } = siteConfig;
   const location = useLocation();
+
   const [cardErrors, setCardErrors] = useState<Record<number, boolean>>({});
 
   // Handle Escape key
@@ -109,88 +110,180 @@ export const MenuPanelOverlay: React.FC<MenuPanelOverlayProps> = ({
                 {/* RIGHT COLUMN (Nav List): First on Mobile, Right on Desktop */}
                 <div className="lg:order-2 lg:pl-[45px] lg:pr-[40px] flex flex-col justify-between py-4 lg:py-[10px] min-h-[380px] lg:min-h-full">
                   <div className="flex flex-col justify-between h-full">
-                    {menuLinks.map((link, index) => {
-                      const isActive = location.pathname === link.href;
-                      return (
+                    {/* Rendered Menu List based on Feature Flags */}
+                    {(() => {
+                      const items: React.ReactNode[] = [];
+                      let itemIndex = 0;
+
+                      // 1. Home
+                      items.push(
                         <motion.div
-                          key={link.href}
+                          key="/"
                           initial={{ opacity: 0, y: 16 }}
                           animate={{ opacity: 1, y: 0 }}
-                          transition={{
-                            duration: 0.4,
-                            delay: 0.1 + index * 0.06,
-                            ease: [0.22, 1, 0.36, 1],
-                          }}
+                          transition={{ duration: 0.4, delay: 0.1 + (itemIndex++) * 0.06, ease: [0.22, 1, 0.36, 1] }}
                         >
                           <Link
-                            to={link.href}
+                            to="/"
                             onClick={() => setIsMenuOpen(false)}
                             className="group flex items-center justify-between py-3 lg:py-5 h-[64px] sm:h-[72px] lg:h-[115px] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 rounded-lg select-none"
                           >
-                            {/* Label */}
-                            <span
-                              className={`text-[24px] sm:text-[26px] lg:text-[clamp(26px,2.2vw,36px)] font-normal tracking-[-0.02em] normal-case transition-all duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[14px] ${
-                                isActive
-                                  ? 'text-white font-medium'
-                                  : 'text-[#d6d6d6] group-hover:text-white'
-                              }`}
-                            >
-                              {link.label}
+                            <span className={`text-[24px] sm:text-[26px] lg:text-[clamp(26px,2.2vw,36px)] font-normal tracking-[-0.02em] normal-case transition-all duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[14px] ${location.pathname === '/' ? 'text-white font-medium' : 'text-[#d6d6d6] group-hover:text-white'}`}>
+                              Home
                             </span>
-
-                            {/* Arrow Up-Right Icon (28px, stroke 2.5) */}
-                            <svg
-                              viewBox="0 0 24 24"
-                              width="28"
-                              height="28"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2.5"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              className="text-white shrink-0 transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[14px]"
-                            >
+                            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-white shrink-0 transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[14px]">
                               <path d="M7 17L17 7M17 7H7M17 7V17" />
                             </svg>
                           </Link>
                         </motion.div>
                       );
-                    })}
 
-                    {/* Disabled Row: After Office Hours */}
-                    <motion.div
-                      initial={{ opacity: 0, y: 16 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{
-                        duration: 0.4,
-                        delay: 0.1 + menuLinks.length * 0.06,
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
-                      className="flex items-center justify-between py-3 lg:py-5 h-[64px] sm:h-[72px] lg:h-[115px] cursor-default select-none"
-                    >
-                      <div className="flex items-center">
-                        <span className="text-[24px] sm:text-[26px] lg:text-[clamp(26px,2.2vw,36px)] font-normal tracking-[-0.02em] normal-case text-[#555]">
-                          {menuDisabled.label}
-                        </span>
-                        <span className="text-[14px] sm:text-[15px] font-normal text-[#666] ml-[14px] shrink-0">
-                          {menuDisabled.tag}
-                        </span>
-                      </div>
+                      // 2. About
+                      items.push(
+                        <motion.div
+                          key="/about"
+                          initial={{ opacity: 0, y: 16 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.4, delay: 0.1 + (itemIndex++) * 0.06, ease: [0.22, 1, 0.36, 1] }}
+                        >
+                          <Link
+                            to="/about"
+                            onClick={() => setIsMenuOpen(false)}
+                            className="group flex items-center justify-between py-3 lg:py-5 h-[64px] sm:h-[72px] lg:h-[115px] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 rounded-lg select-none"
+                          >
+                            <span className={`text-[24px] sm:text-[26px] lg:text-[clamp(26px,2.2vw,36px)] font-normal tracking-[-0.02em] normal-case transition-all duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[14px] ${location.pathname === '/about' ? 'text-white font-medium' : 'text-[#d6d6d6] group-hover:text-white'}`}>
+                              About
+                            </span>
+                            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-white shrink-0 transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[14px]">
+                              <path d="M7 17L17 7M17 7H7M17 7V17" />
+                            </svg>
+                          </Link>
+                        </motion.div>
+                      );
 
-                      <svg
-                        viewBox="0 0 24 24"
-                        width="28"
-                        height="28"
-                        fill="none"
-                        stroke="#555"
-                        strokeWidth="2.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="shrink-0"
-                      >
-                        <path d="M7 17L17 7M17 7H7M17 7V17" />
-                      </svg>
-                    </motion.div>
+                      // 3. Case Studies (Active Link if features.caseStudies, else Disabled Coming Soon Row)
+                      if (siteConfig.features.caseStudies) {
+                        items.push(
+                          <motion.div
+                            key="/casestudies"
+                            initial={{ opacity: 0, y: 16 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.4, delay: 0.1 + (itemIndex++) * 0.06, ease: [0.22, 1, 0.36, 1] }}
+                          >
+                            <Link
+                              to="/casestudies"
+                              onClick={() => setIsMenuOpen(false)}
+                              className="group flex items-center justify-between py-3 lg:py-5 h-[64px] sm:h-[72px] lg:h-[115px] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 rounded-lg select-none"
+                            >
+                              <span className={`text-[24px] sm:text-[26px] lg:text-[clamp(26px,2.2vw,36px)] font-normal tracking-[-0.02em] normal-case transition-all duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[14px] ${location.pathname === '/casestudies' ? 'text-white font-medium' : 'text-[#d6d6d6] group-hover:text-white'}`}>
+                                Case Studies
+                              </span>
+                              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-white shrink-0 transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[14px]">
+                                <path d="M7 17L17 7M17 7H7M17 7V17" />
+                              </svg>
+                            </Link>
+                          </motion.div>
+                        );
+                      } else {
+                        items.push(
+                          <motion.div
+                            key="cs-disabled"
+                            initial={{ opacity: 0, y: 16 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.4, delay: 0.1 + (itemIndex++) * 0.06, ease: [0.22, 1, 0.36, 1] }}
+                            className="flex items-center justify-between py-3 lg:py-5 h-[64px] sm:h-[72px] lg:h-[115px] cursor-default select-none"
+                          >
+                            <div className="flex items-center">
+                              <span className="text-[24px] sm:text-[26px] lg:text-[clamp(26px,2.2vw,36px)] font-normal tracking-[-0.02em] normal-case text-[#555]">
+                                Case Studies
+                              </span>
+                              <span className="text-[14px] sm:text-[15px] font-normal text-[#666] ml-[14px] shrink-0">
+                                Coming Soon
+                              </span>
+                            </div>
+                            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#555" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+                              <path d="M7 17L17 7M17 7H7M17 7V17" />
+                            </svg>
+                          </motion.div>
+                        );
+                      }
+
+                      // 4. Stories (if features.stories is true)
+                      if (siteConfig.features.stories) {
+                        items.push(
+                          <motion.div
+                            key="/stories"
+                            initial={{ opacity: 0, y: 16 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.4, delay: 0.1 + (itemIndex++) * 0.06, ease: [0.22, 1, 0.36, 1] }}
+                          >
+                            <Link
+                              to="/stories"
+                              onClick={() => setIsMenuOpen(false)}
+                              className="group flex items-center justify-between py-3 lg:py-5 h-[64px] sm:h-[72px] lg:h-[115px] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 rounded-lg select-none"
+                            >
+                              <span className={`text-[24px] sm:text-[26px] lg:text-[clamp(26px,2.2vw,36px)] font-normal tracking-[-0.02em] normal-case transition-all duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[14px] ${location.pathname === '/stories' ? 'text-white font-medium' : 'text-[#d6d6d6] group-hover:text-white'}`}>
+                                Stories
+                              </span>
+                              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-white shrink-0 transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[14px]">
+                                <path d="M7 17L17 7M17 7H7M17 7V17" />
+                              </svg>
+                            </Link>
+                          </motion.div>
+                        );
+                      }
+
+                      // 5. Articles (Only rendered if features.articles is true; removed when false)
+                      if (siteConfig.features.articles) {
+                        items.push(
+                          <motion.div
+                            key="/articles"
+                            initial={{ opacity: 0, y: 16 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.4, delay: 0.1 + (itemIndex++) * 0.06, ease: [0.22, 1, 0.36, 1] }}
+                          >
+                            <Link
+                              to="/articles"
+                              onClick={() => setIsMenuOpen(false)}
+                              className="group flex items-center justify-between py-3 lg:py-5 h-[64px] sm:h-[72px] lg:h-[115px] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 rounded-lg select-none"
+                            >
+                              <span className={`text-[24px] sm:text-[26px] lg:text-[clamp(26px,2.2vw,36px)] font-normal tracking-[-0.02em] normal-case transition-all duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[14px] ${location.pathname === '/articles' ? 'text-white font-medium' : 'text-[#d6d6d6] group-hover:text-white'}`}>
+                                Articles
+                              </span>
+                              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-white shrink-0 transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[14px]">
+                                <path d="M7 17L17 7M17 7H7M17 7V17" />
+                              </svg>
+                            </Link>
+                          </motion.div>
+                        );
+                      }
+
+                      // 6. Disabled Row: After Office Hours
+                      items.push(
+                        <motion.div
+                          key="after-office-hours"
+                          initial={{ opacity: 0, y: 16 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.4, delay: 0.1 + (itemIndex++) * 0.06, ease: [0.22, 1, 0.36, 1] }}
+                          className="flex items-center justify-between py-3 lg:py-5 h-[64px] sm:h-[72px] lg:h-[115px] cursor-default select-none"
+                        >
+                          <div className="flex items-center">
+                            <span className="text-[24px] sm:text-[26px] lg:text-[clamp(26px,2.2vw,36px)] font-normal tracking-[-0.02em] normal-case text-[#555]">
+                              {menuDisabled.label}
+                            </span>
+                            <span className="text-[14px] sm:text-[15px] font-normal text-[#666] ml-[14px] shrink-0">
+                              {menuDisabled.tag}
+                            </span>
+                          </div>
+                          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#555" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+                            <path d="M7 17L17 7M17 7H7M17 7V17" />
+                          </svg>
+                        </motion.div>
+                      );
+
+                      return items;
+                    })()}
+
                   </div>
                 </div>
 

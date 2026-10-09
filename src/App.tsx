@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { LenisProvider, useLenis } from './context/LenisContext';
+import { ContactModalProvider } from './context/ContactModalContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Header } from './components/Header';
 import { Hero } from './sections/Hero';
@@ -16,6 +17,7 @@ import { Footer } from './components/Footer';
 import { AboutPage } from './pages/AboutPage';
 import { CaseStudiesListPage } from './pages/CaseStudiesListPage';
 import { CaseStudyDetailPage } from './pages/CaseStudyDetailPage';
+import { ComingSoonPage } from './pages/ComingSoonPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { siteConfig } from './data/siteConfig';
 
@@ -63,6 +65,7 @@ const HomePage: React.FC = () => {
 
 const AnimatedRoutes: React.FC = () => {
   const location = useLocation();
+  const { caseStudies: hasCaseStudies, articles: hasArticles } = siteConfig.features;
 
   return (
     <AnimatePresence mode="wait">
@@ -95,7 +98,7 @@ const AnimatedRoutes: React.FC = () => {
             path="/casestudies"
             element={
               <ErrorBoundary>
-                <CaseStudiesListPage />
+                {hasCaseStudies ? <CaseStudiesListPage /> : <ComingSoonPage />}
               </ErrorBoundary>
             }
           />
@@ -103,7 +106,7 @@ const AnimatedRoutes: React.FC = () => {
             path="/casestudies/:slug"
             element={
               <ErrorBoundary>
-                <CaseStudyDetailPage />
+                {hasCaseStudies ? <CaseStudyDetailPage /> : <ComingSoonPage />}
               </ErrorBoundary>
             }
           />
@@ -122,9 +125,13 @@ const AnimatedRoutes: React.FC = () => {
           <Route
             path="/articles"
             element={
-              <ErrorBoundary>
-                <NotFoundPage />
-              </ErrorBoundary>
+              hasArticles ? (
+                <ErrorBoundary>
+                  <NotFoundPage />
+                </ErrorBoundary>
+              ) : (
+                <Navigate to="/" replace />
+              )
             }
           />
           <Route
@@ -146,13 +153,15 @@ export const App: React.FC = () => {
 
   return (
     <LenisProvider>
-      <BrowserRouter>
-        <ScrollToTop />
-        <div className="relative min-h-screen bg-[#000000] text-white font-sans antialiased overflow-x-hidden selection:bg-amber-500/30 selection:text-white">
-          <Header isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
-          <AnimatedRoutes />
-        </div>
-      </BrowserRouter>
+      <ContactModalProvider>
+        <BrowserRouter>
+          <ScrollToTop />
+          <div className="relative min-h-screen bg-[#000000] text-white font-sans antialiased overflow-x-hidden selection:bg-amber-500/30 selection:text-white">
+            <Header isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
+            <AnimatedRoutes />
+          </div>
+        </BrowserRouter>
+      </ContactModalProvider>
     </LenisProvider>
   );
 };

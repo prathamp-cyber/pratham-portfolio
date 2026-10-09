@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { siteConfig } from '../data/siteConfig';
+import { siteConfig, projectHref } from '../data/siteConfig';
 import { Reveal } from '../components/Reveal';
 
 // Row Text-Roll Component for Case Study Title
@@ -17,8 +17,9 @@ const RowTextRoll: React.FC<{ text: string }> = ({ text }) => {
 };
 
 export const CaseStudiesSection: React.FC = () => {
-  const { tabs, caseStudies } = siteConfig;
+  const { tabs, caseStudies, projects } = siteConfig;
   const [activeTab, setActiveTab] = useState<string>(tabs[0] || 'Websites');
+  const isClickable = siteConfig.features.caseStudies;
 
   const galleryGradients = [
     'linear-gradient(135deg, #1f1917 0%, #0d0b0a 100%)',
@@ -96,42 +97,55 @@ export const CaseStudiesSection: React.FC = () => {
               </h2>
             </Reveal>
           </div>
-          <Reveal delay={0.1}>
-            <Link
-              to="/casestudies"
-              className="group hidden sm:inline-flex items-center gap-2 text-[16px] font-medium text-white hover:text-neutral-300 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 rounded-md select-none"
-            >
-              <span>View all</span>
-              <span className="inline-block transition-transform duration-300 group-hover:translate-x-1.5">
-                →
-              </span>
-            </Link>
-          </Reveal>
-        </div>
-
-        {/* Full-width Case Study Rows with Text-Roll and Padding Shift */}
-        <div className="divide-y divide-white/12">
-          {caseStudies.map((cs, idx) => (
-            <Reveal key={idx} delay={idx * 0.08}>
+          {isClickable && (
+            <Reveal delay={0.1}>
               <Link
-                to={cs.url || '/casestudies'}
-                className="group flex items-center justify-between py-[40px] px-0 cursor-pointer transition-all duration-450 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:pl-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 rounded-lg"
+                to="/casestudies"
+                className="group hidden sm:inline-flex items-center gap-2 text-[16px] font-medium text-white hover:text-neutral-300 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 rounded-md select-none"
               >
-                {/* Title with Text-Roll Effect */}
-                <h3 className="text-[clamp(32px,4.5vw,64px)] font-medium text-white tracking-tight">
-                  <RowTextRoll text={cs.title} />
-                </h3>
-
-                {/* Circular Arrow Button (56px, 1px border) */}
-                <div className="w-[56px] h-[56px] rounded-full border border-white/15 flex items-center justify-center shrink-0 group-hover:bg-white group-hover:border-white transition-all duration-450">
-                  <span className="text-xl text-white group-hover:text-black group-hover:-rotate-45 transition-all duration-450">
-                    →
-                  </span>
-                </div>
+                <span>View all</span>
+                <span className="inline-block transition-transform duration-300 group-hover:translate-x-1.5">
+                  →
+                </span>
               </Link>
             </Reveal>
-          ))}
+          )}
         </div>
+
+        {/* Full-width Case Study Rows */}
+        <div className="divide-y divide-white/12">
+          {caseStudies.map((cs, idx) => {
+            const projectSlug = projects[idx]?.slug || '';
+            const href = projectHref(projectSlug);
+
+            return (
+              <Reveal key={idx} delay={idx * 0.08}>
+                {href ? (
+                  <Link
+                    to={href}
+                    className="group flex items-center justify-between py-[40px] px-0 cursor-pointer transition-all duration-450 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:pl-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 rounded-lg"
+                  >
+                    <h3 className="text-[clamp(32px,4.5vw,64px)] font-medium text-white tracking-tight">
+                      <RowTextRoll text={cs.title} />
+                    </h3>
+                    <div className="w-[56px] h-[56px] rounded-full border border-white/15 flex items-center justify-center shrink-0 group-hover:bg-white group-hover:border-white transition-all duration-450">
+                      <span className="text-xl text-white group-hover:text-black group-hover:-rotate-45 transition-all duration-450">
+                        →
+                      </span>
+                    </div>
+                  </Link>
+                ) : (
+                  <div className="flex items-center justify-between py-[40px] px-0 cursor-default select-none">
+                    <h3 className="text-[clamp(32px,4.5vw,64px)] font-medium text-white tracking-tight">
+                      {cs.title}
+                    </h3>
+                  </div>
+                )}
+              </Reveal>
+            );
+          })}
+        </div>
+
 
       </div>
     </section>

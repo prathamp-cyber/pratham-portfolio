@@ -80,18 +80,20 @@ export const ShowcaseSection: React.FC = () => {
             </Reveal>
           </div>
 
-          {/* Link with arrow translate on hover */}
-          <Reveal delay={0.25}>
-            <Link
-              to={showcase.linkUrl || '/casestudies'}
-              className="group inline-flex items-center gap-2 text-[16px] font-medium text-white hover:text-neutral-300 transition-colors shrink-0 cursor-pointer select-none"
-            >
-              <span>{showcase.linkLabel}</span>
-              <span className="inline-block transition-transform duration-300 group-hover:translate-x-1.5">
-                →
-              </span>
-            </Link>
-          </Reveal>
+          {/* Link with arrow translate on hover (Hidden when features.caseStudies is false) */}
+          {siteConfig.features.caseStudies && (
+            <Reveal delay={0.25}>
+              <Link
+                to={showcase.linkUrl || '/casestudies'}
+                className="group inline-flex items-center gap-2 text-[16px] font-medium text-white hover:text-neutral-300 transition-colors shrink-0 cursor-pointer select-none"
+              >
+                <span>{showcase.linkLabel}</span>
+                <span className="inline-block transition-transform duration-300 group-hover:translate-x-1.5">
+                  →
+                </span>
+              </Link>
+            </Reveal>
+          )}
         </div>
 
         {/* 4 Tiles Grid */}
@@ -99,37 +101,61 @@ export const ShowcaseSection: React.FC = () => {
           {showcase.tiles.map((tile, i) => {
             const tileImage = tile.image || `/assets/showcase/tile-${i + 1}.png`;
             const hasError = tileErrors[i];
-            const tileLink = tile.url || '/casestudies';
+            const isClickable = siteConfig.features.caseStudies;
+            const projectSlug = siteConfig.projects[i]?.slug || '';
+            const tileLink = isClickable ? `/casestudies/${projectSlug}` : undefined;
+
+            const TileWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+              if (tileLink) {
+                return (
+                  <Link
+                    to={tileLink}
+                    className="group block relative w-full aspect-[3/2] rounded-[20px] overflow-hidden border border-white/12 bg-[#0b0b0b] cursor-pointer"
+                  >
+                    {children}
+                  </Link>
+                );
+              }
+              return (
+                <div className="relative w-full aspect-[3/2] rounded-[20px] overflow-hidden border border-white/12 bg-[#0b0b0b] cursor-default">
+                  {children}
+                </div>
+              );
+            };
 
             return (
               <Reveal key={i} delay={0.1 + i * 0.1}>
-                <Link
-                  to={tileLink}
-                  className="group block relative w-full aspect-[3/2] rounded-[20px] overflow-hidden border border-white/12 bg-[#0b0b0b] cursor-pointer"
-                >
+                <TileWrapper>
                   {!hasError ? (
                     <img
                       src={tileImage}
                       alt={tile.title}
-                      className="w-full h-full object-cover transition-transform duration-[600ms] ease-out group-hover:scale-[1.04]"
+                      className={`w-full h-full object-cover ${
+                        isClickable ? 'transition-transform duration-[600ms] ease-out group-hover:scale-[1.04]' : ''
+                      }`}
                       onError={() => setTileErrors((prev) => ({ ...prev, [i]: true }))}
                     />
                   ) : (
                     <div
-                      className="w-full h-full flex flex-col justify-between p-6 transition-transform duration-[600ms] ease-out group-hover:scale-[1.04]"
+                      className={`w-full h-full flex flex-col justify-between p-6 ${
+                        isClickable ? 'transition-transform duration-[600ms] ease-out group-hover:scale-[1.04]' : ''
+                      }`}
                       style={{ background: gradientPlaceholders[i % gradientPlaceholders.length] }}
                     >
                       <span className="text-xs font-mono text-[#8a8a8a]">0{i + 1}</span>
-                      <div className="w-8 h-8 rounded-full border border-white/20 flex items-center justify-center text-xs text-white">
-                        ↗
-                      </div>
+                      {isClickable && (
+                        <div className="w-8 h-8 rounded-full border border-white/20 flex items-center justify-center text-xs text-white">
+                          ↗
+                        </div>
+                      )}
                     </div>
                   )}
-                </Link>
+                </TileWrapper>
               </Reveal>
             );
           })}
         </div>
+
 
       </div>
     </section>

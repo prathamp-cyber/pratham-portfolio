@@ -69,6 +69,12 @@ export interface AboutFact {
   href?: string;
 }
 
+export interface FeatureFlags {
+  caseStudies: boolean;
+  articles: boolean;
+  stories: boolean;
+}
+
 export interface SiteConfig {
   fullName: string;
   avatarImage: string;
@@ -80,6 +86,7 @@ export interface SiteConfig {
   tagline: string;
   socials: SocialItem[];
   skills: string[];
+  features: FeatureFlags;
   projects: Project[];
   showcase: {
     label: string;
@@ -147,6 +154,7 @@ export interface SiteConfig {
     portrait: string;
   };
 }
+
 
 const projectsData: Project[] = [
   {
@@ -287,7 +295,13 @@ export const siteConfig: SiteConfig = {
     "Client Handling",
     "Team Leadership",
   ],
+  features: {
+    caseStudies: false,
+    articles: false,
+    stories: true,
+  },
   projects: projectsData,
+
   showcase: {
     label: "The Showcase",
     title: "Client Work",
@@ -450,4 +464,9 @@ export const siteConfig: SiteConfig = {
     portrait: "/assets/about.jpg",
   },
 };
+
+export const projectHref = (slug: string): string | undefined => {
+  return siteConfig.features.caseStudies ? `/casestudies/${slug}` : undefined;
+};
+
 

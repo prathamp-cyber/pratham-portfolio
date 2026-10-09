@@ -2,18 +2,18 @@ import React, { useState } from 'react';
 import { siteConfig } from '../data/siteConfig';
 import { Reveal } from '../components/Reveal';
 import { SocialLinks } from '../components/SocialLinks';
+import { useContactModal } from '../context/ContactModalContext';
 
 export const CTASection: React.FC = () => {
   const { cta, email } = siteConfig;
+  const { open } = useContactModal();
   const [copied, setCopied] = useState(false);
+
 
   const headingLines = cta.heading.includes('\n')
     ? cta.heading.split('\n')
     : cta.heading.split('? ').map((s, i, arr) => (i < arr.length - 1 ? `${s}?` : s));
 
-  const mailtoUrl = `mailto:${email}?subject=${encodeURIComponent(
-    'Project enquiry from your portfolio'
-  )}&body=${encodeURIComponent('Hi Pratham,\n\nI\'d like to discuss a project.\n\n')}`;
 
   const handleCopyEmail = () => {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -64,8 +64,8 @@ export const CTASection: React.FC = () => {
         <Reveal delay={0.4}>
           <div className="flex flex-wrap items-center gap-4">
             {/* Primary Pill Button with Slide-Up Black Fill */}
-            <a
-              href={mailtoUrl}
+            <button
+              onClick={open}
               className="relative overflow-hidden group border border-transparent hover:border-white rounded-full px-[32px] py-[18px] text-[18px] font-medium text-black bg-white transition-all duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] inline-flex items-center gap-3 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
             >
               <span className="absolute inset-0 bg-black transform translate-y-full group-hover:translate-y-0 transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)]" />
@@ -85,7 +85,8 @@ export const CTASection: React.FC = () => {
                   <path d="M7 17L17 7M17 7H7M17 7V17" />
                 </svg>
               </span>
-            </a>
+            </button>
+
 
             {/* Ghost Copy Email Button */}
             <button
