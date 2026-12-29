@@ -165,7 +165,7 @@ export const Hero: React.FC = () => {
             <img
               src={heroImage.src}
               alt={heroImage.alt}
-              className="w-full h-full object-cover object-top hero-portrait-filter select-none"
+              className="w-full h-full object-cover object-top hero-portrait-image-mobile hero-portrait-filter select-none"
             />
           </div>
         </motion.div>

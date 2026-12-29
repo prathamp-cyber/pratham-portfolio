@@ -7,7 +7,8 @@
 }
 
 :root {
-  --hero-image-shift-y: -11vh;
+  --hero-image-shift-y: -14vh;
+  --hero-image-shift-y-mobile: -6%;
   --hero-image-shift-x: 0px;
   --hero-image-scale: 1.1;
 
@@ -16,6 +17,12 @@
   --heading-weight: 600;
   --heading-leading: 1.15;
   --heading-tracking: -0.04em;
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  :root {
+    --hero-image-shift-y-mobile: -9%;
+  }
 }
 
 .heading-section {
@@ -73,8 +80,12 @@
   width: auto;
   max-width: none;
   object-fit: contain;
-  transform: translate(var(--hero-image-shift-x, 0px), var(--hero-image-shift-y, -11vh)) scale(var(--hero-image-scale, 1.1));
+  transform: translate(var(--hero-image-shift-x, 0px), var(--hero-image-shift-y, -14vh)) scale(var(--hero-image-scale, 1.1));
   transform-origin: top right;
+}
+
+.hero-portrait-image-mobile {
+  transform: translateY(var(--hero-image-shift-y-mobile, -6%));
 }
 
 /* Additional vignette filter for high contrast low-key portrait */
