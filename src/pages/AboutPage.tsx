@@ -1,10 +1,13 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { motion, useScroll, useTransform, MotionValue } from 'framer-motion';
 import { siteConfig } from '../data/siteConfig';
 import { Reveal } from '../components/Reveal';
+import { SmartImage } from '../components/SmartImage';
+import { TiltMedia } from '../components/ui/TiltMedia';
 import { SkillsSection } from '../sections/SkillsSection';
 import { CTASection } from '../sections/CTASection';
 import { Footer } from '../components/Footer';
+import { useMotionPrefs } from '../context/MotionPrefsContext';
 
 const FactTextRoll: React.FC<{ text: string }> = ({ text }) => (
   <span className="relative inline-block overflow-hidden h-[1.2em] leading-[1.2]">
@@ -50,10 +53,10 @@ const ScrollParagraphWord: React.FC<{
 
 export const AboutPage: React.FC = () => {
   const { about } = siteConfig;
+  const { reduce } = useMotionPrefs();
   const paragraphRef = useRef<HTMLDivElement>(null);
 
-  const [portraitSrcIndex, setPortraitSrcIndex] = useState(0);
-  const portraitFallbackSources = [
+  const portraitSources = [
     about.portrait || '/assets/about.jpg',
     '/assets/avatar.png',
     '/assets/pratham.png',
@@ -69,7 +72,9 @@ export const AboutPage: React.FC = () => {
     offset: ['start 0.9', 'end 0.3'],
   });
 
-  const statementLines = about.statement.split('. ').map((s, i, arr) => (i < arr.length - 1 ? `${s}.` : s));
+  const statementLines = about.statement
+    .split('. ')
+    .map((s, i, arr) => (i < arr.length - 1 ? `${s}.` : s));
 
   return (
     <main className="w-full bg-[#000000] text-white min-h-screen">
@@ -97,42 +102,39 @@ export const AboutPage: React.FC = () => {
       </section>
 
       {/* 2. TWO-COLUMN BLOCK */}
-      <section ref={paragraphRef} className="w-full py-16 sm:py-24 bg-[#000000] text-white border-t border-white/12">
+      <section
+        ref={paragraphRef}
+        className="w-full py-16 sm:py-24 bg-[#000000] text-white border-t border-white/12"
+      >
         <div className="max-w-[1280px] mx-auto px-5 sm:px-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             {/* LEFT: Sticky Portrait Card */}
-            <div className="lg:col-span-5">
+            <div className="lg:col-span-5 lg:sticky lg:top-[120px]">
               <Reveal>
-                <div className="sticky top-[120px] aspect-[4/5] w-full rounded-[28px] overflow-hidden border border-white/12 bg-[#0b0b0b]">
-                  {portraitSrcIndex < portraitFallbackSources.length ? (
-                    <motion.img
-                      initial={{ scale: 1.04 }}
-                      whileInView={{ scale: 1 }}
-                      transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
-                      src={portraitFallbackSources[portraitSrcIndex]}
-                      alt="Pratham Parmar"
-                      className="w-full h-full object-cover"
-                      onError={() => setPortraitSrcIndex((prev) => prev + 1)}
-                    />
-                  ) : (
-                    <div
-                      className="w-full h-full flex items-center justify-center p-8 text-center"
-                      style={{
-                        background: 'radial-gradient(ellipse at center, #1c1c24 0%, #0b0b0b 80%)',
-                      }}
-                    >
-                      <span className="text-sm font-mono text-[#8a8a8a] uppercase tracking-wider">
-                        Pratham Parmar
-                      </span>
-                    </div>
-                  )}
-                </div>
+                <TiltMedia>
+                  <SmartImage
+                    src={portraitSources[0]}
+                    fallbackSources={portraitSources.slice(1)}
+                    alt="Pratham Parmar"
+                    ratio="4/5"
+                    radius="28px"
+                    placeholderTitle="Pratham Parmar"
+                  />
+                </TiltMedia>
               </Reveal>
             </div>
 
             {/* RIGHT: 3 Paragraphs with Scroll-Linked Word Opacity */}
             <div className="lg:col-span-7 space-y-[28px] text-[22px] leading-[1.55] text-[#a8a8a8]">
               {about.paragraphs.map((p, pIdx) => {
+                if (reduce) {
+                  return (
+                    <p key={pIdx} className="block">
+                      {p}
+                    </p>
+                  );
+                }
+
                 const words = p.split(' ');
                 const totalWords = words.length;
 
@@ -161,7 +163,7 @@ export const AboutPage: React.FC = () => {
       </section>
 
       {/* 3. FACTS LIST */}
-      <section className="w-full py-16 sm:py-24 bg-[#000000] text-white border-t border-white/12">
+      <section className="cv-section w-full py-16 sm:py-24 bg-[#000000] text-white border-t border-white/12">
         <div className="max-w-[1280px] mx-auto px-5 sm:px-10">
           <div className="divide-y divide-white/12">
             {about.facts.map((fact, idx) => (
@@ -191,7 +193,7 @@ export const AboutPage: React.FC = () => {
       </section>
 
       {/* 4. HOW I WORK */}
-      <section className="w-full py-16 sm:py-24 bg-[#000000] text-white border-t border-white/12">
+      <section className="cv-section w-full py-16 sm:py-24 bg-[#000000] text-white border-t border-white/12">
         <div className="max-w-[1280px] mx-auto px-5 sm:px-10">
           <div className="pb-[0.18em] -mb-[0.18em] overflow-hidden mb-16">
             <Reveal>
@@ -224,7 +226,7 @@ export const AboutPage: React.FC = () => {
       </section>
 
       {/* 5. BEYOND THE CODE */}
-      <section className="w-full py-16 sm:py-24 bg-[#000000] text-white border-t border-white/12">
+      <section className="cv-section w-full py-16 sm:py-24 bg-[#000000] text-white border-t border-white/12">
         <div className="max-w-[1280px] mx-auto px-5 sm:px-10">
           <Reveal>
             <div className="bg-[#0b0b0b] border border-white/12 rounded-[28px] p-8 sm:p-[48px]">

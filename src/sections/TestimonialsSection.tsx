@@ -1,17 +1,16 @@
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import React, { useEffect, useState } from 'react';
+import { animate, motion, useMotionValue, useSpring, useTransform, useVelocity } from 'framer-motion';
 import { siteConfig } from '../data/siteConfig';
 import { Reveal } from '../components/Reveal';
+import { ease, springs } from '../lib/motion';
+import { useMotionPrefs } from '../context/MotionPrefsContext';
+import { Magnetic, MagneticInner } from '../components/ui/Magnetic';
 
 export const TestimonialsSection: React.FC = () => {
   const { testimonials } = siteConfig;
+  const { reduce } = useMotionPrefs();
 
-  // Render ONLY if enabled and items exist
-  if (!testimonials.enabled || !testimonials.items || testimonials.items.length === 0) {
-    return null;
-  }
-
-  const items = testimonials.items;
+  const items = testimonials.items || [];
   const [currentIndex, setCurrentIndex] = useState(0);
   const [avatarErrors, setAvatarErrors] = useState<Record<number, boolean>>({});
 
@@ -19,12 +18,57 @@ export const TestimonialsSection: React.FC = () => {
   const extendedItems = [...items, ...items, ...items];
   const cardWidth = 464; // 440px card + 24px gap
 
+  const dragX = useMotionValue(0);
+  const isDragging = useMotionValue(0);
+  const rawDragVelocity = useVelocity(dragX);
+
+  const targetTilt = useTransform(() => {
+    if (reduce || isDragging.get() === 0) return 0;
+    const v = rawDragVelocity.get();
+    const clamped = Math.max(-2000, Math.min(2000, v));
+    return (clamped / 2000) * 4;
+  });
+  const cardRotateZ = useSpring(targetTilt, springs.tilt);
+
+  useEffect(() => {
+    const controls = animate(dragX, -currentIndex * cardWidth, {
+      duration: reduce ? 0.2 : 0.6,
+      ease: ease.out,
+    });
+    return () => controls.stop();
+  }, [currentIndex, cardWidth, reduce, dragX]);
+
+  // Render ONLY if enabled and items exist
+  if (!testimonials.enabled || items.length === 0) {
+    return null;
+  }
+
   const handlePrev = () => {
-    setCurrentIndex((prev) => (prev === 0 ? extendedItems.length - items.length - 1 : prev - 1));
+    setCurrentIndex((prev) => (prev === 0 ? Math.max(0, extendedItems.length - items.length - 1) : prev - 1));
   };
 
   const handleNext = () => {
     setCurrentIndex((prev) => (prev >= extendedItems.length - items.length ? 0 : prev + 1));
+  };
+
+  const handleDragStart = () => {
+    if (!reduce) {
+      isDragging.set(1);
+    }
+  };
+
+  const handleDragEnd = () => {
+    isDragging.set(0);
+    const snapped = Math.round(-dragX.get() / cardWidth);
+    const clamped = Math.max(0, Math.min(extendedItems.length - 1, snapped));
+    if (clamped !== currentIndex) {
+      setCurrentIndex(clamped);
+    } else {
+      animate(dragX, -clamped * cardWidth, {
+        duration: reduce ? 0.2 : 0.6,
+        ease: ease.out,
+      });
+    }
   };
 
   const avatarGradients = [
@@ -41,7 +85,7 @@ export const TestimonialsSection: React.FC = () => {
     : [testimonials.heading, '', ''];
 
   return (
-    <section className="w-full py-16 sm:py-24 bg-[#000000] text-white border-t border-white/12 overflow-hidden">
+    <section className="cv-section w-full py-16 sm:py-24 bg-[#000000] text-white border-t border-white/12 overflow-hidden">
       <div className="max-w-[1280px] mx-auto px-5 sm:px-10">
         {/* 3-Line Heading with Descender Mask Padding */}
         <div className="max-w-[900px] mb-16">
@@ -60,9 +104,10 @@ export const TestimonialsSection: React.FC = () => {
         <div className="overflow-hidden">
           <motion.div
             drag="x"
-            dragConstraints={{ left: -cardWidth * (extendedItems.length - 1), right: 0 }}
-            animate={{ x: -currentIndex * cardWidth }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            dragConstraints={{ left: -cardWidth * Math.max(0, extendedItems.length - 1), right: 0 }}
+            style={{ x: dragX }}
+            onDragStart={handleDragStart}
+            onDragEnd={handleDragEnd}
             className="flex gap-6 cursor-grab active:cursor-grabbing"
           >
             {extendedItems.map((item, idx) => {
@@ -70,8 +115,9 @@ export const TestimonialsSection: React.FC = () => {
               const hasAvatarError = avatarErrors[idx];
 
               return (
-                <div
+                <motion.div
                   key={idx}
+                  style={reduce ? undefined : { rotateZ: cardRotateZ }}
                   className="w-[85vw] sm:w-[440px] shrink-0 bg-[#0b0b0b] border border-white/12 rounded-[28px] p-9 flex flex-col justify-between select-none"
                 >
                   <div>
@@ -93,6 +139,8 @@ export const TestimonialsSection: React.FC = () => {
                         <img
                           src={item.avatar}
                           alt={item.name}
+                          decoding="async"
+                          loading="lazy"
                           className="w-full h-full object-cover"
                           onError={() => setAvatarErrors((prev) => ({ ...prev, [idx]: true }))}
                         />
@@ -114,7 +162,7 @@ export const TestimonialsSection: React.FC = () => {
                       <p className="text-[15px] text-[#8a8a8a] font-normal">{item.role}</p>
                     </div>
                   </div>
-                </div>
+                </motion.div>
               );
             })}
           </motion.div>
@@ -123,20 +171,24 @@ export const TestimonialsSection: React.FC = () => {
         {/* Controls: Left-aligned Back and Next circular buttons (56px) */}
         <Reveal delay={0.2}>
           <div className="flex items-center gap-4 mt-8">
-            <button
-              onClick={handlePrev}
-              aria-label="Previous testimonial"
-              className="w-[56px] h-[56px] rounded-full border border-white/15 flex items-center justify-center text-white hover:bg-white hover:text-black hover:border-white transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
-            >
-              ←
-            </button>
-            <button
-              onClick={handleNext}
-              aria-label="Next testimonial"
-              className="w-[56px] h-[56px] rounded-full border border-white/15 flex items-center justify-center text-white hover:bg-white hover:text-black hover:border-white transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
-            >
-              →
-            </button>
+            <Magnetic>
+              <button
+                onClick={handlePrev}
+                aria-label="Previous testimonial"
+                className="w-[56px] h-[56px] rounded-full border border-white/15 flex items-center justify-center text-white hover:bg-white hover:text-black hover:border-white transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+              >
+                <MagneticInner>←</MagneticInner>
+              </button>
+            </Magnetic>
+            <Magnetic>
+              <button
+                onClick={handleNext}
+                aria-label="Next testimonial"
+                className="w-[56px] h-[56px] rounded-full border border-white/15 flex items-center justify-center text-white hover:bg-white hover:text-black hover:border-white transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+              >
+                <MagneticInner>→</MagneticInner>
+              </button>
+            </Magnetic>
           </div>
         </Reveal>
       </div>

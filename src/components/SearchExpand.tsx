@@ -1,0 +1,442 @@
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
+import { siteConfig } from '../data/siteConfig';
+import { ease, springs } from '../lib/motion';
+import { useMotionPrefs } from '../context/MotionPrefsContext';
+import { useContactModal } from '../context/ContactModalContext';
+
+interface SearchItem {
+  id: string;
+  title: string;
+  category: string;
+  href?: string;
+  action?: 'route' | 'contact';
+  disabled?: boolean;
+  tag?: string;
+  keywords?: string;
+}
+
+interface SearchExpandProps {
+  onCloseMenu: () => void;
+  focusRequestToken: number;
+  onExpandChange?: (expanded: boolean) => void;
+}
+
+function scoreMatch(title: string, keywords: string | undefined, query: string): number {
+  const t = title.toLowerCase();
+  if (t === query) return 100;
+  if (t.startsWith(query)) return 85;
+
+  const words = t.split(/[\s\-_/.,]+/);
+  if (words.some((w) => w.startsWith(query))) return 65;
+  if (t.includes(query)) return 45;
+
+  if (keywords) {
+    const kw = keywords.toLowerCase();
+    const kwWords = kw.split(/[\s\-_/.,]+/);
+    if (kwWords.some((w) => w.startsWith(query))) return 25;
+    if (kw.includes(query)) return 15;
+  }
+
+  return 0;
+}
+
+function renderHighlightedTitle(title: string, query: string, isHighlighted: boolean) {
+  const q = query.trim();
+  if (!q) {
+    return (
+      <span className={isHighlighted ? 'text-white font-medium' : 'text-[#a8a8a8]'}>
+        {title}
+      </span>
+    );
+  }
+
+  const lowerTitle = title.toLowerCase();
+  const lowerQuery = q.toLowerCase();
+  const matchIdx = lowerTitle.indexOf(lowerQuery);
+
+  if (matchIdx === -1) {
+    return <span className="text-[#a8a8a8]">{title}</span>;
+  }
+
+  const before = title.slice(0, matchIdx);
+  const matched = title.slice(matchIdx, matchIdx + q.length);
+  const after = title.slice(matchIdx + q.length);
+
+  return (
+    <span>
+      {before && <span className="text-[#a8a8a8]">{before}</span>}
+      <span className="text-white font-semibold">{matched}</span>
+      {after && <span className="text-[#a8a8a8]">{after}</span>}
+    </span>
+  );
+}
+
+export const SearchExpand: React.FC<SearchExpandProps> = ({
+  onCloseMenu,
+  focusRequestToken,
+  onExpandChange,
+}) => {
+  const { reduce } = useMotionPrefs();
+  const { open: openContactModal } = useContactModal();
+  const navigate = useNavigate();
+
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [query, setQuery] = useState('');
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const listboxId = useId();
+  const highlightLayoutId = useId();
+
+  const index = useMemo<SearchItem[]>(() => {
+    const items: SearchItem[] = [
+      { id: 'page-home', title: 'Home', category: 'Page', href: '/', action: 'route' },
+      { id: 'page-about', title: 'About', category: 'Page', href: '/about', action: 'route' },
+    ];
+
+    if (siteConfig.features.stories) {
+      items.push({
+        id: 'page-stories',
+        title: 'Stories',
+        category: 'Page',
+        href: '/stories',
+        action: 'route',
+      });
+    }
+
+    items.push({
+      id: 'page-contact',
+      title: "Let's talk",
+      category: 'Contact',
+      action: 'contact',
+      keywords: 'contact email message enquiry talk',
+    });
+
+    if (siteConfig.features.stories) {
+      for (const ch of siteConfig.stories.chapters) {
+        items.push({
+          id: `story-${ch.n}`,
+          title: ch.title,
+          category: `Story · ${ch.n}`,
+          href: `/stories#chapter-${ch.n}`,
+          action: 'route',
+          keywords: ch.text,
+        });
+      }
+    }
+
+    for (const skill of siteConfig.skills) {
+      items.push({
+        id: `skill-${skill}`,
+        title: skill,
+        category: 'Skill',
+        href: '/about',
+        action: 'route',
+      });
+    }
+
+    for (const project of siteConfig.projects) {
+      const enabled = siteConfig.features.caseStudies;
+      items.push({
+        id: `project-${project.slug}`,
+        title: project.title,
+        category: 'Project',
+        href: enabled ? `/casestudies/${project.slug}` : undefined,
+        action: enabled ? 'route' : undefined,
+        disabled: !enabled,
+        tag: enabled ? undefined : 'Coming Soon',
+        keywords: `${project.category} ${project.summary}`,
+      });
+    }
+
+    return items;
+  }, []);
+
+  const results = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) {
+      return index.slice(0, 6);
+    }
+
+    return index
+      .map((item) => ({
+        item,
+        score: scoreMatch(item.title, item.keywords, q),
+      }))
+      .filter((entry) => entry.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 6)
+      .map((entry) => entry.item);
+  }, [index, query]);
+
+  useEffect(() => {
+    onExpandChange?.(isExpanded);
+  }, [isExpanded, onExpandChange]);
+
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [query]);
+
+  // Expand and focus when triggered by Cmd/Ctrl+K
+  useEffect(() => {
+    if (focusRequestToken <= 0) return;
+    setIsExpanded(true);
+    const timer = window.setTimeout(() => {
+      inputRef.current?.focus();
+    }, 30);
+    return () => window.clearTimeout(timer);
+  }, [focusRequestToken]);
+
+  const expandAndFocus = () => {
+    setIsExpanded(true);
+    window.requestAnimationFrame(() => {
+      inputRef.current?.focus();
+    });
+  };
+
+  const collapse = () => {
+    setIsExpanded(false);
+    setQuery('');
+    setActiveIndex(0);
+    inputRef.current?.blur();
+  };
+
+  const activateItem = (item: SearchItem) => {
+    if (item.disabled) return;
+
+    const triggerRect = containerRef.current?.getBoundingClientRect() ?? null;
+    collapse();
+    onCloseMenu();
+
+    if (item.action === 'contact') {
+      window.setTimeout(() => {
+        openContactModal(triggerRect);
+      }, 60);
+      return;
+    }
+
+    if (item.href) {
+      navigate(item.href);
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (results.length > 0) {
+        setActiveIndex((prev) => (prev + 1) % results.length);
+      }
+      return;
+    }
+
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (results.length > 0) {
+        setActiveIndex((prev) => (prev - 1 + results.length) % results.length);
+      }
+      return;
+    }
+
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const target = results[activeIndex];
+      if (target) {
+        activateItem(target);
+      }
+      return;
+    }
+
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      e.nativeEvent.stopImmediatePropagation?.();
+      if (query.length > 0) {
+        setQuery('');
+      } else {
+        collapse();
+      }
+    }
+  };
+
+  const handleBlur = (e: React.FocusEvent<HTMLDivElement>) => {
+    const nextFocus = e.relatedTarget as Node | null;
+    if (nextFocus && containerRef.current?.contains(nextFocus)) {
+      return;
+    }
+    if (query.trim() === '') {
+      collapse();
+    }
+  };
+
+  const activeItem = results[activeIndex];
+  const activeOptionId = activeItem ? `${listboxId}-opt-${activeItem.id}` : undefined;
+
+  return (
+    <div
+      ref={containerRef}
+      onBlur={handleBlur}
+      className={`relative flex justify-end ${isExpanded ? 'w-full sm:w-[min(420px,calc(100vw-260px))]' : ''}`}
+    >
+      <motion.div
+        layout={!reduce}
+        transition={reduce ? { duration: 0.2 } : springs.pill}
+        onClick={() => {
+          if (!isExpanded) expandAndFocus();
+        }}
+        className={`relative flex items-center h-[48px] rounded-full border border-white/15 bg-[#0a0a0a]/90 text-white overflow-hidden ${
+          isExpanded
+            ? 'w-full sm:w-[min(420px,100%)] px-4 gap-3 border-white/30'
+            : 'w-[48px] justify-center cursor-pointer hover:border-white/35 transition-colors'
+        }`}
+      >
+        {/* Search Icon */}
+        <motion.span
+          layout={!reduce ? 'position' : false}
+          transition={reduce ? { duration: 0.2 } : springs.pill}
+          className="shrink-0 text-[#a8a8a8] flex items-center justify-center"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" />
+          </svg>
+        </motion.span>
+
+        {/* Collapsed accessible trigger button */}
+        {!isExpanded && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              expandAndFocus();
+            }}
+            aria-label="Open search (Ctrl+K)"
+            className="absolute inset-0 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 cursor-pointer"
+          />
+        )}
+
+        {/* Expanded Input + Esc hint */}
+        {isExpanded && (
+          <>
+            <motion.input
+              ref={inputRef}
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder="Search pages, stories and skills"
+              role="combobox"
+              aria-expanded={isExpanded}
+              aria-controls={listboxId}
+              aria-activedescendant={activeOptionId}
+              aria-autocomplete="list"
+              aria-label="Search pages, stories and skills"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: reduce ? 0.2 : 0.2, delay: reduce ? 0 : 0.06 }}
+              className="flex-1 min-w-0 bg-transparent text-[16px] text-white placeholder:text-[#777] focus:outline-none"
+            />
+            <motion.span
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: reduce ? 0.2 : 0.2, delay: reduce ? 0 : 0.1 }}
+              className="shrink-0 text-[12px] text-[#8a8a8a] border border-white/12 rounded-md px-1.5 py-0.5 select-none"
+            >
+              Esc
+            </motion.span>
+          </>
+        )}
+      </motion.div>
+
+      {/* Results Dropdown */}
+      <AnimatePresence>
+        {isExpanded && (
+          <motion.div
+            id={listboxId}
+            role="listbox"
+            aria-label="Search results"
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            transition={{ duration: reduce ? 0.2 : 0.3, ease: ease.out }}
+            className="absolute right-0 top-[calc(100%+10px)] w-full sm:w-[420px] bg-[#141414] border border-white/12 rounded-[24px] p-[8px] shadow-2xl z-50"
+          >
+            {results.length > 0 ? (
+              <div className="flex flex-col">
+                {results.map((item, idx) => {
+                  const isHighlighted = idx === activeIndex;
+                  const optionId = `${listboxId}-opt-${item.id}`;
+
+                  return (
+                    <button
+                      key={item.id}
+                      id={optionId}
+                      type="button"
+                      role="option"
+                      aria-selected={isHighlighted}
+                      aria-disabled={item.disabled || undefined}
+                      onMouseDown={(e) => {
+                        // Prevent input blur before click activates
+                        e.preventDefault();
+                      }}
+                      onMouseEnter={() => setActiveIndex(idx)}
+                      onClick={() => activateItem(item)}
+                      className={`relative w-full flex items-center justify-between gap-3 px-4 py-3 rounded-[16px] text-left transition-colors ${
+                        item.disabled ? 'cursor-default opacity-70' : 'cursor-pointer'
+                      }`}
+                    >
+                      {isHighlighted &&
+                        (reduce ? (
+                          <span
+                            aria-hidden="true"
+                            className="absolute inset-0 rounded-[16px] bg-white/[0.08]"
+                          />
+                        ) : (
+                          <motion.span
+                            layoutId={highlightLayoutId}
+                            transition={springs.pill}
+                            aria-hidden="true"
+                            className="absolute inset-0 rounded-[16px] bg-white/[0.08]"
+                          />
+                        ))}
+
+                      <span className="relative z-10 text-[15px] truncate">
+                        {renderHighlightedTitle(item.title, query, isHighlighted)}
+                      </span>
+
+                      <span className="relative z-10 flex items-center gap-2 shrink-0">
+                        {item.tag ? (
+                          <span className="text-[12px] text-[#777] px-2 py-0.5 rounded-full border border-white/10">
+                            {item.tag}
+                          </span>
+                        ) : (
+                          <span className="text-[13px] text-[#777]">{item.category}</span>
+                        )}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="px-4 py-3.5 text-[14px] text-[#8a8a8a] select-none">
+                No results. Try 'about' or 'python'.
+              </div>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};

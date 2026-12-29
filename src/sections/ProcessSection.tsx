@@ -49,7 +49,7 @@ export const ProcessSection: React.FC = () => {
   const line2 = titleParts[1] ? titleParts[1].trim() : '';
 
   return (
-    <section className="w-full py-16 sm:py-24 bg-[#000000] text-white border-t border-white/12">
+    <section className="cv-section w-full py-16 sm:py-24 bg-[#000000] text-white border-t border-white/12">
       <div className="max-w-[1280px] mx-auto px-5 sm:px-10 mb-16">
         {/* Header Block with Line Mask Padding */}
         <div className="max-w-3xl mb-4">

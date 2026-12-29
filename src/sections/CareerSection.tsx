@@ -2,6 +2,9 @@ import React, { useRef } from 'react';
 import { motion, useScroll, useTransform, MotionValue } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { siteConfig } from '../data/siteConfig';
+import { useMotionPrefs } from '../context/MotionPrefsContext';
+import { Magnetic, MagneticInner } from '../components/ui/Magnetic';
+import { HoldButton } from '../components/ui/HoldButton';
 
 // Helper component for text-roll button label effect
 const TextRoll: React.FC<{ text: string }> = ({ text }) => {
@@ -46,6 +49,7 @@ const ScrollWord: React.FC<{
 
 export const CareerSection: React.FC = () => {
   const { career, resumeUrl } = siteConfig;
+  const { reduce } = useMotionPrefs();
   const sectionRef = useRef<HTMLDivElement>(null);
 
   const { scrollYProgress } = useScroll({
@@ -53,11 +57,27 @@ export const CareerSection: React.FC = () => {
     offset: ['start 0.9', 'end 0.3'],
   });
 
-  // Parallax: background ghost title moves up ~40px slower
+  // Parallax: background ghost title moves up ~40px slower (disabled when reduce is true)
   const ghostY = useTransform(() => {
+    if (reduce) return 0;
     const p = Math.min(1, Math.max(0, scrollYProgress.get()));
     return 40 - 80 * p;
   });
+
+  const handleDownloadResume = (): boolean => {
+    const url = resumeUrl?.trim();
+    if (!url || url === '#') {
+      return false;
+    }
+
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = '';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    return true;
+  };
 
   // Words array for scroll-linked opacity reveal
   const words = career.text.split(' ');
@@ -66,14 +86,14 @@ export const CareerSection: React.FC = () => {
   return (
     <section
       ref={sectionRef}
-      className="w-full py-16 sm:py-24 bg-[#000000] text-white border-t border-white/12 relative overflow-hidden"
+      className="cv-section w-full py-16 sm:py-24 bg-[#000000] text-white border-t border-white/12 relative overflow-hidden"
     >
       <div className="max-w-[1280px] mx-auto px-5 sm:px-10">
         {/* Parallax Header Container */}
         <div className="relative mb-12 select-none">
           {/* Outlined Ghost Copy Behind */}
           <motion.h2
-            style={{ y: ghostY }}
+            style={reduce ? undefined : { y: ghostY }}
             aria-hidden="true"
             className="absolute inset-0 heading-section !text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.14)] pointer-events-none pb-[0.18em] -mb-[0.18em]"
           >
@@ -90,36 +110,42 @@ export const CareerSection: React.FC = () => {
 
         {/* Scroll-Linked Word Opacity Paragraph */}
         <div className="max-w-[780px] text-[22px] leading-[1.5] text-[#8a8a8a] mb-12">
-          {words.map((word, i) => (
-            <ScrollWord
-              key={i}
-              word={word}
-              progress={scrollYProgress}
-              index={i}
-              total={totalWords}
-            />
-          ))}
+          {reduce
+            ? career.text
+            : words.map((word, i) => (
+                <ScrollWord
+                  key={i}
+                  word={word}
+                  progress={scrollYProgress}
+                  index={i}
+                  total={totalWords}
+                />
+              ))}
         </div>
 
-        {/* Two Buttons in a Row with Text-Roll Hover */}
-        <div className="flex flex-wrap items-center gap-4">
+        {/* Two Buttons in a Row with Magnetic + Hold to Download */}
+        <div className="flex flex-wrap items-center gap-4 pb-6">
           {/* View About Pill Button */}
-          <Link
-            to="/about"
-            className="group inline-flex items-center px-[28px] py-[16px] rounded-full text-[16px] font-medium bg-white text-black hover:bg-neutral-200 transition-colors cursor-pointer"
-          >
-            <TextRoll text="View About" />
-          </Link>
+          <Magnetic>
+            <Link
+              to="/about"
+              className="group inline-flex items-center px-[28px] py-[16px] rounded-full text-[16px] font-medium bg-white text-black hover:bg-neutral-200 transition-colors cursor-pointer"
+            >
+              <MagneticInner>
+                <TextRoll text="View About" />
+              </MagneticInner>
+            </Link>
+          </Magnetic>
 
-          {/* Download Resume Pill Button */}
-          <a
-            href={resumeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group inline-flex items-center px-[28px] py-[16px] rounded-full text-[16px] font-medium bg-transparent text-white border border-white/20 hover:border-white transition-colors cursor-pointer"
-          >
-            <TextRoll text="Download Resume" />
-          </a>
+          {/* Hold-to-Download Resume Pill Button */}
+          <Magnetic>
+            <HoldButton
+              holdMs={900}
+              label="Download Resume"
+              hint="Hold to download"
+              onConfirm={handleDownloadResume}
+            />
+          </Magnetic>
         </div>
       </div>
     </section>

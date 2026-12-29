@@ -2,9 +2,11 @@ import React, { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { siteConfig } from '../data/siteConfig';
 import { Marquee } from '../components/Marquee';
+import { useMotionPrefs } from '../context/MotionPrefsContext';
 
 export const SkillsSection: React.FC = () => {
   const { skills } = siteConfig;
+  const { reduce } = useMotionPrefs();
   const sectionRef = useRef<HTMLDivElement>(null);
 
   const { scrollYProgress } = useScroll({
@@ -14,6 +16,7 @@ export const SkillsSection: React.FC = () => {
 
   // Parallax ghost title effect using safe JS function form
   const ghostY = useTransform(() => {
+    if (reduce) return 0;
     const p = Math.min(1, Math.max(0, scrollYProgress.get()));
     return 40 - 80 * p;
   });
@@ -26,14 +29,14 @@ export const SkillsSection: React.FC = () => {
   return (
     <section
       ref={sectionRef}
-      className="w-full py-16 sm:py-24 bg-[#000000] text-white border-t border-white/12 relative overflow-hidden"
+      className="cv-section w-full py-16 sm:py-24 bg-[#000000] text-white border-t border-white/12 relative overflow-hidden"
     >
       <div className="max-w-[1280px] mx-auto px-5 sm:px-10 mb-16">
         {/* Parallax Header Container */}
         <div className="relative select-none">
           {/* Outlined Ghost Copy Behind */}
           <motion.h2
-            style={{ y: ghostY }}
+            style={reduce ? undefined : { y: ghostY }}
             aria-hidden="true"
             className="absolute inset-0 heading-section !text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.14)] pointer-events-none pb-[0.18em] -mb-[0.18em]"
           >

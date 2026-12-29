@@ -1,6 +1,8 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { siteConfig, type SocialItem } from '../data/siteConfig';
+import { useMotionPrefs } from '../context/MotionPrefsContext';
+import { Magnetic, MagneticInner } from './ui/Magnetic';
 
 interface SocialLinksProps {
   socials?: SocialItem[];
@@ -11,6 +13,8 @@ export const SocialLinks: React.FC<SocialLinksProps> = ({
   socials = siteConfig.socials,
   className = '',
 }) => {
+  const { reduce } = useMotionPrefs();
+
   const getIcon = (label: string) => {
     const l = label.toLowerCase();
     if (l.includes('linkedin')) {
@@ -45,18 +49,19 @@ export const SocialLinks: React.FC<SocialLinksProps> = ({
   return (
     <div className={`flex items-center gap-[36px] ${className}`}>
       {socials.map((social) => (
-        <motion.a
-          key={social.label}
-          href={social.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Visit ${social.label} Profile`}
-          whileHover={{ y: -2, scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          className="text-[#8f8f8f] hover:text-white transition-colors duration-300 flex items-center justify-center p-1 focus:outline-none rounded-md"
-        >
-          {getIcon(social.label)}
-        </motion.a>
+        <Magnetic key={social.label}>
+          <motion.a
+            href={social.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Visit ${social.label} Profile`}
+            whileHover={reduce ? undefined : { y: -2, scale: 1.05 }}
+            whileTap={reduce ? undefined : { scale: 0.95 }}
+            className="text-[#8f8f8f] hover:text-white transition-colors duration-300 flex items-center justify-center p-1 focus:outline-none rounded-md"
+          >
+            <MagneticInner>{getIcon(social.label)}</MagneticInner>
+          </motion.a>
+        </Magnetic>
       ))}
     </div>
   );

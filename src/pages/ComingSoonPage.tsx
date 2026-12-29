@@ -4,6 +4,7 @@ import { Reveal } from '../components/Reveal';
 import { useContactModal } from '../context/ContactModalContext';
 import { CTASection } from '../sections/CTASection';
 import { Footer } from '../components/Footer';
+import { Magnetic, MagneticInner } from '../components/ui/Magnetic';
 
 export const ComingSoonPage: React.FC = () => {
   const { open } = useContactModal();
@@ -39,20 +40,28 @@ export const ComingSoonPage: React.FC = () => {
           <Reveal delay={0.3}>
             <div className="flex flex-wrap items-center gap-4">
               {/* Back to Home Pill Button */}
-              <Link
-                to="/"
-                className="group inline-flex items-center px-[28px] py-[16px] rounded-full text-[16px] font-medium bg-white text-black hover:bg-neutral-200 transition-colors cursor-pointer select-none"
-              >
-                <span>Back to home</span>
-              </Link>
+              <Magnetic>
+                <Link
+                  to="/"
+                  className="group inline-flex items-center px-[28px] py-[16px] rounded-full text-[16px] font-medium bg-white text-black hover:bg-neutral-200 transition-colors cursor-pointer select-none"
+                >
+                  <MagneticInner>
+                    <span>Back to home</span>
+                  </MagneticInner>
+                </Link>
+              </Magnetic>
 
               {/* Let's Talk Outlined Pill Button */}
-              <button
-                onClick={open}
-                className="group inline-flex items-center px-[28px] py-[16px] rounded-full text-[16px] font-medium bg-transparent text-white border border-white/20 hover:border-white transition-colors cursor-pointer select-none"
-              >
-                <span>Let's talk</span>
-              </button>
+              <Magnetic>
+                <button
+                  onClick={(e) => open(e.currentTarget)}
+                  className="group inline-flex items-center px-[28px] py-[16px] rounded-full text-[16px] font-medium bg-transparent text-white border border-white/20 hover:border-white transition-colors cursor-pointer select-none"
+                >
+                  <MagneticInner>
+                    <span>Let's talk</span>
+                  </MagneticInner>
+                </button>
+              </Magnetic>
             </div>
           </Reveal>
         </div>

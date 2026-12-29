@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Reveal } from '../components/Reveal';
 import { CTASection } from '../sections/CTASection';
 import { Footer } from '../components/Footer';
+import { Magnetic, MagneticInner } from '../components/ui/Magnetic';
 
 export const NotFoundPage: React.FC = () => {
   useEffect(() => {
@@ -34,12 +35,16 @@ export const NotFoundPage: React.FC = () => {
           </Reveal>
 
           <Reveal delay={0.3}>
-            <Link
-              to="/"
-              className="group inline-flex items-center px-[28px] py-[16px] rounded-full text-[16px] font-medium bg-white text-black hover:bg-neutral-200 transition-colors cursor-pointer select-none"
-            >
-              <span>Back to home</span>
-            </Link>
+            <Magnetic>
+              <Link
+                to="/"
+                className="group inline-flex items-center px-[28px] py-[16px] rounded-full text-[16px] font-medium bg-white text-black hover:bg-neutral-200 transition-colors cursor-pointer select-none"
+              >
+                <MagneticInner>
+                  <span>Back to home</span>
+                </MagneticInner>
+              </Link>
+            </Magnetic>
           </Reveal>
         </div>
       </section>

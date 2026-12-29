@@ -1,5 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { ease } from '../lib/motion';
+import { useMotionPrefs } from '../context/MotionPrefsContext';
 
 interface RevealProps {
   children: React.ReactNode;
@@ -14,6 +16,8 @@ export const Reveal: React.FC<RevealProps> = ({
   className = '',
   staggerChildren,
 }) => {
+  const { reduce } = useMotionPrefs();
+
   if (staggerChildren !== undefined) {
     return (
       <motion.div
@@ -24,8 +28,8 @@ export const Reveal: React.FC<RevealProps> = ({
           hidden: {},
           visible: {
             transition: {
-              staggerChildren,
-              delayChildren: delay,
+              staggerChildren: reduce ? 0 : staggerChildren,
+              delayChildren: reduce ? 0 : delay,
             },
           },
         }}
@@ -38,14 +42,18 @@ export const Reveal: React.FC<RevealProps> = ({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 28 }}
+      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 28 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-10%' }}
-      transition={{
-        duration: 0.8,
-        delay,
-        ease: [0.22, 1, 0.36, 1],
-      }}
+      transition={
+        reduce
+          ? { duration: 0.2 }
+          : {
+              duration: 0.8,
+              delay,
+              ease: ease.out,
+            }
+      }
       className={className}
     >
       {children}

@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { siteConfig, projectHref } from '../data/siteConfig';
 import { Reveal } from '../components/Reveal';
+import { PillTabs, PillTabPanel } from '../components/ui/PillTabs';
+import { Magnetic, MagneticInner } from '../components/ui/Magnetic';
 
 // Row Text-Roll Component for Case Study Title
 const RowTextRoll: React.FC<{ text: string }> = ({ text }) => {
@@ -27,65 +28,50 @@ export const CaseStudiesSection: React.FC = () => {
     'linear-gradient(135deg, #1c1c24 0%, #0b0b10 100%)',
   ];
 
+  const tabLayoutId = 'home-case-studies-tabs';
+
   return (
-    <section id="case-studies" className="w-full py-16 sm:py-24 bg-[#000000] text-white border-t border-white/12 relative">
+    <section
+      id="case-studies"
+      className="cv-section w-full py-16 sm:py-24 bg-[#000000] text-white border-t border-white/12 relative"
+    >
       <div className="max-w-[1280px] mx-auto px-5 sm:px-10">
-        {/* Tabs Row */}
+        {/* Gliding Pill Tabs Row */}
         <div className="flex items-center justify-between flex-wrap gap-6 mb-12">
           <Reveal>
-            <div className="flex items-center gap-3">
-              {tabs.map((tab) => {
-                const isActive = activeTab === tab;
-                return (
-                  <button
-                    key={tab}
-                    onClick={() => setActiveTab(tab)}
-                    className={`relative px-4 py-2 text-[18px] font-medium transition-colors duration-300 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 rounded-lg ${
-                      isActive ? 'text-white' : 'text-[#6b6b6b] hover:text-white'
-                    }`}
-                  >
-                    {tab}
-                    {isActive && (
-                      <motion.div
-                        layoutId="activeTabUnderline"
-                        className="absolute bottom-0 left-0 right-0 h-[2px] bg-white rounded-full"
-                        transition={{ type: 'spring', stiffness: 400, damping: 32, duration: 0.35 }}
-                      />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+            <PillTabs
+              items={tabs}
+              value={activeTab}
+              onChange={setActiveTab}
+              layoutId={tabLayoutId}
+              idPrefix={tabLayoutId}
+              ariaLabel="Work categories"
+            />
           </Reveal>
         </div>
 
         {/* Tab Gallery Area: 3 Gradient Tiles (3:2, radius 20px) */}
         <div className="mb-20">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeTab}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.35 }}
-              className="grid grid-cols-1 md:grid-cols-3 gap-6"
-            >
-              {[1, 2, 3].map((num, i) => (
-                <div
-                  key={num}
-                  className="aspect-[3/2] rounded-[20px] border border-white/12 p-6 flex flex-col justify-between"
-                  style={{ background: galleryGradients[i % galleryGradients.length] }}
-                >
-                  <span className="text-xs font-mono text-[#8a8a8a]">
-                    {activeTab} • 0{num}
-                  </span>
-                  <div className="text-sm font-medium text-white/90">
-                    {activeTab} Project Preview 0{num}
-                  </div>
+          <PillTabPanel
+            activeKey={activeTab}
+            idPrefix={tabLayoutId}
+            className="grid grid-cols-1 md:grid-cols-3 gap-6"
+          >
+            {[1, 2, 3].map((num, i) => (
+              <div
+                key={num}
+                className="aspect-[3/2] rounded-[20px] border border-white/12 p-6 flex flex-col justify-between"
+                style={{ background: galleryGradients[i % galleryGradients.length] }}
+              >
+                <span className="text-xs font-mono text-[#8a8a8a]">
+                  {activeTab} • 0{num}
+                </span>
+                <div className="text-sm font-medium text-white/90">
+                  {activeTab} Project Preview 0{num}
                 </div>
-              ))}
-            </motion.div>
-          </AnimatePresence>
+              </div>
+            ))}
+          </PillTabPanel>
         </div>
 
         {/* Case Studies Header with Descender Line Mask Padding */}
@@ -128,11 +114,15 @@ export const CaseStudiesSection: React.FC = () => {
                     <h3 className="text-[clamp(32px,4.5vw,64px)] font-medium text-white tracking-tight">
                       <RowTextRoll text={cs.title} />
                     </h3>
-                    <div className="w-[56px] h-[56px] rounded-full border border-white/15 flex items-center justify-center shrink-0 group-hover:bg-white group-hover:border-white transition-all duration-450">
-                      <span className="text-xl text-white group-hover:text-black group-hover:-rotate-45 transition-all duration-450">
-                        →
-                      </span>
-                    </div>
+                    <Magnetic>
+                      <div className="w-[56px] h-[56px] rounded-full border border-white/15 flex items-center justify-center shrink-0 group-hover:bg-white group-hover:border-white transition-all duration-450">
+                        <MagneticInner>
+                          <span className="text-xl text-white group-hover:text-black group-hover:-rotate-45 transition-all duration-450">
+                            →
+                          </span>
+                        </MagneticInner>
+                      </div>
+                    </Magnetic>
                   </Link>
                 ) : (
                   <div className="flex items-center justify-between py-[40px] px-0 cursor-default select-none">
@@ -145,8 +135,6 @@ export const CaseStudiesSection: React.FC = () => {
             );
           })}
         </div>
-
-
       </div>
     </section>
   );

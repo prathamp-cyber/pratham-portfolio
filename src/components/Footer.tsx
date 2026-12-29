@@ -1,16 +1,24 @@
 import React from 'react';
 import { siteConfig } from '../data/siteConfig';
+import { useLenis } from '../context/LenisContext';
+import { useMotionPrefs } from '../context/MotionPrefsContext';
 
 export const Footer: React.FC = () => {
   const { fullName } = siteConfig;
   const currentYear = new Date().getFullYear();
+  const lenis = useLenis();
+  const { reduce } = useMotionPrefs();
 
   const handleScrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (lenis) {
+      lenis.scrollTo(0);
+    } else {
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    }
   };
 
   return (
-    <footer className="w-full py-8 bg-[#000000] text-white border-t border-white/12">
+    <footer className="cv-section w-full py-8 bg-[#000000] text-white border-t border-white/12">
       <div className="max-w-[1280px] mx-auto px-5 sm:px-10 flex items-center justify-between text-sm text-[#8a8a8a]">
         <div>
           © {currentYear} {fullName}

@@ -38,6 +38,12 @@
   }
 }
 
+/* Below-the-fold content-visibility optimization */
+.cv-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 700px;
+}
+
 /* Warm Amber Radial Glow at top-left */
 .hero-glow {
   background: radial-gradient(
@@ -76,6 +82,26 @@
   filter: grayscale(100%) contrast(118%) brightness(96%);
 }
 
+/* Skeleton Shimmer Animation (transform-only) */
+@keyframes skeleton-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton-shimmer-beam {
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.05) 50%,
+    transparent 80%
+  );
+  animation: skeleton-shimmer 1.6s ease-in-out infinite;
+}
+
 /* Infinite Marquee Animations */
 @keyframes marquee {
   0% {
@@ -112,13 +138,6 @@
   animation-play-state: paused;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .animate-marquee,
-  .animate-marquee-reverse {
-    animation-play-state: paused;
-  }
-}
-
 .marquee-mask {
   -webkit-mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
   mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
@@ -130,8 +149,14 @@
   transform: scale(1.25);
 }
 
-/* Reduced Motion Crossfade Fallback for Flip Logo */
+/* Reduced Motion Crossfade Fallback (media query + manual preference override) */
 @media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-marquee-reverse,
+  .skeleton-shimmer-beam {
+    animation: none !important;
+  }
+
   .flip-logo-container:hover .amber-dot,
   .flip-logo-container:focus-visible .amber-dot {
     transform: none !important;
@@ -148,7 +173,7 @@
     -webkit-backface-visibility: visible !important;
     transform: none !important;
     -webkit-transform: none !important;
-    transition: opacity 0.4s ease !important;
+    transition: opacity 0.2s ease !important;
   }
   .flip-logo-inner:not(.is-flipped) .flip-logo-front {
     opacity: 1;
@@ -164,4 +189,48 @@
   .flip-logo-inner.is-flipped .flip-logo-back {
     opacity: 1;
   }
+}
+
+[data-motion-reduce="true"] .animate-marquee,
+[data-motion-reduce="true"] .animate-marquee-reverse,
+[data-motion-reduce="true"] .skeleton-shimmer-beam {
+  animation: none !important;
+}
+
+[data-motion-reduce="true"] .flip-logo-container:hover .amber-dot,
+[data-motion-reduce="true"] .flip-logo-container:focus-visible .amber-dot {
+  transform: none !important;
+}
+
+[data-motion-reduce="true"] .flip-logo-inner {
+  transform: none !important;
+  transform-style: flat !important;
+  transition: none !important;
+}
+
+[data-motion-reduce="true"] .flip-logo-front,
+[data-motion-reduce="true"] .flip-logo-back {
+  backface-visibility: visible !important;
+  -webkit-backface-visibility: visible !important;
+  transform: none !important;
+  -webkit-transform: none !important;
+  transition: opacity 0.2s ease !important;
+}
+
+[data-motion-reduce="true"] .flip-logo-inner:not(.is-flipped) .flip-logo-front {
+  opacity: 1;
+}
+
+[data-motion-reduce="true"] .flip-logo-inner:not(.is-flipped) .flip-logo-back {
+  opacity: 0;
+  pointer-events: none;
+}
+
+[data-motion-reduce="true"] .flip-logo-inner.is-flipped .flip-logo-front {
+  opacity: 0;
+  pointer-events: none;
+}
+
+[data-motion-reduce="true"] .flip-logo-inner.is-flipped .flip-logo-back {
+  opacity: 1;
 }

@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { motion, useScroll, useTransform, type Variants } from 'framer-motion';
 import { siteConfig } from '../data/siteConfig';
 import { SocialLinks } from '../components/SocialLinks';
+import { ease } from '../lib/motion';
 
 export const Hero: React.FC = () => {
   const { headline, greeting, role, tagline, heroImage } = siteConfig;
@@ -40,7 +41,7 @@ export const Hero: React.FC = () => {
       y: 0,
       transition: {
         duration: 0.8,
-        ease: [0.22, 1, 0.36, 1],
+        ease: ease.out,
       },
     },
   };
@@ -52,7 +53,7 @@ export const Hero: React.FC = () => {
       y: 0,
       transition: {
         duration: 0.8,
-        ease: [0.22, 1, 0.36, 1],
+        ease: ease.out,
       },
     },
   };
@@ -64,7 +65,7 @@ export const Hero: React.FC = () => {
       scale: 1,
       transition: {
         duration: 1.2,
-        ease: [0.22, 1, 0.36, 1],
+        ease: ease.out,
         delay: 0.1,
       },
     },

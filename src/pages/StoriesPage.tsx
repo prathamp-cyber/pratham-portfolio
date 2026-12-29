@@ -1,17 +1,27 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { useLocation } from 'react-router-dom';
 import { siteConfig, type StoryChapter } from '../data/siteConfig';
 import { Reveal } from '../components/Reveal';
-
+import { SmartImage } from '../components/SmartImage';
+import { TiltMedia } from '../components/ui/TiltMedia';
+import { LiquidHeart } from '../components/ui/LiquidHeart';
+import { ease } from '../lib/motion';
+import { useMotionPrefs } from '../context/MotionPrefsContext';
+import { useLenis } from '../context/LenisContext';
+import { TiltMedia } from '../components/ui/TiltMedia';
+import { ease } from '../lib/motion';
+import { useMotionPrefs } from '../context/MotionPrefsContext';
 import { CTASection } from '../sections/CTASection';
 import { Footer } from '../components/Footer';
 
 const ChapterRow: React.FC<{ chapter: StoryChapter; index: number }> = ({ chapter, index }) => {
-  const [imageError, setImageError] = useState(false);
+  const { reduce } = useMotionPrefs();
 
   return (
     <Reveal delay={index * 0.05}>
       <motion.div
+        id={`chapter-${chapter.n}`}
         initial="idle"
         whileInView="focused"
         viewport={{ margin: '-30% 0px -30% 0px' }}
@@ -31,7 +41,7 @@ const ChapterRow: React.FC<{ chapter: StoryChapter; index: number }> = ({ chapte
               idle: { color: '#6b6b6b' },
               focused: { color: '#ffffff' },
             }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: reduce ? 0.2 : 0.5, ease: ease.out }}
             className="text-[clamp(26px,2.6vw,38px)] font-medium tracking-[-0.02em] leading-tight"
           >
             {chapter.title}
@@ -45,24 +55,31 @@ const ChapterRow: React.FC<{ chapter: StoryChapter; index: number }> = ({ chapte
               idle: { color: '#8a8a8a' },
               focused: { color: '#c9c9c9' },
             }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: reduce ? 0.2 : 0.5, ease: ease.out }}
             className="text-[22px] leading-[1.6] font-normal"
           >
             {chapter.text}
           </motion.p>
 
-          {chapter.image && !imageError && (
-            <div className="mt-8 aspect-[3/2] w-full rounded-[24px] overflow-hidden border border-white/12 bg-[#0b0b0b]">
-              <motion.img
-                initial={{ scale: 1.04 }}
-                whileInView={{ scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 1.0, ease: [0.22, 1, 0.36, 1] }}
-                src={chapter.image}
-                alt={chapter.title}
-                className="w-full h-full object-cover"
-                onError={() => setImageError(true)}
-              />
+          <div className="mt-5">
+            <LiquidHeart
+              storageKey={`like-story-${chapter.n}`}
+              showMicrocopy={false}
+              label={`Like chapter ${chapter.n}: ${chapter.title}`}
+            />
+          </div>
+
+          {chapter.image && (
+            <div className="mt-8">
+              <TiltMedia>
+                <SmartImage
+                  src={chapter.image}
+                  alt={chapter.title}
+                  ratio="3/2"
+                  radius="24px"
+                  gradientIndex={index}
+                />
+              </TiltMedia>
             </div>
           )}
         </div>
@@ -73,10 +90,34 @@ const ChapterRow: React.FC<{ chapter: StoryChapter; index: number }> = ({ chapte
 
 export const StoriesPage: React.FC = () => {
   const { stories } = siteConfig;
+  const { hash } = useLocation();
+  const lenis = useLenis();
+  const { reduce } = useMotionPrefs();
 
   useEffect(() => {
     document.title = 'Stories | Pratham Parmar';
   }, []);
+
+  // Scroll to #chapter-{n} anchor with 120px offset when hash exists
+  useEffect(() => {
+    if (!hash) return;
+    const id = hash.slice(1);
+    if (!id) return;
+
+    const timer = window.setTimeout(() => {
+      const targetEl = document.getElementById(id);
+      if (!targetEl) return;
+
+      if (lenis) {
+        lenis.scrollTo(targetEl, { offset: -120, force: true });
+      } else {
+        const top = targetEl.getBoundingClientRect().top + window.scrollY - 120;
+        window.scrollTo({ top: Math.max(0, top), behavior: reduce ? 'auto' : 'smooth' });
+      }
+    }, 80);
+
+    return () => window.clearTimeout(timer);
+  }, [hash, lenis, reduce]);
 
   return (
     <main className="w-full bg-[#000000] text-white min-h-screen">
@@ -115,7 +156,7 @@ export const StoriesPage: React.FC = () => {
           </div>
 
           {/* 3. Closing Section */}
-          <div className="py-[120px] pb-[80px] border-t border-white/12">
+          <div className="cv-section py-[120px] pb-[80px] border-t border-white/12">
             <div className="pb-[0.18em] -mb-[0.18em] overflow-hidden">
               <Reveal>
                 <h2 className="text-[clamp(32px,4vw,56px)] font-semibold tracking-[-0.03em] text-white leading-tight">

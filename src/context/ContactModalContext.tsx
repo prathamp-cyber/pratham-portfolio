@@ -1,11 +1,18 @@
-import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
+import React, { createContext, useContext, useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import ReactDOM from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLenis } from './LenisContext';
+import { useMotionPrefs } from './MotionPrefsContext';
+import { ease, duration } from '../lib/motion';
+import { Magnetic, MagneticInner } from '../components/ui/Magnetic';
+import { Toggle } from '../components/ui/Toggle';
+import { ProgressButton, type ProgressButtonState } from '../components/ui/ProgressButton';
+
+export type ModalOrigin = HTMLElement | DOMRect | null | undefined;
 
 interface ContactModalContextType {
   isOpen: boolean;
-  open: () => void;
+  open: (origin?: ModalOrigin) => void;
   close: () => void;
 }
 
@@ -26,69 +33,135 @@ const PROJECT_TYPES = [
   'Something else',
 ];
 
+function extractOriginRect(origin?: ModalOrigin): DOMRect | null {
+  if (!origin) return null;
+  if (typeof (origin as HTMLElement).getBoundingClientRect === 'function') {
+    return (origin as HTMLElement).getBoundingClientRect();
+  }
+  if ('left' in origin && 'top' in origin && 'width' in origin && 'height' in origin) {
+    return origin as DOMRect;
+  }
+  return null;
+}
+
 export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [isPanelAnimating, setIsPanelAnimating] = useState(false);
   const lenis = useLenis();
+  const { reduce } = useMotionPrefs();
+
   const openerRef = useRef<HTMLElement | null>(null);
+  const originRectRef = useRef<DOMRect | null>(null);
 
   // Form State
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [callBack, setCallBack] = useState(false);
   const [phone, setPhone] = useState('');
   const [projectType, setProjectType] = useState('');
   const [message, setMessage] = useState('');
   const [botcheck, setBotcheck] = useState(false);
 
   // Status & Validation State
-  const [errors, setErrors] = useState<{ name?: string; email?: string; message?: string }>({});
-  const [touched, setTouched] = useState<{ name?: boolean; email?: boolean; message?: boolean }>({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errors, setErrors] = useState<{
+    name?: string;
+    email?: string;
+    phone?: string;
+    message?: string;
+  }>({});
+  const [touched, setTouched] = useState<{
+    name?: boolean;
+    email?: boolean;
+    phone?: boolean;
+    message?: boolean;
+  }>({});
+  const [submitState, setSubmitState] = useState<ProgressButtonState>('idle');
   const [isSuccess, setIsSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Field Refs for Auto Focus & Focus Trap
   const nameInputRef = useRef<HTMLInputElement>(null);
   const emailInputRef = useRef<HTMLInputElement>(null);
+  const phoneInputRef = useRef<HTMLInputElement>(null);
   const messageInputRef = useRef<HTMLTextAreaElement>(null);
   const modalPanelRef = useRef<HTMLDivElement>(null);
 
-  const open = () => {
-    openerRef.current = document.activeElement as HTMLElement;
-    setIsOpen(true);
-  };
+  const open = useCallback((origin?: ModalOrigin) => {
+    const rect = extractOriginRect(origin);
+    originRectRef.current = rect;
 
-  const close = () => {
+    if (origin && typeof (origin as HTMLElement).focus === 'function') {
+      openerRef.current = origin as HTMLElement;
+    } else {
+      openerRef.current = document.activeElement as HTMLElement | null;
+    }
+
+    setSubmitState('idle');
+    setIsOpen(true);
+  }, []);
+
+  const close = useCallback(() => {
     setIsOpen(false);
     if (window.location.hash === '#contact') {
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
     }
-  };
+  }, []);
 
   const resetForm = () => {
     setName('');
     setEmail('');
+    setCallBack(false);
     setPhone('');
     setProjectType('');
     setMessage('');
     setBotcheck(false);
     setErrors({});
     setTouched({});
-    setIsSubmitting(false);
+    setSubmitState('idle');
     setIsSuccess(false);
     setErrorMessage(null);
   };
 
-  // Hash #contact listener
+  // Compute transform-origin from trigger center relative to the modal panel before paint
+  useLayoutEffect(() => {
+    const panel = modalPanelRef.current;
+    if (!isOpen || !panel) return;
+
+    if (reduce || !originRectRef.current) {
+      panel.style.setProperty('--modal-origin', '50% 50%');
+      return;
+    }
+
+    const panelRect = panel.getBoundingClientRect();
+    const unscaledWidth = panel.offsetWidth || panelRect.width;
+    const unscaledHeight = panel.offsetHeight || panelRect.height;
+
+    const panelCenterX = panelRect.left + panelRect.width / 2;
+    const panelCenterY = panelRect.top + panelRect.height / 2;
+    const panelLeft = panelCenterX - unscaledWidth / 2;
+    const panelTop = panelCenterY - unscaledHeight / 2;
+
+    const triggerRect = originRectRef.current;
+    const triggerCenterX = triggerRect.left + triggerRect.width / 2;
+    const triggerCenterY = triggerRect.top + triggerRect.height / 2;
+
+    const ox = triggerCenterX - panelLeft;
+    const oy = triggerCenterY - panelTop;
+
+    panel.style.setProperty('--modal-origin', `${ox}px ${oy}px`);
+  }, [isOpen, reduce]);
+
+  // Hash #contact listener (falls back to center origin)
   useEffect(() => {
     const checkHash = () => {
       if (window.location.hash === '#contact') {
-        open();
+        open(null);
       }
     };
     checkHash();
     window.addEventListener('hashchange', checkHash);
     return () => window.removeEventListener('hashchange', checkHash);
-  }, []);
+  }, [open]);
 
   // Lock page scroll & handle focus management when modal state changes
   useEffect(() => {
@@ -146,10 +219,14 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen]);
+  }, [isOpen, close]);
 
   // Validation functions
-  const validateField = (field: 'name' | 'email' | 'message', value: string) => {
+  const validateField = (
+    field: 'name' | 'email' | 'phone' | 'message',
+    value: string,
+    isCallBack = callBack
+  ) => {
     const trimmed = value.trim();
     if (field === 'name') {
       if (!trimmed) return 'Please enter your name.';
@@ -159,6 +236,11 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!emailRegex.test(trimmed)) return 'Please enter a valid email address.';
     }
+    if (field === 'phone' && isCallBack) {
+      if (!trimmed) return 'Please enter your phone or WhatsApp number.';
+      const digits = trimmed.replace(/[^\d]/g, '');
+      if (digits.length < 7) return 'Please enter a valid phone number.';
+    }
     if (field === 'message') {
       if (!trimmed) return 'Please enter a message.';
       if (trimmed.length < 10) return 'Please enter a message of at least 10 characters.';
@@ -166,23 +248,50 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
     return undefined;
   };
 
-  const handleBlur = (field: 'name' | 'email' | 'message') => {
+  const handleBlur = (field: 'name' | 'email' | 'phone' | 'message') => {
     setTouched((prev) => ({ ...prev, [field]: true }));
-    const val = field === 'name' ? name : field === 'email' ? email : message;
+    const val =
+      field === 'name'
+        ? name
+        : field === 'email'
+        ? email
+        : field === 'phone'
+        ? phone
+        : message;
     const err = validateField(field, val);
     setErrors((prev) => ({ ...prev, [field]: err }));
   };
 
+  const handleCallBackToggle = (next: boolean) => {
+    setCallBack(next);
+    if (!next) {
+      setErrors((prev) => ({ ...prev, phone: undefined }));
+      setTouched((prev) => ({ ...prev, phone: false }));
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitState === 'loading' || submitState === 'success') return;
     setErrorMessage(null);
 
     const nameErr = validateField('name', name);
     const emailErr = validateField('email', email);
+    const phoneErr = validateField('phone', phone, callBack);
     const messageErr = validateField('message', message);
 
-    setTouched({ name: true, email: true, message: true });
-    setErrors({ name: nameErr, email: emailErr, message: messageErr });
+    setTouched({
+      name: true,
+      email: true,
+      phone: callBack,
+      message: true,
+    });
+    setErrors({
+      name: nameErr,
+      email: emailErr,
+      phone: phoneErr,
+      message: messageErr,
+    });
 
     if (nameErr) {
       nameInputRef.current?.focus();
@@ -190,6 +299,10 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
     }
     if (emailErr) {
       emailInputRef.current?.focus();
+      return;
+    }
+    if (phoneErr) {
+      phoneInputRef.current?.focus();
       return;
     }
     if (messageErr) {
@@ -204,32 +317,35 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
         const timePassed = Date.now() - parseInt(lastSent, 10);
         if (timePassed < 60000) {
           setErrorMessage('You already sent a message a moment ago.');
+          setSubmitState('error');
           return;
         }
       }
-    } catch (err) {
+    } catch {
       // Ignore sessionStorage errors
     }
 
     // Honeypot check: silently pretend success if botcheck is checked
     if (botcheck) {
-      setIsSuccess(true);
+      setSubmitState('success');
       return;
     }
 
-    setIsSubmitting(true);
+    setSubmitState('loading');
 
+    const callBackText = `Call back requested: ${callBack ? 'yes' : 'no'}`;
     const accessKey = import.meta.env.VITE_WEB3FORMS_KEY;
 
     if (!accessKey || accessKey.trim() === '') {
       console.warn('VITE_WEB3FORMS_KEY is missing or empty. Falling back to mailto link.');
       const mailtoSubject = encodeURIComponent(`New portfolio enquiry from ${name.trim()}`);
       const mailtoBody = encodeURIComponent(
-        `Name: ${name.trim()}\nEmail: ${email.trim()}\nPhone: ${phone.trim()}\nProject Type: ${projectType}\n\nMessage:\n${message.trim()}`
+        `Name: ${name.trim()}\nEmail: ${email.trim()}\nPhone: ${
+          callBack ? phone.trim() : ''
+        }\n${callBackText}\nProject Type: ${projectType}\n\nMessage:\n${message.trim()}`
       );
       window.open(`mailto:prathamyatharoop@gmail.com?subject=${mailtoSubject}&body=${mailtoBody}`);
-      setIsSubmitting(false);
-      setIsSuccess(true);
+      setSubmitState('success');
       return;
     }
 
@@ -247,9 +363,10 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
           replyto: email.trim(),
           name: name.trim(),
           email: email.trim(),
-          phone: phone.trim() || '',
+          phone: callBack ? phone.trim() : '',
+          call_back_requested: callBack ? 'yes' : 'no',
           project_type: projectType || '',
-          message: message.trim(),
+          message: `${message.trim()}\n\n${callBackText}`,
           botcheck: '',
         }),
       });
@@ -259,21 +376,21 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
       if (response.ok && data.success === true) {
         try {
           sessionStorage.setItem('contact_last_sent', Date.now().toString());
-        } catch (err) {
+        } catch {
           // Ignore
         }
-        setIsSuccess(true);
+        setSubmitState('success');
       } else {
         setErrorMessage(
           'Something went wrong. Please try again, or email me directly at prathamyatharoop@gmail.com'
         );
+        setSubmitState('error');
       }
-    } catch (err) {
+    } catch {
       setErrorMessage(
         'Something went wrong. Please try again, or email me directly at prathamyatharoop@gmail.com'
       );
-    } finally {
-      setIsSubmitting(false);
+      setSubmitState('error');
     }
   };
 
@@ -304,7 +421,7 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  transition={{ duration: 0.3 }}
+                  transition={{ duration: reduce ? 0.2 : 0.3, ease: ease.out }}
                   onClick={handleCloseModal}
                   className="fixed inset-0 bg-black/70 backdrop-blur-[10px]"
                 />
@@ -315,41 +432,68 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
                   role="dialog"
                   aria-modal="true"
                   aria-labelledby="contact-modal-title"
-                  initial={{ opacity: 0, scale: 0.96, y: 24 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.96, y: 24 }}
-                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.88 }}
+                  animate={
+                    reduce
+                      ? { opacity: 1, transition: { duration: 0.2 } }
+                      : {
+                          opacity: 1,
+                          scale: 1,
+                          transition: { duration: duration.base, ease: ease.out },
+                        }
+                  }
+                  exit={
+                    reduce
+                      ? { opacity: 0, transition: { duration: 0.2 } }
+                      : {
+                          opacity: 0,
+                          scale: 0.88,
+                          transition: { duration: 0.3, ease: ease.out },
+                        }
+                  }
+                  onAnimationStart={() => setIsPanelAnimating(true)}
+                  onAnimationComplete={() => setIsPanelAnimating(false)}
+                  style={{
+                    transformOrigin: 'var(--modal-origin, 50% 50%)',
+                    willChange: isPanelAnimating ? 'transform, opacity' : 'auto',
+                  }}
                   className="relative z-10 max-w-[640px] w-[calc(100%-32px)] bg-[#141414] border border-white/[0.08] rounded-[32px] p-6 sm:p-10 max-h-[calc(100svh-48px)] overflow-y-auto text-white shadow-2xl my-auto"
                 >
                   {/* Close Button (44px Circle) */}
-                  <button
-                    onClick={handleCloseModal}
-                    aria-label="Close modal"
-                    className="absolute top-6 right-6 sm:top-8 sm:right-8 w-[44px] h-[44px] rounded-full border border-white/15 flex items-center justify-center text-white hover:bg-white hover:border-white hover:text-black transition-all duration-300 cursor-pointer select-none z-20"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="20"
-                      height="20"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      fill="none"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M18 6L6 18M6 6l12 12" />
-                    </svg>
-                  </button>
+                  <div className="absolute top-6 right-6 sm:top-8 sm:right-8 z-20">
+                    <Magnetic>
+                      <button
+                        onClick={handleCloseModal}
+                        aria-label="Close modal"
+                        className="w-[44px] h-[44px] rounded-full border border-white/15 flex items-center justify-center text-white hover:bg-white hover:border-white hover:text-black transition-all duration-300 cursor-pointer select-none"
+                      >
+                        <MagneticInner>
+                          <svg
+                            viewBox="0 0 24 24"
+                            width="20"
+                            height="20"
+                            stroke="currentColor"
+                            strokeWidth="2.5"
+                            fill="none"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <path d="M18 6L6 18M6 6l12 12" />
+                          </svg>
+                        </MagneticInner>
+                      </button>
+                    </Magnetic>
+                  </div>
 
                   <AnimatePresence mode="wait">
                     {isSuccess ? (
                       /* Success View */
                       <motion.div
                         key="success"
-                        initial={{ opacity: 0, y: 16 }}
+                        initial={reduce ? { opacity: 0 } : { opacity: 0, y: 16 }}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -16 }}
-                        transition={{ duration: 0.35 }}
+                        exit={reduce ? { opacity: 0 } : { opacity: 0, y: -16 }}
+                        transition={{ duration: reduce ? 0.2 : 0.35, ease: ease.out }}
                         className="py-8 flex flex-col items-center text-center select-none"
                       >
                         {/* Animated Check Circle */}
@@ -363,9 +507,9 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
                           >
                             <motion.path
                               d="M14 27l8 8 16-16"
-                              initial={{ pathLength: 0 }}
+                              initial={{ pathLength: reduce ? 1 : 0 }}
                               animate={{ pathLength: 1 }}
-                              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                              transition={{ duration: reduce ? 0.2 : 0.6, ease: ease.out }}
                               strokeLinecap="round"
                               strokeLinejoin="round"
                             />
@@ -393,7 +537,7 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        transition={{ duration: 0.25 }}
+                        transition={{ duration: reduce ? 0.2 : duration.fast, ease: ease.out }}
                       >
                         {/* Title & Subtitle */}
                         <div className="pr-12">
@@ -508,19 +652,77 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
                             </div>
                           </div>
 
-                          {/* Phone / WhatsApp Field */}
-                          <div>
-                            <label className="text-[14px] text-[#8a8a8a] font-medium mb-2 block select-none">
-                              Phone or WhatsApp <span className="text-[#555] font-normal">(optional)</span>
-                            </label>
-                            <input
-                              type="tel"
-                              value={phone}
-                              onChange={(e) => setPhone(e.target.value)}
-                              placeholder="+1 (555) 000-0000"
-                              className="bg-[#0b0b0b] border border-white/12 rounded-[16px] px-[18px] py-[16px] text-[16px] text-white placeholder:text-[#555] w-full focus:outline-none focus:border-white/50 focus:ring-4 focus:ring-white/[0.08] transition-all duration-250"
+                          {/* Call Back Toggle Row */}
+                          <div className="flex items-center justify-between gap-4 py-1">
+                            <span className="text-[15px] text-[#d6d6d6] font-normal select-none">
+                              I'd like a call back
+                            </span>
+                            <Toggle
+                              checked={callBack}
+                              onChange={handleCallBackToggle}
+                              label="I'd like a call back"
                             />
                           </div>
+
+                          {/* Animated Height Reveal for Phone / WhatsApp Field */}
+                          <AnimatePresence initial={false}>
+                            {callBack && (
+                              <motion.div
+                                key="callback-phone"
+                                initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                                animate={
+                                  reduce
+                                    ? { opacity: 1, transition: { duration: 0.2 } }
+                                    : {
+                                        height: 'auto',
+                                        opacity: 1,
+                                        transition: { duration: 0.35, ease: ease.out },
+                                      }
+                                }
+                                exit={
+                                  reduce
+                                    ? { opacity: 0, transition: { duration: 0.2 } }
+                                    : {
+                                        height: 0,
+                                        opacity: 0,
+                                        transition: { duration: 0.35, ease: ease.out },
+                                      }
+                                }
+                                className="overflow-hidden"
+                              >
+                                <div className="pt-1 pb-1">
+                                  <label className="text-[14px] text-[#8a8a8a] font-medium mb-2 block select-none">
+                                    Phone or WhatsApp <span className="text-white/60">*</span>
+                                  </label>
+                                  <input
+                                    ref={phoneInputRef}
+                                    type="tel"
+                                    required={callBack}
+                                    value={phone}
+                                    onChange={(e) => {
+                                      setPhone(e.target.value);
+                                      if (touched.phone) {
+                                        setErrors((prev) => ({
+                                          ...prev,
+                                          phone: validateField('phone', e.target.value, true),
+                                        }));
+                                      }
+                                    }}
+                                    onBlur={() => handleBlur('phone')}
+                                    placeholder="+1 (555) 000-0000"
+                                    className={`bg-[#0b0b0b] border ${
+                                      errors.phone && touched.phone ? 'border-red-500/60' : 'border-white/12'
+                                    } rounded-[16px] px-[18px] py-[16px] text-[16px] text-white placeholder:text-[#555] w-full focus:outline-none focus:border-white/50 focus:ring-4 focus:ring-white/[0.08] transition-all duration-250`}
+                                  />
+                                  {errors.phone && touched.phone && (
+                                    <span className="text-[14px] text-[#ff7a7a] mt-1.5 font-normal block">
+                                      {errors.phone}
+                                    </span>
+                                  )}
+                                </div>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
 
                           {/* Project Type Chips */}
                           <div>
@@ -579,41 +781,14 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
                             )}
                           </div>
 
-                          {/* Submit Button */}
+                          {/* Submit Button (Button to Progress Morph) */}
                           <div className="pt-2">
-                            <button
-                              type="submit"
-                              disabled={isSubmitting}
-                              className="w-full rounded-full bg-white text-black text-[18px] font-medium py-[18px] transition-all duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-neutral-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed select-none relative overflow-hidden group flex items-center justify-center gap-3"
-                            >
-                              {isSubmitting ? (
-                                <span className="flex items-center gap-2">
-                                  <svg
-                                    className="animate-spin h-5 w-5 text-black"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                  >
-                                    <circle
-                                      className="opacity-25"
-                                      cx="12"
-                                      cy="12"
-                                      r="10"
-                                      stroke="currentColor"
-                                      strokeWidth="4"
-                                    />
-                                    <path
-                                      className="opacity-75"
-                                      fill="currentColor"
-                                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                                    />
-                                  </svg>
-                                  <span>Sending...</span>
-                                </span>
-                              ) : (
-                                <span>Send message</span>
-                              )}
-                            </button>
+                            <ProgressButton
+                              state={submitState}
+                              label="Send message"
+                              onSuccessComplete={() => setIsSuccess(true)}
+                              onErrorComplete={() => setSubmitState('idle')}
+                            />
                           </div>
                         </form>
                       </motion.div>
