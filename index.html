@@ -15,8 +15,187 @@
     
     <title>Pratham Parmar | Full-Stack Developer</title>
     <meta name="description" content="Personal portfolio of Pratham Parmar. Web Developer & Co-founder at Rann Studio." />
+
+    <style>
+      #intro-preloader {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background-color: #090705;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+        opacity: 1;
+        transform: translateY(0);
+        transition:
+          opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      #intro-preloader.is-exiting {
+        opacity: 0;
+        transform: translateY(-20px);
+        pointer-events: none;
+      }
+
+      .intro-preloader-text {
+        display: inline-flex;
+        align-items: center;
+        font-family: inherit;
+        font-weight: 700;
+        font-size: clamp(2rem, 5vw, 4rem);
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+        color: #ffffff;
+        user-select: none;
+      }
+
+      #intro-preloader-name {
+        white-space: pre;
+      }
+
+      .intro-preloader-cursor {
+        display: inline-block;
+        width: 0.075em;
+        min-width: 2px;
+        height: 0.92em;
+        margin-left: 0.1em;
+        border-radius: 999px;
+        background-color: #f5b041;
+        animation: intro-cursor-blink 0.85s ease-in-out infinite;
+      }
+
+      @keyframes intro-cursor-blink {
+        0%, 40% {
+          opacity: 1;
+        }
+        50%, 90% {
+          opacity: 0;
+        }
+        100% {
+          opacity: 1;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #intro-preloader {
+          transition: opacity 0.25s ease;
+        }
+        #intro-preloader.is-exiting {
+          transform: none;
+        }
+        .intro-preloader-cursor {
+          animation: none;
+        }
+      }
+
+      #intro-preloader.is-reduced {
+        transition: opacity 0.25s ease;
+      }
+      #intro-preloader.is-reduced.is-exiting {
+        transform: none;
+      }
+      #intro-preloader.is-reduced .intro-preloader-cursor {
+        animation: none;
+      }
+    </style>
   </head>
   <body class="bg-[#050505] text-white font-sans antialiased overflow-x-hidden min-h-screen selection:bg-amber-500/30 selection:text-white">
+    <div id="intro-preloader" role="status" aria-label="Pratham Parmar">
+      <div class="intro-preloader-text">
+        <span id="intro-preloader-name"></span><span class="intro-preloader-cursor" aria-hidden="true"></span>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        var preloader = document.getElementById('intro-preloader');
+        var nameEl = document.getElementById('intro-preloader-name');
+        if (!preloader || !nameEl) return;
+
+        var STORAGE_KEY = 'intro_preloader_played';
+        var alreadyPlayed = false;
+
+        try {
+          alreadyPlayed = window.sessionStorage.getItem(STORAGE_KEY) === '1';
+        } catch (e) {
+          alreadyPlayed = false;
+        }
+
+        if (alreadyPlayed) {
+          preloader.remove();
+          return;
+        }
+
+        try {
+          window.sessionStorage.setItem(STORAGE_KEY, '1');
+        } catch (e) {
+          // Ignore sessionStorage restrictions
+        }
+
+        var fullText = 'Pratham Parmar';
+        var prefersReduced =
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        var manualReduced = false;
+        try {
+          manualReduced = window.localStorage.getItem('motion-reduce') === 'true';
+        } catch (e) {
+          manualReduced = false;
+        }
+
+        var removed = false;
+        function removePreloader() {
+          if (removed) return;
+          removed = true;
+          if (preloader.parentNode) {
+            preloader.parentNode.removeChild(preloader);
+          }
+        }
+
+        function startExit() {
+          preloader.addEventListener(
+            'transitionend',
+            function (event) {
+              if (event.target === preloader && event.propertyName === 'opacity') {
+                removePreloader();
+              }
+            }
+          );
+
+          window.requestAnimationFrame(function () {
+            preloader.classList.add('is-exiting');
+          });
+
+          window.setTimeout(removePreloader, 950);
+        }
+
+        if (prefersReduced || manualReduced) {
+          preloader.classList.add('is-reduced');
+          nameEl.textContent = fullText;
+          window.setTimeout(startExit, 350);
+          return;
+        }
+
+        var index = 0;
+        var charDelay = 85;
+
+        function typeNext() {
+          if (index < fullText.length) {
+            index += 1;
+            nameEl.textContent = fullText.slice(0, index);
+            window.setTimeout(typeNext, charDelay);
+          } else {
+            window.setTimeout(startExit, 600);
+          }
+        }
+
+        window.setTimeout(typeNext, 80);
+      })();
+    </script>
+
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

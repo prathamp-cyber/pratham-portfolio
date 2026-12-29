@@ -1,15 +1,12 @@
-import React, { useEffect, useId, useMemo, useRef } from 'react';
-import { motion, AnimatePresence, useMotionValue, animate } from 'framer-motion';
-import { ease, springs, getMotionDuration } from '../../lib/motion';
+import React, { useEffect, useRef } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ease, springs } from '../../lib/motion';
 import { useMotionPrefs } from '../../context/MotionPrefsContext';
 
-export interface PillTabItem {
-  value: string;
-  label: string;
-}
+export type PillTabItem = string | { value: string; label: string };
 
-export interface PillTabsProps {
-  items: ReadonlyArray<string | PillTabItem>;
+interface PillTabsProps {
+  items: readonly PillTabItem[];
   value: string;
   onChange: (value: string) => void;
   layoutId: string;
@@ -17,70 +14,64 @@ export interface PillTabsProps {
   idPrefix?: string;
   allowDeselect?: boolean;
   className?: string;
-  tabClassName?: string;
 }
 
+function normalizeItem(item: PillTabItem): { value: string; label: string } {
+  return typeof item === 'string' ? { value: item, label: item } : item;
+}
+
+/**
+ * Accessible gliding pill tablist with shared layoutId indicator and roving tabindex.
+ */
 export const PillTabs: React.FC<PillTabsProps> = ({
   items,
   value,
   onChange,
   layoutId,
   ariaLabel = 'Tabs',
-  idPrefix,
+  idPrefix = layoutId,
   allowDeselect = false,
   className = '',
-  tabClassName = '',
 }) => {
   const { reduce } = useMotionPrefs();
-  const generatedId = useId();
-  const baseId = idPrefix || generatedId;
-
-  const normalized = useMemo<PillTabItem[]>(
-    () => items.map((item) => (typeof item === 'string' ? { value: item, label: item } : item)),
-    [items]
-  );
-
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const stretchX = useMotionValue(1);
+  const hasInteractedRef = useRef(false);
   const prevValueRef = useRef(value);
 
   useEffect(() => {
-    if (prevValueRef.current === value) return;
-    prevValueRef.current = value;
-
-    if (reduce || !value) {
-      stretchX.set(1);
-      return;
+    if (prevValueRef.current !== value) {
+      hasInteractedRef.current = true;
+      prevValueRef.current = value;
     }
+  }, [value]);
 
-    const controls = animate(stretchX, [1, 1.06, 1], {
-      duration: 0.32,
-      ease: ease.out,
-    });
-    return () => controls.stop();
-  }, [value, reduce, stretchX]);
-
+  const normalized = items.map(normalizeItem);
   const activeIndex = normalized.findIndex((item) => item.value === value);
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
-    if (normalized.length === 0) return;
+  const selectAndFocus = (index: number) => {
+    const target = normalized[index];
+    if (!target) return;
+    hasInteractedRef.current = true;
+    onChange(target.value);
+    tabRefs.current[index]?.focus();
+  };
 
-    let nextIndex = -1;
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
+    const count = normalized.length;
+    if (count === 0) return;
+
     if (e.key === 'ArrowRight') {
-      nextIndex = (index + 1) % normalized.length;
-    } else if (e.key === 'ArrowLeft') {
-      nextIndex = (index - 1 + normalized.length) % normalized.length;
-    } else if (e.key === 'Home') {
-      nextIndex = 0;
-    } else if (e.key === 'End') {
-      nextIndex = normalized.length - 1;
-    }
-
-    if (nextIndex !== -1) {
       e.preventDefault();
-      const nextItem = normalized[nextIndex];
-      onChange(nextItem.value);
-      tabRefs.current[nextIndex]?.focus();
+      selectAndFocus((idx + 1) % count);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      selectAndFocus((idx - 1 + count) % count);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      selectAndFocus(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      selectAndFocus(count - 1);
     }
   };
 
@@ -88,11 +79,11 @@ export const PillTabs: React.FC<PillTabsProps> = ({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={`inline-flex flex-wrap items-center gap-2 ${className}`}
+      className={`inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-full bg-[#0b0b0b] border border-white/12 ${className}`}
     >
       {normalized.map((item, idx) => {
-        const isSelected = item.value === value;
-        const isTabbable = isSelected || (activeIndex === -1 && idx === 0);
+        const isActive = item.value === value;
+        const tabIndex = isActive || (activeIndex === -1 && idx === 0) ? 0 : -1;
 
         return (
           <button
@@ -100,37 +91,48 @@ export const PillTabs: React.FC<PillTabsProps> = ({
             ref={(el) => {
               tabRefs.current[idx] = el;
             }}
-            type="button"
+            id={`${idPrefix}-tab-${item.value}`}
             role="tab"
-            id={`${baseId}-tab-${idx}`}
-            aria-selected={isSelected}
-            aria-controls={idPrefix ? `${baseId}-panel` : undefined}
-            tabIndex={isTabbable ? 0 : -1}
+            type="button"
+            aria-selected={isActive}
+            aria-controls={`${idPrefix}-panel-${item.value}`}
+            tabIndex={tabIndex}
+            onKeyDown={(e) => handleKeyDown(e, idx)}
             onClick={() => {
-              if (allowDeselect && isSelected) {
+              hasInteractedRef.current = true;
+              if (allowDeselect && isActive) {
                 onChange('');
               } else {
                 onChange(item.value);
               }
             }}
-            onKeyDown={(e) => handleKeyDown(e, idx)}
-            className={`relative px-5 py-2.5 rounded-full text-[16px] sm:text-[18px] font-medium cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 ${tabClassName}`}
+            className="relative px-5 py-2.5 rounded-full text-[15px] sm:text-[16px] font-medium cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
           >
-            {isSelected && (
-              <motion.span
-                layoutId={layoutId}
-                transition={reduce ? { duration: 0.2 } : { layout: springs.pill }}
-                className="absolute inset-0 z-0 pointer-events-none"
-              >
-                <motion.span
-                  style={reduce ? undefined : { scaleX: stretchX }}
-                  className="block w-full h-full rounded-full bg-white"
+            {isActive &&
+              (reduce ? (
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0 rounded-full bg-white"
                 />
-              </motion.span>
-            )}
+              ) : (
+                <motion.span
+                  layoutId={layoutId}
+                  transition={springs.pill}
+                  aria-hidden="true"
+                  className="absolute inset-0 rounded-full overflow-hidden"
+                >
+                  <motion.span
+                    initial={hasInteractedRef.current ? { scaleX: 1 } : false}
+                    animate={hasInteractedRef.current ? { scaleX: [1, 1.06, 1] } : { scaleX: 1 }}
+                    transition={{ duration: 0.28, times: [0, 0.45, 1], ease: ease.out }}
+                    className="block w-full h-full rounded-full bg-white"
+                  />
+                </motion.span>
+              ))}
+
             <span
               className={`relative z-10 transition-colors duration-[250ms] ${
-                isSelected ? 'text-black' : 'text-[#8a8a8a] hover:text-white'
+                isActive ? 'text-black' : 'text-[#8a8a8a] hover:text-white'
               }`}
             >
               {item.label}
@@ -144,18 +146,19 @@ export const PillTabs: React.FC<PillTabsProps> = ({
 
 interface PillTabPanelProps {
   activeKey: string;
-  idPrefix?: string;
-  tabIndex?: number;
-  className?: string;
+  idPrefix: string;
   children: React.ReactNode;
+  className?: string;
 }
 
+/**
+ * Animated tab panel companion for PillTabs.
+ */
 export const PillTabPanel: React.FC<PillTabPanelProps> = ({
   activeKey,
   idPrefix,
-  tabIndex = 0,
-  className = '',
   children,
+  className = '',
 }) => {
   const { reduce } = useMotionPrefs();
 
@@ -164,19 +167,28 @@ export const PillTabPanel: React.FC<PillTabPanelProps> = ({
       <motion.div
         key={activeKey}
         role="tabpanel"
-        id={idPrefix ? `${idPrefix}-panel` : undefined}
-        aria-labelledby={idPrefix && tabIndex >= 0 ? `${idPrefix}-tab-${tabIndex}` : undefined}
+        id={`${idPrefix}-panel-${activeKey}`}
+        aria-labelledby={`${idPrefix}-tab-${activeKey}`}
         initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10, filter: 'blur(4px)' }}
-        animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, filter: 'blur(0px)' }}
+        animate={
+          reduce
+            ? { opacity: 1, transition: { duration: 0.2 } }
+            : {
+                opacity: 1,
+                y: 0,
+                filter: 'blur(0px)',
+                transition: { duration: 0.4, ease: ease.out },
+              }
+        }
         exit={
           reduce
-            ? { opacity: 0, transition: { duration: 0.2 } }
-            : { opacity: 0, y: -6, transition: { duration: 0.18, ease: ease.out } }
+            ? { opacity: 0, transition: { duration: 0.15 } }
+            : {
+                opacity: 0,
+                y: -6,
+                transition: { duration: 0.18, ease: ease.out },
+              }
         }
-        transition={{
-          duration: getMotionDuration(0.4, reduce),
-          ease: ease.out,
-        }}
         className={className}
       >
         {children}

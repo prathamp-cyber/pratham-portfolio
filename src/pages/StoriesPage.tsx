@@ -9,9 +9,6 @@ import { LiquidHeart } from '../components/ui/LiquidHeart';
 import { ease } from '../lib/motion';
 import { useMotionPrefs } from '../context/MotionPrefsContext';
 import { useLenis } from '../context/LenisContext';
-import { TiltMedia } from '../components/ui/TiltMedia';
-import { ease } from '../lib/motion';
-import { useMotionPrefs } from '../context/MotionPrefsContext';
 import { CTASection } from '../sections/CTASection';
 import { Footer } from '../components/Footer';
 

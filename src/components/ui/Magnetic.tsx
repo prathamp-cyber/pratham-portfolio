@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, useContext, useRef, useState } from 'react';
 import { motion, useMotionValue, useSpring, useTransform, type MotionValue } from 'framer-motion';
 import { springs } from '../../lib/motion';
 import { useMotionPrefs } from '../../context/MotionPrefsContext';
@@ -6,6 +6,7 @@ import { useMotionPrefs } from '../../context/MotionPrefsContext';
 interface MagneticContextValue {
   innerX: MotionValue<number>;
   innerY: MotionValue<number>;
+  active: boolean;
 }
 
 const MagneticContext = createContext<MagneticContextValue | null>(null);
@@ -13,134 +14,92 @@ const MagneticContext = createContext<MagneticContextValue | null>(null);
 interface MagneticProps {
   children: React.ReactNode;
   className?: string;
+  strength?: number;
+  maxOffset?: number;
+  hitExpansion?: number;
 }
 
-const EXPAND_PX = 40;
-const PULL_FACTOR = 0.35;
-const MAX_OFFSET = 12;
-
-export const Magnetic: React.FC<MagneticProps> = ({ children, className = '' }) => {
+/**
+ * Magnetic attraction wrapper with an expanded pointer hit area.
+ * Active only for fine pointers without reduced motion; renders children untouched otherwise.
+ */
+export const Magnetic: React.FC<MagneticProps> = ({
+  children,
+  className = '',
+  strength = 0.35,
+  maxOffset = 12,
+  hitExpansion = 40,
+}) => {
   const { finePointer, reduce } = useMotionPrefs();
-  const isActive = finePointer && !reduce;
-
-  if (!isActive) {
-    return className ? <span className={`inline-flex ${className}`}>{children}</span> : <>{children}</>;
-  }
-
-  return <ActiveMagnetic className={className}>{children}</ActiveMagnetic>;
-};
-
-const ActiveMagnetic: React.FC<MagneticProps> = ({ children, className = '' }) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const isNearRef = useRef(false);
-  const [isAnimating, setIsAnimating] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
 
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
-  const springX = useSpring(rawX, springs.magnetic);
-  const springY = useSpring(rawY, springs.magnetic);
+  const x = useSpring(rawX, springs.magnetic);
+  const y = useSpring(rawY, springs.magnetic);
 
-  const innerX = useTransform(() => springX.get() * 0.5);
-  const innerY = useTransform(() => springY.get() * 0.5);
+  const innerX = useTransform(x, (v) => v * 0.5);
+  const innerY = useTransform(y, (v) => v * 0.5);
 
-  useEffect(() => {
+  if (!finePointer || reduce) {
+    return <>{children}</>;
+  }
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const el = containerRef.current;
     if (!el) return;
 
-    let isVisible = true;
-    let observer: IntersectionObserver | null = null;
+    const rect = el.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const dx = e.clientX - cx;
+    const dy = e.clientY - cy;
 
-    if (typeof IntersectionObserver !== 'undefined') {
-      observer = new IntersectionObserver(
-        (entries) => {
-          isVisible = entries[0]?.isIntersecting ?? true;
-          if (!isVisible && isNearRef.current) {
-            isNearRef.current = false;
-            rawX.set(0);
-            rawY.set(0);
-          }
-        },
-        { rootMargin: '80px' }
-      );
-      observer.observe(el);
-    }
+    const clampedX = Math.max(-maxOffset, Math.min(maxOffset, dx * strength));
+    const clampedY = Math.max(-maxOffset, Math.min(maxOffset, dy * strength));
 
-    const reset = () => {
-      if (isNearRef.current) {
-        isNearRef.current = false;
-        rawX.set(0);
-        rawY.set(0);
-      }
-    };
+    rawX.set(clampedX);
+    rawY.set(clampedY);
+  };
 
-    const onPointerMove = (e: PointerEvent) => {
-      if (!isVisible || e.pointerType === 'touch') return;
-      const rect = el.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
+  const handlePointerEnter = () => {
+    setIsHovered(true);
+  };
 
-      const inHitArea =
-        e.clientX >= rect.left - EXPAND_PX &&
-        e.clientX <= rect.right + EXPAND_PX &&
-        e.clientY >= rect.top - EXPAND_PX &&
-        e.clientY <= rect.bottom + EXPAND_PX;
-
-      if (inHitArea) {
-        isNearRef.current = true;
-        setIsAnimating(true);
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        const nextX = Math.max(-MAX_OFFSET, Math.min(MAX_OFFSET, (e.clientX - cx) * PULL_FACTOR));
-        const nextY = Math.max(-MAX_OFFSET, Math.min(MAX_OFFSET, (e.clientY - cy) * PULL_FACTOR));
-        rawX.set(nextX);
-        rawY.set(nextY);
-      } else {
-        reset();
-      }
-    };
-
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-    window.addEventListener('pointercancel', reset, { passive: true });
-    window.addEventListener('blur', reset);
-
-    return () => {
-      observer?.disconnect();
-      window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointercancel', reset);
-      window.removeEventListener('blur', reset);
-    };
-  }, [rawX, rawY]);
-
-  useEffect(() => {
-    if (!isAnimating) return;
-
-    const checkSettled = () => {
-      if (!isNearRef.current && Math.abs(springX.get()) < 0.05 && Math.abs(springY.get()) < 0.05) {
-        setIsAnimating(false);
-      }
-    };
-
-    const unsubX = springX.on('change', checkSettled);
-    const unsubY = springY.on('change', checkSettled);
-
-    return () => {
-      unsubX();
-      unsubY();
-    };
-  }, [isAnimating, springX, springY]);
+  const handlePointerLeave = () => {
+    setIsHovered(false);
+    rawX.set(0);
+    rawY.set(0);
+  };
 
   return (
-    <MagneticContext.Provider value={{ innerX, innerY }}>
-      <motion.div
+    <MagneticContext.Provider value={{ innerX, innerY, active: true }}>
+      <div
         ref={containerRef}
-        style={{
-          x: springX,
-          y: springY,
-          willChange: isAnimating ? 'transform' : 'auto',
-        }}
-        className={`inline-flex ${className}`}
+        onPointerEnter={handlePointerEnter}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
+        className={`relative inline-flex ${className}`}
       >
-        {children}
-      </motion.div>
+        {/* Invisible expanded hit area (+40px around the element) */}
+        <span
+          aria-hidden="true"
+          style={{ inset: `-${hitExpansion}px` }}
+          className="absolute z-0 pointer-events-auto"
+        />
+
+        <motion.div
+          style={{
+            x,
+            y,
+            willChange: isHovered ? 'transform' : 'auto',
+          }}
+          className="relative z-[1] inline-flex w-full"
+        >
+          {children}
+        </motion.div>
+      </div>
     </MagneticContext.Provider>
   );
 };
@@ -150,18 +109,22 @@ interface MagneticInnerProps {
   className?: string;
 }
 
-export const MagneticInner: React.FC<MagneticInnerProps> = ({
-  children,
-  className = 'inline-flex items-center justify-center',
-}) => {
+/**
+ * Inner content parallax layer (adds an extra 0.5x magnetic offset).
+ */
+export const MagneticInner: React.FC<MagneticInnerProps> = ({ children, className = '' }) => {
   const ctx = useContext(MagneticContext);
+  const { finePointer, reduce } = useMotionPrefs();
 
-  if (!ctx) {
+  if (!ctx || !ctx.active || !finePointer || reduce) {
     return className ? <span className={className}>{children}</span> : <>{children}</>;
   }
 
   return (
-    <motion.span style={{ x: ctx.innerX, y: ctx.innerY }} className={className}>
+    <motion.span
+      style={{ x: ctx.innerX, y: ctx.innerY }}
+      className={`inline-flex items-center justify-center ${className}`}
+    >
       {children}
     </motion.span>
   );

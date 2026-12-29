@@ -1,66 +1,60 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 
-const MOTION_REDUCE_KEY = 'motion-reduce';
-
-type ReduceSetter = (value: boolean | null | ((prev: boolean) => boolean | null)) => void;
+const STORAGE_KEY = 'motion-reduce';
 
 interface MotionPrefsContextType {
   reduce: boolean;
   finePointer: boolean;
-  setReduce: ReduceSetter;
+  setReduce: (value: boolean | ((prev: boolean) => boolean)) => void;
 }
 
 const MotionPrefsContext = createContext<MotionPrefsContextType>({
   reduce: false,
-  finePointer: true,
+  finePointer: false,
   setReduce: () => {},
 });
 
 export const useMotionPrefs = () => useContext(MotionPrefsContext);
 
-function readStoredReduce(): boolean | null {
+function readStoredReduce(): boolean {
   try {
-    if (typeof window === 'undefined') return null;
-    const raw = window.localStorage.getItem(MOTION_REDUCE_KEY);
-    if (raw === 'true') return true;
-    if (raw === 'false') return false;
-    return null;
+    return window.localStorage.getItem(STORAGE_KEY) === 'true';
   } catch {
-    return null;
+    return false;
   }
 }
 
-function readMediaMatch(query: string, fallback: boolean): boolean {
-  try {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-      return fallback;
-    }
-    return window.matchMedia(query).matches;
-  } catch {
-    return fallback;
+function readMediaMatch(query: string): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false;
   }
+  return window.matchMedia(query).matches;
 }
 
 export const MotionPrefsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [systemReduce, setSystemReduce] = useState<boolean>(() =>
-    readMediaMatch('(prefers-reduced-motion: reduce)', false)
+    readMediaMatch('(prefers-reduced-motion: reduce)')
   );
-  const [storedOverride, setStoredOverride] = useState<boolean | null>(() => readStoredReduce());
+  const [userReduce, setUserReduce] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? readStoredReduce() : false
+  );
   const [finePointer, setFinePointer] = useState<boolean>(() =>
-    readMediaMatch('(hover: hover) and (pointer: fine)', true)
+    readMediaMatch('(hover: hover) and (pointer: fine)')
   );
 
   useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return;
+    }
 
     const reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const pointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
 
-    setSystemReduce(reduceQuery.matches);
-    setFinePointer(pointerQuery.matches);
-
     const onReduceChange = (e: MediaQueryListEvent) => setSystemReduce(e.matches);
     const onPointerChange = (e: MediaQueryListEvent) => setFinePointer(e.matches);
+
+    setSystemReduce(reduceQuery.matches);
+    setFinePointer(pointerQuery.matches);
 
     reduceQuery.addEventListener('change', onReduceChange);
     pointerQuery.addEventListener('change', onPointerChange);
@@ -71,36 +65,28 @@ export const MotionPrefsProvider: React.FC<{ children: React.ReactNode }> = ({ c
     };
   }, []);
 
-  const reduce = systemReduce || storedOverride === true;
+  const reduce = systemReduce || userReduce;
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
     if (reduce) {
-      document.documentElement.setAttribute('data-reduce-motion', 'true');
+      document.documentElement.setAttribute('data-motion-reduce', 'true');
     } else {
-      document.documentElement.removeAttribute('data-reduce-motion');
+      document.documentElement.removeAttribute('data-motion-reduce');
     }
   }, [reduce]);
 
-  const setReduce = useCallback<ReduceSetter>(
-    (value) => {
-      setStoredOverride((prevOverride) => {
-        const currentEffective = systemReduce || prevOverride === true;
-        const next = typeof value === 'function' ? value(currentEffective) : value;
-        try {
-          if (next === null) {
-            window.localStorage.removeItem(MOTION_REDUCE_KEY);
-          } else {
-            window.localStorage.setItem(MOTION_REDUCE_KEY, next ? 'true' : 'false');
-          }
-        } catch {
-          // Ignore storage errors (private mode / restricted storage)
-        }
-        return next;
-      });
-    },
-    [systemReduce]
-  );
+  const setReduce = useCallback((value: boolean | ((prev: boolean) => boolean)) => {
+    setUserReduce((prev) => {
+      const next = typeof value === 'function' ? value(prev) : value;
+      try {
+        window.localStorage.setItem(STORAGE_KEY, String(next));
+      } catch {
+        // Ignore storage errors (private browsing / restricted storage)
+      }
+      return next;
+    });
+  }, []);
 
   return (
     <MotionPrefsContext.Provider value={{ reduce, finePointer, setReduce }}>
