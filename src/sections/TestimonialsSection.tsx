@@ -14,7 +14,6 @@ export const TestimonialsSection: React.FC = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [avatarErrors, setAvatarErrors] = useState<Record<number, boolean>>({});
 
-  // Clone items 3x for smooth infinite looping
   const extendedItems = [...items, ...items, ...items];
   const cardWidth = 464; // 440px card + 24px gap
 
@@ -38,7 +37,6 @@ export const TestimonialsSection: React.FC = () => {
     return () => controls.stop();
   }, [currentIndex, cardWidth, reduce, dragX]);
 
-  // Render ONLY if enabled and items exist
   if (!testimonials.enabled || items.length === 0) {
     return null;
   }
@@ -77,7 +75,6 @@ export const TestimonialsSection: React.FC = () => {
     'linear-gradient(135deg, #ec4899 0%, #be185d 100%)',
   ];
 
-  // Split heading into 3 balanced lines if not explicit
   const headingLines = testimonials.heading.includes('\n')
     ? testimonials.heading.split('\n')
     : testimonials.heading.split(', ').length >= 3
@@ -87,8 +84,14 @@ export const TestimonialsSection: React.FC = () => {
   return (
     <section className="cv-section w-full py-16 sm:py-24 bg-[#000000] text-white border-t border-white/12 overflow-hidden">
       <div className="max-w-[1280px] mx-auto px-5 sm:px-10">
-        {/* 3-Line Heading with Descender Mask Padding */}
-        <div className="max-w-[900px] mb-16">
+        <Reveal>
+          <p className="text-[14px] font-medium text-[#8a8a8a] mb-4 select-none">
+            Client Feedback
+          </p>
+        </Reveal>
+
+        {/* Heading with Descender Mask Padding */}
+        <div className="max-w-[900px] mb-14">
           {headingLines.filter(Boolean).map((line, idx) => (
             <div key={idx} className="pb-[0.18em] -mb-[0.18em] overflow-hidden">
               <Reveal delay={idx * 0.1}>
@@ -118,23 +121,26 @@ export const TestimonialsSection: React.FC = () => {
                 <motion.div
                   key={idx}
                   style={reduce ? undefined : { rotateZ: cardRotateZ }}
-                  className="w-[85vw] sm:w-[440px] shrink-0 bg-[#0b0b0b] border border-white/12 rounded-[28px] p-9 flex flex-col justify-between select-none"
+                  className="w-[85vw] sm:w-[440px] shrink-0 bg-[#0b0b0b] border border-white/12 hover:border-white/25 transition-colors duration-300 rounded-[28px] p-8 sm:p-9 flex flex-col justify-between select-none"
                 >
                   <div>
-                    {/* One-Word Tag (20px weight 600) */}
-                    <h3 className="text-[20px] font-semibold text-white mb-4">
-                      {item.tag}
-                    </h3>
-                    {/* Quote (18px, line-height 1.55, muted #b5b5b5) */}
-                    <p className="text-[18px] leading-[1.55] text-[#b5b5b5] font-normal mb-8">
+                    <div className="flex items-center justify-between mb-6">
+                      <span className="px-3 py-1 rounded-full text-[13px] font-medium text-white bg-white/[0.05] border border-white/10">
+                        {item.tag}
+                      </span>
+                      <span aria-hidden="true" className="text-[28px] leading-none text-white/20 font-serif">
+                        “
+                      </span>
+                    </div>
+
+                    <p className="text-[17px] sm:text-[18px] leading-[1.6] text-[#d0d0d0] font-normal mb-8">
                       "{item.quote}"
                     </p>
                   </div>
 
                   {/* Avatar Row */}
                   <div className="flex items-center gap-4 pt-6 border-t border-white/10">
-                    {/* 56px Avatar Image or Gradient Fallback */}
-                    <div className="w-[56px] h-[56px] rounded-full overflow-hidden shrink-0 border border-white/15 bg-neutral-800 flex items-center justify-center">
+                    <div className="w-[52px] h-[52px] rounded-full overflow-hidden shrink-0 border border-white/15 bg-neutral-800 flex items-center justify-center">
                       {item.avatar && !hasAvatarError ? (
                         <img
                           src={item.avatar}
@@ -156,10 +162,10 @@ export const TestimonialsSection: React.FC = () => {
                       )}
                     </div>
                     <div>
-                      <h4 className="text-[18px] font-semibold text-white leading-tight">
+                      <h3 className="text-[17px] font-semibold text-white leading-tight">
                         {item.name}
-                      </h4>
-                      <p className="text-[15px] text-[#8a8a8a] font-normal">{item.role}</p>
+                      </h3>
+                      <p className="text-[14px] text-[#8a8a8a] font-normal mt-0.5">{item.role}</p>
                     </div>
                   </div>
                 </motion.div>
@@ -168,7 +174,7 @@ export const TestimonialsSection: React.FC = () => {
           </motion.div>
         </div>
 
-        {/* Controls: Left-aligned Back and Next circular buttons (56px) */}
+        {/* Controls */}
         <Reveal delay={0.2}>
           <div className="flex items-center gap-4 mt-8">
             <Magnetic>

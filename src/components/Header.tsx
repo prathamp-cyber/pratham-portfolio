@@ -81,10 +81,8 @@ export const Header: React.FC<HeaderProps> = ({ isMenuOpen, setIsMenuOpen }) => 
           aria-label="Pratham Parmar, go to home"
           className="flex items-center gap-[14px] group cursor-pointer shrink-0"
         >
-          {/* Logo Tile with Flip effect */}
           <FlipLogo />
 
-          {/* 1-Line Name */}
           <span className="text-[16px] sm:text-[20px] font-medium text-white leading-[1.2] tracking-[-0.01em] whitespace-nowrap select-none shrink-0">
             {fullName}
           </span>

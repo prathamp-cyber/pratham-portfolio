@@ -3,7 +3,7 @@ import { useParams, Link, Navigate } from 'react-router-dom';
 import { motion, useScroll, useTransform, MotionValue } from 'framer-motion';
 import { siteConfig } from '../data/siteConfig';
 import { Reveal } from '../components/Reveal';
-import { SmartImage } from '../components/SmartImage';
+import { ProjectPreview } from '../components/ProjectPreview';
 import { TiltMedia } from '../components/ui/TiltMedia';
 import { useScrollVelocityTilt } from '../hooks/useScrollVelocityTilt';
 import { useMotionPrefs } from '../context/MotionPrefsContext';
@@ -11,7 +11,6 @@ import { Magnetic, MagneticInner } from '../components/ui/Magnetic';
 import { CTASection } from '../sections/CTASection';
 import { Footer } from '../components/Footer';
 
-// Word-by-word scroll opacity component (safe function form useTransform)
 const ScrollParagraphWord: React.FC<{
   word: string;
   isWhite?: boolean;
@@ -44,7 +43,6 @@ const ScrollParagraphWord: React.FC<{
   );
 };
 
-// Text-Roll effect for next case study title
 const DetailTextRoll: React.FC<{ text: string }> = ({ text }) => {
   return (
     <span className="relative inline-block overflow-hidden h-[1.18em] leading-[1.18] select-none">
@@ -68,7 +66,7 @@ export const CaseStudyDetailPage: React.FC = () => {
 
   useEffect(() => {
     if (project) {
-      document.title = `${project.title} | Pratham Parmar`;
+      document.title = `${project.title} | Case Study — Pratham Parmar`;
     }
   }, [project]);
 
@@ -82,11 +80,10 @@ export const CaseStudyDetailPage: React.FC = () => {
     offset: ['start end', 'end start'],
   });
 
-  // Parallax translate for cover image (-24px to +24px), disabled when reduce is true
   const coverY = useTransform(() => {
     if (reduce) return 0;
     const p = Math.min(1, Math.max(0, coverProgress.get()));
-    return -24 + 48 * p;
+    return -18 + 36 * p;
   });
 
   if (!project) {
@@ -100,34 +97,30 @@ export const CaseStudyDetailPage: React.FC = () => {
   const overviewWords = project.overview.split(' ');
   const totalOverviewWords = overviewWords.length;
 
-  // Build meta items array with non-empty fields only
   const metaItems = [
     { label: 'Client', value: project.client },
     { label: 'Role', value: project.role },
-    { label: 'Year', value: project.year },
+    { label: 'Category', value: project.category },
     { label: 'Platform', value: project.platform },
-    { label: 'Stack', value: project.stack?.join(', ') },
   ].filter((item) => Boolean(item.value));
 
   return (
     <main className="w-full bg-[#000000] text-white min-h-screen">
       {/* 1. Header / Intro Block */}
-      <section className="w-full pt-[180px] pb-12 bg-[#000000] text-white">
+      <section className="w-full pt-[170px] pb-12 bg-[#000000] text-white">
         <div className="max-w-[1280px] mx-auto px-5 sm:px-10">
-          {/* Back to Case Studies Link */}
           <Reveal>
             <Link
-              to="/casestudies"
+              to="/work"
               className="group inline-flex items-center gap-2 text-[16px] font-medium text-[#8a8a8a] hover:text-white transition-colors mb-8 select-none"
             >
               <span className="inline-block transition-transform duration-300 group-hover:-translate-x-1.5">
                 ←
               </span>
-              <span>Back to case studies</span>
+              <span>Back to work</span>
             </Link>
           </Reveal>
 
-          {/* Title with descender padding wrapper */}
           <div className="pb-[0.18em] -mb-[0.18em] overflow-hidden mb-6">
             <Reveal delay={0.1}>
               <h1 className="heading-section max-w-[1100px]">
@@ -136,30 +129,28 @@ export const CaseStudyDetailPage: React.FC = () => {
             </Reveal>
           </div>
 
-          {/* Summary */}
           <Reveal delay={0.2}>
-            <p className="text-[#8a8a8a] text-[22px] leading-[1.5] max-w-[720px] font-normal mb-12">
+            <p className="text-[#8a8a8a] text-[22px] leading-[1.5] max-w-[760px] font-normal mb-12">
               {project.summary}
             </p>
           </Reveal>
 
           {/* Meta Row */}
           <Reveal delay={0.3}>
-            <div className="py-7 border-y border-white/12 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6 md:gap-8 items-center mb-16">
+            <div className="py-7 border-y border-white/12 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6 md:gap-8 items-center mb-14">
               {metaItems.map((item, idx) => (
                 <div key={idx}>
                   <span className="block text-[#8a8a8a] text-[14px] font-normal mb-1">
                     {item.label}
                   </span>
-                  <span className="block text-white text-[18px] font-medium">
+                  <span className="block text-white text-[17px] font-medium">
                     {item.value}
                   </span>
                 </div>
               ))}
 
-              {/* Live Site Link Pill Button if available */}
-              {project.liveUrl && (
-                <div className="col-span-2 md:col-span-4 lg:col-span-1 lg:justify-self-end">
+              <div className="col-span-2 md:col-span-4 lg:col-span-1 lg:justify-self-end">
+                {project.liveUrl ? (
                   <Magnetic>
                     <a
                       href={project.liveUrl}
@@ -185,44 +176,47 @@ export const CaseStudyDetailPage: React.FC = () => {
                       </MagneticInner>
                     </a>
                   </Magnetic>
-                </div>
-              )}
+                ) : (
+                  <span className="inline-flex items-center px-5 py-2.5 rounded-full border border-white/15 text-[#8a8a8a] text-[14px] font-medium select-none">
+                    Client Hosted Deployment
+                  </span>
+                )}
+              </div>
             </div>
           </Reveal>
 
-          {/* 2. Banner Cover with subtle parallax and velocity tilt */}
+          {/* 2. Cover Preview */}
           <div
             ref={coverRef}
-            className="w-full aspect-[4/3] md:aspect-[1704/720] rounded-[28px] overflow-hidden border border-white/12 relative bg-[#0b0b0b] mb-20 sm:mb-28"
+            className="w-full aspect-[16/10] md:aspect-[16/8] rounded-[28px] overflow-hidden border border-white/12 relative bg-[#0b0b0b] mb-20 sm:mb-24"
           >
-            <Reveal>
+            <Reveal className="w-full h-full">
               <motion.div style={reduce ? undefined : { y: coverY }} className="w-full h-full">
-                <TiltMedia tilt={tilt}>
-                  <SmartImage
+                <TiltMedia tilt={tilt} className="w-full h-full">
+                  <ProjectPreview
                     src={project.cover}
                     alt={project.title}
-                    ratio="aspect-[4/3] md:aspect-[1704/720]"
+                    variant={project.previewVariant}
+                    ratio="aspect-auto"
                     radius="28px"
-                    gradientIndex={0}
-                    containerClassName="!border-0"
+                    gradientIndex={currentIndex}
+                    priority={true}
                   />
                 </TiltMedia>
               </motion.div>
             </Reveal>
           </div>
 
-          {/* 3. Overview Content Block: 2 Columns on Desktop (4 / 8) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 py-16 sm:py-24 border-t border-white/12">
-            {/* Left Sticky Label */}
+          {/* 3. Project Overview (What the client needed) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 py-14 sm:py-20 border-t border-white/12">
             <div className="lg:col-span-4">
               <Reveal>
                 <span className="text-[#8a8a8a] text-[16px] font-medium sticky top-[120px] block">
-                  Overview
+                  Project overview
                 </span>
               </Reveal>
             </div>
 
-            {/* Right Overview Paragraph with scroll-linked word reveal */}
             <div className="lg:col-span-8">
               <div ref={overviewRef} className="text-[22px] leading-[1.55] text-[#a8a8a8]">
                 {reduce
@@ -241,23 +235,60 @@ export const CaseStudyDetailPage: React.FC = () => {
             </div>
           </div>
 
-          {/* 4. Highlights Section: What we built */}
-          {project.highlights && project.highlights.length > 0 && (
-            <div className="cv-section py-16 sm:py-24 border-t border-white/12">
+          {/* 4. My Role & Contribution + Tech Stack */}
+          <div className="cv-section grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 py-14 sm:py-20 border-t border-white/12">
+            <div className="lg:col-span-4">
               <Reveal>
-                <h2 className="text-[clamp(32px,3.2vw,48px)] font-semibold text-white tracking-tight mb-12">
-                  What we built
+                <span className="text-[#8a8a8a] text-[16px] font-medium block">
+                  My role & contribution
+                </span>
+              </Reveal>
+            </div>
+
+            <div className="lg:col-span-8 space-y-8">
+              <Reveal>
+                <p className="text-[20px] leading-[1.6] text-[#d6d6d6] font-normal">
+                  {project.roleContribution}
+                </p>
+              </Reveal>
+
+              <Reveal delay={0.1}>
+                <div>
+                  <span className="text-[14px] text-[#8a8a8a] block mb-3">
+                    Tech stack
+                  </span>
+                  <div className="flex flex-wrap gap-2.5">
+                    {project.stack.map((tech) => (
+                      <span
+                        key={tech}
+                        className="px-4 py-2 rounded-full text-[14px] font-medium bg-[#0b0b0b] border border-white/15 text-white"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </Reveal>
+            </div>
+          </div>
+
+          {/* 5. Key Features Built */}
+          {project.highlights.length > 0 && (
+            <div className="cv-section py-14 sm:py-20 border-t border-white/12">
+              <Reveal>
+                <h2 className="text-[clamp(30px,3vw,44px)] font-semibold text-white tracking-tight mb-10">
+                  Key features built
                 </h2>
               </Reveal>
 
               <div className="divide-y divide-white/12 border-t border-white/12">
                 {project.highlights.map((highlight, idx) => (
-                  <Reveal key={idx} delay={idx * 0.08}>
-                    <div className="py-7 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-10">
-                      <span className="text-[16px] text-[#8a8a8a] font-mono select-none shrink-0">
+                  <Reveal key={idx} delay={idx * 0.06}>
+                    <div className="py-6 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-10">
+                      <span className="text-[15px] text-[#8a8a8a] font-mono select-none shrink-0">
                         0{idx + 1}
                       </span>
-                      <span className="text-[24px] font-medium text-white leading-snug">
+                      <span className="text-[21px] font-medium text-white leading-snug">
                         {highlight}
                       </span>
                     </div>
@@ -267,46 +298,57 @@ export const CaseStudyDetailPage: React.FC = () => {
             </div>
           )}
 
-          {/* 5. Gallery Section: Render only if non-empty */}
-          {project.gallery && project.gallery.length > 0 && (
-            <div className="cv-section py-16 sm:py-24 border-t border-white/12 space-y-6">
-              {/* First image full width aspect 16/9 */}
-              {project.gallery[0] && (
-                <Reveal>
-                  <TiltMedia tilt={tilt}>
-                    <SmartImage
-                      src={project.gallery[0]}
-                      alt={`${project.title} gallery preview 1`}
-                      ratio="16/9"
-                      radius="24px"
-                      gradientIndex={1}
-                    />
-                  </TiltMedia>
-                </Reveal>
-              )}
+          {/* 6. Challenges & How I Solved Them */}
+          {project.challenges.length > 0 && (
+            <div className="cv-section py-14 sm:py-20 border-t border-white/12">
+              <Reveal>
+                <h2 className="text-[clamp(30px,3vw,44px)] font-semibold text-white tracking-tight mb-10">
+                  Challenges & solutions
+                </h2>
+              </Reveal>
 
-              {/* Remaining images 2-column grid aspect 3/2 */}
-              {project.gallery.length > 1 && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {project.gallery.slice(1).map((imgSrc, gIdx) => (
-                    <Reveal key={gIdx} delay={0.1 + gIdx * 0.1}>
-                      <TiltMedia tilt={tilt}>
-                        <SmartImage
-                          src={imgSrc}
-                          alt={`${project.title} gallery preview ${gIdx + 2}`}
-                          ratio="3/2"
-                          radius="24px"
-                          gradientIndex={gIdx + 2}
-                        />
-                      </TiltMedia>
-                    </Reveal>
-                  ))}
-                </div>
-              )}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {project.challenges.map((item, idx) => (
+                  <Reveal key={idx} delay={idx * 0.08}>
+                    <div className="bg-[#0b0b0b] border border-white/12 rounded-[24px] p-7 sm:p-8 h-full flex flex-col justify-between gap-6">
+                      <div>
+                        <span className="text-[13px] font-mono text-[#8a8a8a] block mb-3">
+                          Challenge 0{idx + 1}
+                        </span>
+                        <h3 className="text-[20px] font-medium text-white leading-snug">
+                          {item.challenge}
+                        </h3>
+                      </div>
+                      <div className="pt-5 border-t border-white/10">
+                        <span className="text-[13px] font-medium text-[#8a8a8a] block mb-2">
+                          How it was solved
+                        </span>
+                        <p className="text-[16px] text-[#b5b5b5] leading-[1.55]">
+                          {item.solution}
+                        </p>
+                      </div>
+                    </div>
+                  </Reveal>
+                ))}
+              </div>
             </div>
           )}
 
-          {/* 6. Next Project Block */}
+          {/* 7. Outcome */}
+          <div className="cv-section py-14 sm:py-20 border-t border-white/12">
+            <Reveal>
+              <div className="bg-[#0b0b0b] border border-white/12 rounded-[28px] p-8 sm:p-10">
+                <span className="text-[14px] font-medium text-[#8a8a8a] block mb-3">
+                  Outcome
+                </span>
+                <p className="text-[22px] sm:text-[26px] font-medium text-white leading-[1.45] max-w-[820px]">
+                  {project.outcome}
+                </p>
+              </div>
+            </Reveal>
+          </div>
+
+          {/* 8. Next Project Block */}
           <div className="cv-section py-[80px] border-t border-white/12">
             <Reveal>
               <Link

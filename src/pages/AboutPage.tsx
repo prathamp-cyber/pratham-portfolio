@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { motion, useScroll, useTransform, MotionValue } from 'framer-motion';
 import { siteConfig } from '../data/siteConfig';
 import { Reveal } from '../components/Reveal';
@@ -8,6 +9,7 @@ import { SkillsSection } from '../sections/SkillsSection';
 import { CTASection } from '../sections/CTASection';
 import { Footer } from '../components/Footer';
 import { useMotionPrefs } from '../context/MotionPrefsContext';
+import { Magnetic, MagneticInner } from '../components/ui/Magnetic';
 
 const FactTextRoll: React.FC<{ text: string }> = ({ text }) => (
   <span className="relative inline-block overflow-hidden h-[1.2em] leading-[1.2]">
@@ -33,7 +35,6 @@ const ScrollParagraphWord: React.FC<{
     end = Math.min(1, start + 0.001);
   }
 
-  // JS function form: safe from Web Animations API invalid keyframe offset errors
   const opacity = useTransform(() => {
     const p = progress.get();
     const rangeSpan = end - start || 0.001;
@@ -64,7 +65,6 @@ export const AboutPage: React.FC = () => {
 
   useEffect(() => {
     document.title = 'About | Pratham Parmar';
-    window.scrollTo(0, 0);
   }, []);
 
   const { scrollYProgress } = useScroll({
@@ -79,7 +79,7 @@ export const AboutPage: React.FC = () => {
   return (
     <main className="w-full bg-[#000000] text-white min-h-screen">
       {/* 1. INTRO */}
-      <section className="w-full pt-[200px] pb-16 sm:pb-24 bg-[#000000] text-white">
+      <section className="w-full pt-[180px] pb-16 sm:pb-24 bg-[#000000] text-white">
         <div className="max-w-[1280px] mx-auto px-5 sm:px-10">
           <Reveal>
             <p className="text-[14px] font-medium text-[#8a8a8a] mb-6 select-none">
@@ -124,7 +124,7 @@ export const AboutPage: React.FC = () => {
               </Reveal>
             </div>
 
-            {/* RIGHT: 3 Paragraphs with Scroll-Linked Word Opacity */}
+            {/* RIGHT: Paragraphs + Direct Link to Work */}
             <div className="lg:col-span-7 space-y-[28px] text-[22px] leading-[1.55] text-[#a8a8a8]">
               {about.paragraphs.map((p, pIdx) => {
                 if (reduce) {
@@ -157,6 +157,30 @@ export const AboutPage: React.FC = () => {
                   </div>
                 );
               })}
+
+              <div className="pt-4 flex flex-wrap items-center gap-4">
+                <Magnetic>
+                  <Link
+                    to="/work"
+                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-[15px] font-medium bg-white text-black hover:bg-neutral-200 transition-colors cursor-pointer"
+                  >
+                    <MagneticInner className="inline-flex items-center gap-2">
+                      <span>Explore Work</span>
+                      <span aria-hidden="true">→</span>
+                    </MagneticInner>
+                  </Link>
+                </Magnetic>
+                {siteConfig.features.stories && (
+                  <Magnetic>
+                    <Link
+                      to="/stories"
+                      className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-[15px] font-medium text-white border border-white/20 hover:border-white transition-colors cursor-pointer"
+                    >
+                      <MagneticInner>Read My Story</MagneticInner>
+                    </Link>
+                  </Magnetic>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -176,12 +200,12 @@ export const AboutPage: React.FC = () => {
                   {fact.href ? (
                     <a
                       href={fact.href}
-                      className="group text-[24px] font-medium text-white hover:text-neutral-300 transition-colors sm:text-right cursor-pointer select-none"
+                      className="group text-[22px] sm:text-[24px] font-medium text-white hover:text-neutral-300 transition-colors sm:text-right cursor-pointer select-none"
                     >
                       <FactTextRoll text={fact.value} />
                     </a>
                   ) : (
-                    <span className="text-[24px] font-medium text-white sm:text-right">
+                    <span className="text-[22px] sm:text-[24px] font-medium text-white sm:text-right">
                       {fact.value}
                     </span>
                   )}
@@ -206,7 +230,7 @@ export const AboutPage: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {about.principles.items.map((principle, idx) => (
               <Reveal key={idx} delay={idx * 0.08}>
-                <div className="bg-[#0b0b0b] border border-white/12 rounded-[24px] p-8 min-h-[260px] flex flex-col justify-between hover:border-white/30 hover:-translate-y-1 transition-all duration-300">
+                <div className="bg-[#0b0b0b] border border-white/12 rounded-[24px] p-8 min-h-[260px] flex flex-col justify-between hover:border-white/30 hover:-translate-y-1 transition-all duration-300 h-full">
                   <span className="text-[14px] font-medium text-[#8a8a8a]">
                     0{idx + 1}
                   </span>
@@ -241,7 +265,7 @@ export const AboutPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 6. SKILLS MARQUEE */}
+      {/* 6. SKILLS */}
       <SkillsSection />
 
       {/* 7. FOOTER CTA */}

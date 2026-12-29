@@ -7,6 +7,12 @@ import { ease, duration } from '../lib/motion';
 import { Magnetic, MagneticInner } from '../components/ui/Magnetic';
 import { Toggle } from '../components/ui/Toggle';
 import { ProgressButton, type ProgressButtonState } from '../components/ui/ProgressButton';
+import {
+  PROJECT_TYPES,
+  submitContactEnquiry,
+  validateContactField,
+  type ContactField,
+} from '../lib/contactForm';
 
 export type ModalOrigin = HTMLElement | DOMRect | null | undefined;
 
@@ -23,15 +29,6 @@ const ContactModalContext = createContext<ContactModalContextType>({
 });
 
 export const useContactModal = () => useContext(ContactModalContext);
-
-const PROJECT_TYPES = [
-  'Website',
-  'Web app',
-  'E-commerce store',
-  'Booking system',
-  'Mobile app',
-  'Something else',
-];
 
 function extractOriginRect(origin?: ModalOrigin): DOMRect | null {
   if (!origin) return null;
@@ -63,18 +60,8 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const [botcheck, setBotcheck] = useState(false);
 
   // Status & Validation State
-  const [errors, setErrors] = useState<{
-    name?: string;
-    email?: string;
-    phone?: string;
-    message?: string;
-  }>({});
-  const [touched, setTouched] = useState<{
-    name?: boolean;
-    email?: boolean;
-    phone?: boolean;
-    message?: boolean;
-  }>({});
+  const [errors, setErrors] = useState<Partial<Record<ContactField, string>>>({});
+  const [touched, setTouched] = useState<Partial<Record<ContactField, boolean>>>({});
   const [submitState, setSubmitState] = useState<ProgressButtonState>('idle');
   const [isSuccess, setIsSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -122,7 +109,6 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
     setErrorMessage(null);
   };
 
-  // Compute transform-origin from trigger center relative to the modal panel before paint
   useLayoutEffect(() => {
     const panel = modalPanelRef.current;
     if (!isOpen || !panel) return;
@@ -151,7 +137,6 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
     panel.style.setProperty('--modal-origin', `${ox}px ${oy}px`);
   }, [isOpen, reduce]);
 
-  // Hash #contact listener (falls back to center origin)
   useEffect(() => {
     const checkHash = () => {
       if (window.location.hash === '#contact') {
@@ -163,7 +148,6 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
     return () => window.removeEventListener('hashchange', checkHash);
   }, [open]);
 
-  // Lock page scroll & handle focus management when modal state changes
   useEffect(() => {
     if (isOpen) {
       if (lenis) lenis.stop();
@@ -183,7 +167,6 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
     }
   }, [isOpen, lenis]);
 
-  // Keyboard navigation: Escape key & Focus Trap
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (!isOpen) return;
@@ -221,34 +204,7 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, close]);
 
-  // Validation functions
-  const validateField = (
-    field: 'name' | 'email' | 'phone' | 'message',
-    value: string,
-    isCallBack = callBack
-  ) => {
-    const trimmed = value.trim();
-    if (field === 'name') {
-      if (!trimmed) return 'Please enter your name.';
-    }
-    if (field === 'email') {
-      if (!trimmed) return 'Please enter your email address.';
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(trimmed)) return 'Please enter a valid email address.';
-    }
-    if (field === 'phone' && isCallBack) {
-      if (!trimmed) return 'Please enter your phone or WhatsApp number.';
-      const digits = trimmed.replace(/[^\d]/g, '');
-      if (digits.length < 7) return 'Please enter a valid phone number.';
-    }
-    if (field === 'message') {
-      if (!trimmed) return 'Please enter a message.';
-      if (trimmed.length < 10) return 'Please enter a message of at least 10 characters.';
-    }
-    return undefined;
-  };
-
-  const handleBlur = (field: 'name' | 'email' | 'phone' | 'message') => {
+  const handleBlur = (field: ContactField) => {
     setTouched((prev) => ({ ...prev, [field]: true }));
     const val =
       field === 'name'
@@ -258,8 +214,10 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
         : field === 'phone'
         ? phone
         : message;
-    const err = validateField(field, val);
-    setErrors((prev) => ({ ...prev, [field]: err }));
+    setErrors((prev) => ({
+      ...prev,
+      [field]: validateContactField(field, val, callBack),
+    }));
   };
 
   const handleCallBackToggle = (next: boolean) => {
@@ -275,23 +233,13 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
     if (submitState === 'loading' || submitState === 'success') return;
     setErrorMessage(null);
 
-    const nameErr = validateField('name', name);
-    const emailErr = validateField('email', email);
-    const phoneErr = validateField('phone', phone, callBack);
-    const messageErr = validateField('message', message);
+    const nameErr = validateContactField('name', name, callBack);
+    const emailErr = validateContactField('email', email, callBack);
+    const phoneErr = validateContactField('phone', phone, callBack);
+    const messageErr = validateContactField('message', message, callBack);
 
-    setTouched({
-      name: true,
-      email: true,
-      phone: callBack,
-      message: true,
-    });
-    setErrors({
-      name: nameErr,
-      email: emailErr,
-      phone: phoneErr,
-      message: messageErr,
-    });
+    setTouched({ name: true, email: true, phone: callBack, message: true });
+    setErrors({ name: nameErr, email: emailErr, phone: phoneErr, message: messageErr });
 
     if (nameErr) {
       nameInputRef.current?.focus();
@@ -310,22 +258,17 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
       return;
     }
 
-    // Rate Limiting Check (60 seconds)
     try {
       const lastSent = sessionStorage.getItem('contact_last_sent');
-      if (lastSent) {
-        const timePassed = Date.now() - parseInt(lastSent, 10);
-        if (timePassed < 60000) {
-          setErrorMessage('You already sent a message a moment ago.');
-          setSubmitState('error');
-          return;
-        }
+      if (lastSent && Date.now() - parseInt(lastSent, 10) < 60000) {
+        setErrorMessage('You already sent a message a moment ago.');
+        setSubmitState('error');
+        return;
       }
     } catch {
-      // Ignore sessionStorage errors
+      // Ignore
     }
 
-    // Honeypot check: silently pretend success if botcheck is checked
     if (botcheck) {
       setSubmitState('success');
       return;
@@ -333,63 +276,19 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
     setSubmitState('loading');
 
-    const callBackText = `Call back requested: ${callBack ? 'yes' : 'no'}`;
-    const accessKey = import.meta.env.VITE_WEB3FORMS_KEY;
+    const result = await submitContactEnquiry({
+      name,
+      email,
+      phone,
+      callBack,
+      projectType,
+      message,
+    });
 
-    if (!accessKey || accessKey.trim() === '') {
-      console.warn('VITE_WEB3FORMS_KEY is missing or empty. Falling back to mailto link.');
-      const mailtoSubject = encodeURIComponent(`New portfolio enquiry from ${name.trim()}`);
-      const mailtoBody = encodeURIComponent(
-        `Name: ${name.trim()}\nEmail: ${email.trim()}\nPhone: ${
-          callBack ? phone.trim() : ''
-        }\n${callBackText}\nProject Type: ${projectType}\n\nMessage:\n${message.trim()}`
-      );
-      window.open(`mailto:prathamyatharoop@gmail.com?subject=${mailtoSubject}&body=${mailtoBody}`);
+    if (result.ok) {
       setSubmitState('success');
-      return;
-    }
-
-    try {
-      const response = await fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({
-          access_key: accessKey,
-          subject: `New portfolio enquiry from ${name.trim()}`,
-          from_name: 'Portfolio Contact Form',
-          replyto: email.trim(),
-          name: name.trim(),
-          email: email.trim(),
-          phone: callBack ? phone.trim() : '',
-          call_back_requested: callBack ? 'yes' : 'no',
-          project_type: projectType || '',
-          message: `${message.trim()}\n\n${callBackText}`,
-          botcheck: '',
-        }),
-      });
-
-      const data = await response.json();
-
-      if (response.ok && data.success === true) {
-        try {
-          sessionStorage.setItem('contact_last_sent', Date.now().toString());
-        } catch {
-          // Ignore
-        }
-        setSubmitState('success');
-      } else {
-        setErrorMessage(
-          'Something went wrong. Please try again, or email me directly at prathamyatharoop@gmail.com'
-        );
-        setSubmitState('error');
-      }
-    } catch {
-      setErrorMessage(
-        'Something went wrong. Please try again, or email me directly at prathamyatharoop@gmail.com'
-      );
+    } else {
+      setErrorMessage(result.error);
       setSubmitState('error');
     }
   };
@@ -416,7 +315,6 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
                 className="fixed inset-0 z-[70] flex items-center justify-center p-4 sm:p-6 overflow-y-auto pointer-events-auto"
                 data-lenis-prevent
               >
-                {/* Backdrop with 10px blur */}
                 <motion.div
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
@@ -426,7 +324,6 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
                   className="fixed inset-0 bg-black/70 backdrop-blur-[10px]"
                 />
 
-                {/* Modal Panel Container */}
                 <motion.div
                   ref={modalPanelRef}
                   role="dialog"
@@ -459,7 +356,6 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
                   }}
                   className="relative z-10 max-w-[640px] w-[calc(100%-32px)] bg-[#141414] border border-white/[0.08] rounded-[32px] p-6 sm:p-10 max-h-[calc(100svh-48px)] overflow-y-auto text-white shadow-2xl my-auto"
                 >
-                  {/* Close Button (44px Circle) */}
                   <div className="absolute top-6 right-6 sm:top-8 sm:right-8 z-20">
                     <Magnetic>
                       <button
@@ -487,7 +383,6 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
                   <AnimatePresence mode="wait">
                     {isSuccess ? (
-                      /* Success View */
                       <motion.div
                         key="success"
                         initial={reduce ? { opacity: 0 } : { opacity: 0, y: 16 }}
@@ -496,7 +391,6 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
                         transition={{ duration: reduce ? 0.2 : 0.35, ease: ease.out }}
                         className="py-8 flex flex-col items-center text-center select-none"
                       >
-                        {/* Animated Check Circle */}
                         <div className="w-20 h-20 rounded-full border-2 border-white/20 flex items-center justify-center mb-6 relative">
                           <motion.svg
                             viewBox="0 0 52 52"
@@ -531,7 +425,6 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
                         </button>
                       </motion.div>
                     ) : (
-                      /* Form View */
                       <motion.div
                         key="form"
                         initial={{ opacity: 0 }}
@@ -539,7 +432,6 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
                         exit={{ opacity: 0 }}
                         transition={{ duration: reduce ? 0.2 : duration.fast, ease: ease.out }}
                       >
-                        {/* Title & Subtitle */}
                         <div className="pr-12">
                           <h2
                             id="contact-modal-title"
@@ -552,7 +444,6 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
                           </p>
                         </div>
 
-                        {/* Error Banner */}
                         {errorMessage && (
                           <div
                             aria-live="polite"
@@ -575,7 +466,6 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
                         )}
 
                         <form onSubmit={handleSubmit} noValidate className="space-y-5">
-                          {/* Honeypot field (hidden) */}
                           <input
                             type="checkbox"
                             name="botcheck"
@@ -587,9 +477,7 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
                             className="hidden sr-only"
                           />
 
-                          {/* Name & Email (Side by Side on Desktop) */}
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            {/* Name Field */}
                             <div>
                               <label className="text-[14px] text-[#8a8a8a] font-medium mb-2 block select-none">
                                 Name <span className="text-white/60">*</span>
@@ -603,7 +491,7 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
                                   if (touched.name) {
                                     setErrors((prev) => ({
                                       ...prev,
-                                      name: validateField('name', e.target.value),
+                                      name: validateContactField('name', e.target.value, callBack),
                                     }));
                                   }
                                 }}
@@ -620,7 +508,6 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
                               )}
                             </div>
 
-                            {/* Email Field */}
                             <div>
                               <label className="text-[14px] text-[#8a8a8a] font-medium mb-2 block select-none">
                                 Email <span className="text-white/60">*</span>
@@ -634,7 +521,7 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
                                   if (touched.email) {
                                     setErrors((prev) => ({
                                       ...prev,
-                                      email: validateField('email', e.target.value),
+                                      email: validateContactField('email', e.target.value, callBack),
                                     }));
                                   }
                                 }}
@@ -652,7 +539,6 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
                             </div>
                           </div>
 
-                          {/* Call Back Toggle Row */}
                           <div className="flex items-center justify-between gap-4 py-1">
                             <span className="text-[15px] text-[#d6d6d6] font-normal select-none">
                               I'd like a call back
@@ -664,7 +550,6 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
                             />
                           </div>
 
-                          {/* Animated Height Reveal for Phone / WhatsApp Field */}
                           <AnimatePresence initial={false}>
                             {callBack && (
                               <motion.div
@@ -704,7 +589,7 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
                                       if (touched.phone) {
                                         setErrors((prev) => ({
                                           ...prev,
-                                          phone: validateField('phone', e.target.value, true),
+                                          phone: validateContactField('phone', e.target.value, true),
                                         }));
                                       }
                                     }}
@@ -724,7 +609,6 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
                             )}
                           </AnimatePresence>
 
-                          {/* Project Type Chips */}
                           <div>
                             <label className="text-[14px] text-[#8a8a8a] font-medium mb-2 block select-none">
                               What do you need? <span className="text-[#555] font-normal">(optional)</span>
@@ -750,7 +634,6 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
                             </div>
                           </div>
 
-                          {/* Message Textarea */}
                           <div>
                             <label className="text-[14px] text-[#8a8a8a] font-medium mb-2 block select-none">
                               Message <span className="text-white/60">*</span>
@@ -764,7 +647,7 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
                                 if (touched.message) {
                                   setErrors((prev) => ({
                                     ...prev,
-                                    message: validateField('message', e.target.value),
+                                    message: validateContactField('message', e.target.value, callBack),
                                   }));
                                 }
                               }}
@@ -781,7 +664,6 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
                             )}
                           </div>
 
-                          {/* Submit Button (Button to Progress Morph) */}
                           <div className="pt-2">
                             <ProgressButton
                               state={submitState}

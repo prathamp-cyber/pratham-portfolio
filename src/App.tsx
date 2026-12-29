@@ -23,6 +23,7 @@ const AboutPage = lazy(() => import('./pages/AboutPage'));
 const CaseStudiesListPage = lazy(() => import('./pages/CaseStudiesListPage'));
 const CaseStudyDetailPage = lazy(() => import('./pages/CaseStudyDetailPage'));
 const StoriesPage = lazy(() => import('./pages/StoriesPage'));
+const ContactPage = lazy(() => import('./pages/ContactPage'));
 const ComingSoonPage = lazy(() => import('./pages/ComingSoonPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
@@ -110,6 +111,14 @@ const AnimatedRoutes: React.FC = () => {
                 }
               />
               <Route
+                path="/work"
+                element={
+                  <ErrorBoundary>
+                    {hasCaseStudies ? <CaseStudiesListPage /> : <ComingSoonPage />}
+                  </ErrorBoundary>
+                }
+              />
+              <Route
                 path="/about"
                 element={
                   <ErrorBoundary>
@@ -135,13 +144,21 @@ const AnimatedRoutes: React.FC = () => {
               />
               <Route
                 path="/case-studies"
-                element={<Navigate to="/casestudies" replace />}
+                element={<Navigate to="/work" replace />}
               />
               <Route
                 path="/stories"
                 element={
                   <ErrorBoundary>
                     <StoriesPage />
+                  </ErrorBoundary>
+                }
+              />
+              <Route
+                path="/contact"
+                element={
+                  <ErrorBoundary>
+                    <ContactPage />
                   </ErrorBoundary>
                 }
               />

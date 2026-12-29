@@ -94,6 +94,7 @@ export const SearchExpand: React.FC<SearchExpandProps> = ({
   const index = useMemo<SearchItem[]>(() => {
     const items: SearchItem[] = [
       { id: 'page-home', title: 'Home', category: 'Page', href: '/', action: 'route' },
+      { id: 'page-work', title: 'Work & Projects', category: 'Page', href: '/work', action: 'route', keywords: 'projects case studies portfolio' },
       { id: 'page-about', title: 'About', category: 'Page', href: '/about', action: 'route' },
     ];
 
@@ -109,10 +110,11 @@ export const SearchExpand: React.FC<SearchExpandProps> = ({
 
     items.push({
       id: 'page-contact',
-      title: "Let's talk",
-      category: 'Contact',
-      action: 'contact',
-      keywords: 'contact email message enquiry talk',
+      title: 'Contact',
+      category: 'Page',
+      href: '/contact',
+      action: 'route',
+      keywords: "let's talk email message enquiry",
     });
 
     if (siteConfig.features.stories) {

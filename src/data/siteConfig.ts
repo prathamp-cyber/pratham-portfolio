@@ -3,6 +3,13 @@ export interface SocialItem {
   url: string;
 }
 
+export interface ProjectChallenge {
+  challenge: string;
+  solution: string;
+}
+
+export type PreviewVariant = 'vadiya' | 'shreeji' | 'cricket' | 'bhavan' | 'janvi';
+
 export interface Project {
   slug: string;
   title: string;
@@ -12,25 +19,37 @@ export interface Project {
   role: string;
   year?: string;
   platform?: string;
-  stack?: string[];
+  stack: string[];
   liveUrl?: string;
   thumb: string;
   cover: string;
+  video?: string;
+  previewVariant?: PreviewVariant;
   gallery?: string[];
   overview: string;
+  roleContribution: string;
   highlights: string[];
+  challenges: ProjectChallenge[];
+  outcome: string;
 }
 
 export interface ShowcaseTile {
   title: string;
   tag: string;
   image?: string;
+  video?: string;
   url?: string;
 }
 
 export interface ProcessStep {
   title: string;
   text: string;
+}
+
+export interface SkillGroup {
+  title: string;
+  description: string;
+  items: string[];
 }
 
 export interface CaseStudy {
@@ -101,6 +120,7 @@ export interface SiteConfig {
   tagline: string;
   socials: SocialItem[];
   skills: string[];
+  skillGroups: SkillGroup[];
   features: FeatureFlags;
   projects: Project[];
   showcase: {
@@ -109,6 +129,7 @@ export interface SiteConfig {
     text: string;
     textLines?: string[];
     banner?: string;
+    featured?: ShowcaseTile;
     linkLabel: string;
     linkUrl: string;
     tiles: ShowcaseTile[];
@@ -171,353 +192,447 @@ export interface SiteConfig {
   stories: StoriesConfig;
 }
 
-
-
 const projectsData: Project[] = [
   {
-    slug: "vadiya-timber-merchant",
-    title: "Vadiya Timber Merchant",
-    category: "Websites",
-    summary: "A clean portfolio and business website for a timber merchant with three stores across Gandhidham and Bangalore.",
-    client: "Vadiya Timber Merchant",
-    role: "Design & Development",
-    overview: "Vadiya Timber Merchant needed a professional online presence that presents its timber range clearly and makes its three store locations easy to find. We built a fast, responsive business website that helps customers understand the business and get in touch.",
+    slug: 'vadiya-timber-merchant',
+    title: 'Vadiya Timber Merchant',
+    category: 'Websites',
+    summary: 'Business and multi-store website for a timber merchant across Gandhidham and Bangalore.',
+    client: 'Vadiya Timber Merchant',
+    role: 'Full-Stack Developer · Rann Studio',
+    platform: 'Web',
+    stack: ['React', 'TypeScript', 'Tailwind CSS', 'Vite'],
+    liveUrl: 'https://vadiyaimpex.com',
+    thumb: '/assets/projects/vadiya-impex.jpg',
+    cover: '/assets/projects/vadiya-impex.jpg',
+    previewVariant: 'vadiya',
+    gallery: [],
+    overview:
+      'Vadiya Timber Merchant needed a dependable online presence to showcase their imported timber range and make their three store locations across Gandhidham and Bangalore easy for buyers and contractors to find.',
+    roleContribution:
+      'Worked closely with the founder from initial brief through UI layout, responsive frontend build, multi-branch structuring, and live deployment at Rann Studio.',
     highlights: [
-      "Portfolio-style presentation of the business",
-      "Details for all three store locations (Gandhidham and two in Bangalore)",
-      "Responsive layout for mobile customers",
-      "Clear contact and enquiry paths"
+      'Structured product showcase for imported teak and structural hardwoods',
+      'Clear branch directory for Gandhidham and two Bangalore locations',
+      'Mobile-friendly layout built for quick enquiries on the go',
+      'Direct contact paths for wholesale and retail customers',
     ],
-    thumb: "/assets/projects/vadiya-timber-merchant/thumb.jpg",
-    cover: "/assets/projects/vadiya-timber-merchant/cover.jpg",
-    gallery: [
-      "/assets/projects/vadiya-timber-merchant/gallery-1.jpg",
-      "/assets/projects/vadiya-timber-merchant/gallery-2.jpg",
-      "/assets/projects/vadiya-timber-merchant/gallery-3.jpg"
-    ]
+    challenges: [
+      {
+        challenge: 'Presenting three separate store locations without crowding the homepage.',
+        solution:
+          'Separated the primary Gandhidham wholesale hub and the two Bangalore outlets into scannable branch sections with direct contact details.',
+      },
+      {
+        challenge: 'Keeping large timber photography fast on mobile connections.',
+        solution:
+          'Used optimized image sizing, clean above-the-fold framing, and responsive layout pacing so key information loads right away.',
+      },
+    ],
+    outcome:
+      'Shipped a live business website that gives customers and contractors one reliable place to browse wood offerings, verify store addresses, and contact the team.',
   },
   {
-    slug: "shreeji-real-estate",
-    title: "Shreeji Real Estate",
-    category: "Websites",
-    summary: "A real estate website for a Gandhidham and Adipur property business, with a refined interface and a map-based property database.",
-    client: "Shreeji Real Estate",
-    role: "Design & Development",
-    overview: "Shreeji Real Estate wanted a modern website for presenting properties in Gandhidham and Adipur. We refined the interface first, then built a backend and a map-based property database so listings can be managed and explored visually.",
+    slug: 'shreeji-real-estate',
+    title: 'Shreeji Real Estate',
+    category: 'Websites',
+    summary: 'Real estate website for Gandhidham and Adipur with a map-based property database.',
+    client: 'Shreeji Real Estate',
+    role: 'Full-Stack Developer · Rann Studio',
+    platform: 'Web',
+    stack: ['React', 'Node.js', 'Express', 'MongoDB'],
+    thumb: '',
+    cover: '',
+    previewVariant: 'shreeji',
+    gallery: [],
+    overview:
+      'Shreeji Real Estate wanted a modern website to present residential and commercial properties across Gandhidham and Adipur, replacing scattered text messages with a structured property explorer.',
+    roleContribution:
+      'Refined the frontend interface, designed the MongoDB listing schema, built the Express API for managing properties, and implemented the map-based browsing experience.',
     highlights: [
-      "Refined, modern interface for browsing properties",
-      "Map-based property database",
-      "Backend for managing listings"
+      'Clean property browsing interface tailored for Gandhidham and Adipur listings',
+      'Map-based property explorer for viewing listings by locality',
+      'Backend API and database structure for adding and updating properties',
+      'Responsive cards with clear enquiry paths for buyers',
     ],
-    thumb: "/assets/projects/shreeji-real-estate/thumb.jpg",
-    cover: "/assets/projects/shreeji-real-estate/cover.jpg",
-    gallery: [
-      "/assets/projects/shreeji-real-estate/gallery-1.jpg",
-      "/assets/projects/shreeji-real-estate/gallery-2.jpg",
-      "/assets/projects/shreeji-real-estate/gallery-3.jpg"
-    ]
+    challenges: [
+      {
+        challenge: 'Helping local buyers compare properties across neighbouring areas visually.',
+        solution:
+          'Connected property records to a map-oriented layout so visitors can explore listings by area instead of scanning long lists.',
+      },
+      {
+        challenge: 'Keeping listing data easy to maintain as properties sell or change.',
+        solution:
+          'Structured a clean backend listing model with straightforward fields for location, category, and availability.',
+      },
+    ],
+    outcome:
+      'Delivered a complete property showcase and backend database tailored to how local buyers search for real estate in Gandhidham and Adipur.',
   },
   {
-    slug: "cricket-scoring-system",
-    title: "Cricket Scoring System",
-    category: "Systems",
-    summary: "A cricket auction and live scoring platform for running tournaments digitally.",
-    client: "Rann Studio client project",
-    role: "Design & Development",
-    overview: "A web platform that brings player auctions and live match scoring together in one place, built for tournament organisers who want a fast, clear and reliable way to run and follow matches.",
+    slug: 'cricket-scoring-system',
+    title: 'Cricket Scoring System',
+    category: 'Systems',
+    summary: 'Digital player auction and live ball-by-ball match scoring platform for tournaments.',
+    client: 'Rann Studio Client Project',
+    role: 'Lead Developer · Rann Studio',
+    platform: 'Web Application',
+    stack: ['React', 'Node.js', 'Express', 'MongoDB'],
+    thumb: '',
+    cover: '',
+    previewVariant: 'cricket',
+    gallery: [],
+    overview:
+      'Tournament organizers needed a reliable web system to run player auctions and keep live match scores digitally, replacing manual spreadsheets and paper scorebooks.',
+    roleContribution:
+      'Architected the auction and match-scoring workflows and built the full-stack application, state synchronization, and responsive scoreboard views.',
     highlights: [
-      "Player auction flow",
-      "Live match scoring",
-      "Clear, responsive scoreboard views"
+      'Live player auction flow with team purse and squad tracking',
+      'Ball-by-ball scoring interface for runs, wickets, overs, and extras',
+      'Clean, real-time scoreboard views readable on mobile screens',
+      'Organized tournament and match history records',
     ],
-    thumb: "/assets/projects/cricket-scoring-system/thumb.jpg",
-    cover: "/assets/projects/cricket-scoring-system/cover.jpg",
-    gallery: [
-      "/assets/projects/cricket-scoring-system/gallery-1.jpg",
-      "/assets/projects/cricket-scoring-system/gallery-2.jpg",
-      "/assets/projects/cricket-scoring-system/gallery-3.jpg"
-    ]
+    challenges: [
+      {
+        challenge: 'Keeping match state accurate during rapid ball-by-ball updates and corrections.',
+        solution:
+          'Built structured scoring state transitions covering extras, strike rotation, overs, and safe undo actions so scorers can fix mistakes cleanly.',
+      },
+      {
+        challenge: 'Making dense scoreboard and auction data comfortable on small mobile phones.',
+        solution:
+          'Focused the active scoring view on large tap targets and prioritized essential match numbers at the top of the screen.',
+      },
+    ],
+    outcome:
+      'Gave tournament organizers a single web platform to conduct player auctions and run live digital scoring across matches.',
   },
   {
-    slug: "lachhwani-bhavan",
-    title: "Lachhwani Bhavan",
-    category: "Systems",
-    summary: "An online booking system for a community hall.",
-    client: "Lachhwani Bhavan",
-    role: "Design & Development",
-    overview: "Lachhwani Bhavan needed a simple way to present the hall and manage bookings online. We built a website with a booking system that replaces back-and-forth enquiries with a clear, organised flow.",
+    slug: 'lachhwani-bhavan',
+    title: 'Lachhwani Bhavan',
+    category: 'Systems',
+    summary: 'Community hall showcase and online booking management system.',
+    client: 'Lachhwani Bhavan',
+    role: 'Full-Stack Developer · Rann Studio',
+    platform: 'Web Application',
+    stack: ['React', 'Node.js', 'Express', 'MongoDB', 'Tailwind CSS'],
+    thumb: '',
+    cover: '',
+    previewVariant: 'bhavan',
+    gallery: [],
+    overview:
+      'Lachhwani Bhavan needed a straightforward website to present the community hall and manage date bookings online instead of handling repeated enquiry calls and manual registers.',
+    roleContribution:
+      'Designed the layout, implemented the online date-enquiry and booking workflow, and built the backend management logic from brief through testing.',
     highlights: [
-      "Online hall booking flow",
-      "Organised management of bookings",
-      "Simple, mobile-friendly interface"
+      'Clear presentation of hall facilities, capacity, and location details',
+      'Online booking flow with date selection and event details',
+      'Organized booking status tracking to reduce manual back-and-forth',
+      'Mobile-friendly interface accessible to families and organizers',
     ],
-    thumb: "/assets/projects/lachhwani-bhavan/thumb.jpg",
-    cover: "/assets/projects/lachhwani-bhavan/cover.jpg",
-    gallery: [
-      "/assets/projects/lachhwani-bhavan/gallery-1.jpg",
-      "/assets/projects/lachhwani-bhavan/gallery-2.jpg",
-      "/assets/projects/lachhwani-bhavan/gallery-3.jpg"
-    ]
+    challenges: [
+      {
+        challenge: 'Preventing overlapping date requests during peak event seasons.',
+        solution:
+          'Added clear date availability checks and structured request statuses so staff can review and confirm dates cleanly.',
+      },
+      {
+        challenge: 'Keeping the booking flow approachable for non-technical visitors.',
+        solution:
+          'Kept form steps minimal and direct, asking only for essential event dates and contact information.',
+      },
+    ],
+    outcome:
+      'Replaced scattered manual enquiries with an organized online booking workflow and clear public overview of the hall.',
   },
   {
-    slug: "janvi-collection",
-    title: "Janvi Collection",
-    category: "Websites",
-    summary: "An e-commerce website for an imitation jewellery store.",
-    client: "Janvi Collection",
-    role: "Design & Development",
-    stack: ["MongoDB", "Express", "React", "Node.js"],
-    overview: "Janvi Collection needed an online store to showcase and sell imitation jewellery. We customised a MERN e-commerce foundation into a clean, brand-friendly shopping experience.",
+    slug: 'janvi-collection',
+    title: 'Janvi Collection',
+    category: 'Websites',
+    summary: 'E-commerce storefront for an imitation jewellery store built on the MERN stack.',
+    client: 'Janvi Collection',
+    role: 'Full-Stack Developer · Rann Studio',
+    platform: 'Web Storefront',
+    stack: ['MongoDB', 'Express', 'React', 'Node.js'],
+    thumb: '',
+    cover: '',
+    previewVariant: 'janvi',
+    gallery: [],
+    overview:
+      'Janvi Collection wanted an online store where customers could browse their imitation jewellery catalogue by category and place orders smoothly from mobile devices.',
+    roleContribution:
+      'Customized and built out a MERN stack e-commerce foundation into a clean storefront covering product categories, shopping cart state, and order checkout.',
     highlights: [
-      "Product catalogue with categories",
-      "Cart and checkout flow",
-      "Responsive storefront"
+      'Category-based jewellery catalogue for easy browsing',
+      'Interactive shopping cart with quantity updates and summary',
+      'Clean checkout and order submission workflow',
+      'Responsive product grid optimized for mobile shoppers',
     ],
-    thumb: "/assets/projects/janvi-collection/thumb.jpg",
-    cover: "/assets/projects/janvi-collection/cover.jpg",
-    gallery: [
-      "/assets/projects/janvi-collection/gallery-1.jpg",
-      "/assets/projects/janvi-collection/gallery-2.jpg",
-      "/assets/projects/janvi-collection/gallery-3.jpg"
-    ]
-  }
+    challenges: [
+      {
+        challenge: 'Displaying intricate jewellery pieces clearly without cluttering mobile screens.',
+        solution:
+          'Balanced card spacing, clean typography, and straightforward category filters so products stay the focus.',
+      },
+      {
+        challenge: 'Keeping cart updates instant while syncing order details to the backend.',
+        solution:
+          'Managed responsive client cart state alongside structured Express API endpoints for reliable order capture.',
+      },
+    ],
+    outcome:
+      'Delivered a complete, responsive e-commerce website ready for presenting imitation jewellery collections and taking customer orders online.',
+  },
+];
+
+export const skillGroupsData: SkillGroup[] = [
+  {
+    title: 'Frontend',
+    description: 'Interfaces, responsive layouts, and motion',
+    items: ['React', 'TypeScript', 'Tailwind CSS', 'UI Implementation', 'Responsive Design'],
+  },
+  {
+    title: 'Backend',
+    description: 'APIs, databases, and business workflows',
+    items: ['Node.js', 'Express', 'MongoDB', 'Python', 'Booking & Scoring Systems'],
+  },
+  {
+    title: 'Mobile',
+    description: 'Cross-platform app foundations',
+    items: ['React Native', 'Expo', 'Mobile-First Layouts'],
+  },
+  {
+    title: 'Soft Skills',
+    description: 'Working with clients and teams',
+    items: ['Client Handling', 'Team Leadership', 'Requirement Scoping', 'Teaching & Mentoring'],
+  },
 ];
 
 export const siteConfig: SiteConfig = {
-  fullName: "Pratham Parmar",
-  avatarImage: "/assets/avatar.png",
-  email: "prathamyatharoop@gmail.com",
-  resumeUrl: "#",
-  headline: ["Turning ideas", "into working", "realities."],
-  greeting: "Hi, I am Pratham",
-  role: "Co-founder at Rann Studio & Web Developer",
-  tagline: "I believe in execution over perfection, from the first idea to launch day.Let's dream big and execute bigger.",
+  fullName: 'Pratham Parmar',
+  avatarImage: '/assets/avatar.png',
+  email: 'prathamyatharoop@gmail.com',
+  resumeUrl: '#',
+  headline: ['Turning ideas', 'into working', 'realities.'],
+  greeting: 'Hi, I am Pratham',
+  role: 'Co-founder at Rann Studio & Web Developer',
+  tagline:
+    "I believe in execution over perfection, from the first idea to launch day. Let's dream big and execute bigger.",
   socials: [
-    { label: "LinkedIn", url: "#" },
-    { label: "GitHub", url: "#" },
-    { label: "Instagram", url: "#" },
-    { label: "X", url: "#" },
+    { label: 'LinkedIn', url: '#' },
+    { label: 'GitHub', url: '#' },
+    { label: 'Instagram', url: '#' },
+    { label: 'X', url: '#' },
   ],
-  skills: [
-    "Full-Stack Development",
-    "React",
-    "Node.js & Express",
-    "MongoDB",
-    "React Native",
-    "Python",
-    "UI Implementation",
-    "E-commerce",
-    "Booking Systems",
-    "Live Scoring Systems",
-    "Client Handling",
-    "Team Leadership",
-  ],
+  skills: skillGroupsData.flatMap((group) => group.items),
+  skillGroups: skillGroupsData,
   features: {
-    caseStudies: false,
+    caseStudies: true,
     articles: false,
     stories: true,
   },
   projects: projectsData,
 
   showcase: {
-    label: "The Showcase",
-    title: "Client Work",
-    text: "A few of the websites and systems we have built for clients at Rann Studio.",
+    label: 'Selected Work',
+    title: 'Client Projects',
+    text: 'Websites, booking workflows, e-commerce stores, and live-scoring systems built for real businesses at Rann Studio.',
     textLines: [
-      "A few of the websites and systems we have built for clients",
-      "at Rann Studio, turning ambitious ideas into sleek,",
-      "performant digital realities."
+      'Websites, booking workflows, e-commerce stores, and live-scoring',
+      'systems built for real businesses at Rann Studio.',
     ],
-    banner: "/assets/showcase/banner.png",
-    linkLabel: "View all work",
-    linkUrl: "/casestudies",
+    banner: '/assets/projects/vadiya-impex.jpg',
+    linkLabel: 'View all work',
+    linkUrl: '/work',
     tiles: projectsData.slice(0, 4).map((p) => ({
       title: p.title,
-      tag: p.summary.split('.')[0],
-      image: p.thumb,
-      url: `/casestudies/${p.slug}`,
+      tag: p.summary,
+      image: p.thumb || undefined,
+      video: p.video,
+      url: p.liveUrl,
     })),
   },
   career: {
-    title: "Career So Far",
-    text: "I started by teaching Python, then moved into building websites and apps for real businesses. Today I co-run Rann Studio with my co-founder while finishing my BCA.",
+    title: 'Career So Far',
+    text: 'I started by teaching Python, then moved into building websites and systems for real businesses. Today I co-run Rann Studio in Gandhidham while completing my BCA.',
   },
   process: {
-    title: "Process? Yeah… I Have One.",
-    subtitle: "And creative toolkit",
+    title: 'Process? Yeah… I Have One.',
+    subtitle: 'A clear four-step workflow from first conversation to launch day',
     steps: [
       {
-        title: "Understanding the Brief",
-        text: "I start by learning what your business needs, who it is for, and what success looks like.",
+        title: 'Understanding the Brief',
+        text: 'I start by learning what your business needs, who it is for, and what a useful outcome looks like.',
       },
       {
-        title: "Planning & Design",
-        text: "I plan the pages and features, then shape a clean layout that fits your brand.",
+        title: 'Planning & Design',
+        text: 'I map out the pages, user flows, and data structure, then shape a clean layout tailored to your brand.',
       },
       {
-        title: "Build & Iterate",
-        text: "I build in small steps, share progress often, and refine based on your feedback.",
+        title: 'Build & Iterate',
+        text: 'I build in steady steps, share working progress early, and refine based on your feedback.',
       },
       {
-        title: "Launch & Support",
-        text: "I launch, test on real devices, and stay available for fixes and updates.",
+        title: 'Launch & Support',
+        text: 'I test thoroughly across real devices, deploy cleanly, and stay available for updates and fixes.',
       },
     ],
     tools: [
-      "React",
-      "Node.js",
-      "MongoDB",
-      "Express",
-      "Tailwind",
-      "Figma",
-      "GitHub",
-      "VS Code",
-      "Vite",
-      "Expo",
-      "Antigravity",
+      'React',
+      'Node.js',
+      'MongoDB',
+      'Express',
+      'Tailwind',
+      'Figma',
+      'GitHub',
+      'VS Code',
+      'Vite',
+      'Expo',
     ],
   },
-  tabs: ["Websites", "Apps", "Systems"],
+  tabs: ['All', 'Websites', 'Apps', 'Systems'],
   caseStudies: projectsData.map((p) => ({
     title: p.title,
-    tag: p.category === 'Websites' ? 'Business Website' : (p.category === 'Systems' ? 'System Platform' : 'Mobile App'),
+    tag: p.category === 'Websites' ? 'Business Website' : p.category === 'Systems' ? 'System Platform' : 'Mobile App',
     url: `/casestudies/${p.slug}`,
   })),
   testimonials: {
     enabled: true,
-    heading: "Hear it from the people I have built for.",
+    heading: 'Hear it from the people I have built for.',
     items: [
       {
-        tag: "Trust",
-        quote: "Pratham delivered our real estate platform ahead of schedule with flawless responsive execution and superb design direction.",
-        name: "Rajesh Vadiya",
-        role: "Founder, Vadiya Timber",
-        avatar: "/assets/testimonials/avatar-1.png",
+        tag: 'Trust',
+        quote:
+          'Pratham delivered our timber business website ahead of schedule with clean responsive execution and clear presentation of all our store locations.',
+        name: 'Rajesh Vadiya',
+        role: 'Founder, Vadiya Timber',
+        avatar: '/assets/testimonials/avatar-1.png',
       },
       {
-        tag: "Speed",
-        quote: "The live auction and cricket scoring engine handled peak traffic effortlessly. The UI was intuitive and ultra fast.",
-        name: "Amit Patel",
-        role: "Director, Sports League",
-        avatar: "/assets/testimonials/avatar-2.png",
+        tag: 'Speed',
+        quote:
+          'The live auction and cricket scoring system handled our tournament matches cleanly. The scoreboard interface was intuitive and fast on mobile.',
+        name: 'Amit Patel',
+        role: 'Director, Sports League',
+        avatar: '/assets/testimonials/avatar-2.png',
       },
       {
-        tag: "Quality",
-        quote: "Working with Rann Studio was smooth from day one. Their engineering clarity and design quality are unmatched.",
-        name: "Karan Mehta",
-        role: "Owner, Shreeji Real Estate",
-        avatar: "/assets/testimonials/avatar-3.png",
+        tag: 'Quality',
+        quote:
+          'Working with Rann Studio was smooth from day one. Their communication, engineering clarity, and attention to layout details stood out.',
+        name: 'Karan Mehta',
+        role: 'Owner, Shreeji Real Estate',
+        avatar: '/assets/testimonials/avatar-3.png',
       },
     ],
   },
   cta: {
-    heading: "Have a project in mind? Let's talk.",
-    text: "Tell me what you are building and I will tell you how I would approach it.",
+    heading: "Have a project in mind? Let's build it.",
+    text: 'Tell me what your business needs and I will walk you through how I would plan, design, and ship it.',
     button: "Let's talk",
   },
   logo: {
-    src: "/assets/logo.svg",
-    alt: "Brand Monogram Logo",
+    src: '/assets/logo.svg',
+    alt: 'Brand Monogram Logo',
   },
   heroImage: {
-    src: "/assets/pratham.png",
-    alt: "Portrait of Pratham",
+    src: '/assets/pratham.png',
+    alt: 'Portrait of Pratham Parmar',
   },
   seo: {
-    title: "Pratham Parmar | Full-Stack Developer",
-    description: "Personal portfolio of Pratham Parmar. Web Developer & Co-founder at Rann Studio.",
+    title: 'Pratham Parmar | Full-Stack Developer & Co-founder at Rann Studio',
+    description:
+      'Portfolio of Pratham Parmar — Full-stack web developer and co-founder at Rann Studio in Gandhidham, Gujarat.',
   },
   menuCards: [
-    { image: "/assets/menu/card-1.png", url: "#", alt: "Featured project" },
-    { image: "/assets/menu/card-2.png", url: "#", alt: "Featured work" },
+    { image: '/assets/menu/card-1.png', url: '#', alt: 'Sanskrit shloka card 1' },
+    { image: '/assets/menu/card-2.png', url: '#', alt: 'Sanskrit shloka card 2' },
   ],
   menuLinks: [
-    { label: "Home", href: "/" },
-    { label: "About", href: "/about" },
-    { label: "Case Studies", href: "/casestudies" },
-    { label: "Stories", href: "/stories" },
-    { label: "Articles", href: "/articles" },
+    { label: 'Home', href: '/' },
+    { label: 'Work', href: '/work' },
+    { label: 'About', href: '/about' },
+    { label: 'Stories', href: '/stories' },
+    { label: 'Contact', href: '/contact' },
   ],
   menuDisabled: {
-    label: "After Office Hours",
-    tag: "Coming Soon",
+    label: 'After Office Hours',
+    tag: 'Coming Soon',
   },
   about: {
-    label: "About",
-    statement: "I turn business ideas into fast, reliable and thoughtfully crafted digital products.",
+    label: 'About',
+    statement: 'I turn business ideas into fast, reliable, and thoughtfully crafted web products.',
     paragraphs: [
-      "I'm Pratham Parmar, a full-stack developer and co-founder of Rann Studio, based in Gandhidham, Gujarat. I design and build websites, booking systems, e-commerce stores and live-scoring platforms for businesses that want a dependable, polished presence online.",
-      "My journey began with teaching Python, which taught me to explain complex ideas simply, a habit I carry into every project. At Rann Studio, I work closely with clients from the first conversation to launch day, translating their goals into clear structures, refined interfaces and robust, maintainable code.",
-      "I am currently completing my BCA at D.N.V. International Education Academy, with plans to pursue an MCA to deepen my engineering foundations. I speak Hindi, English and Gujarati, and I am learning Spanish.",
+      "I'm Pratham Parmar, a full-stack web developer and co-founder of Rann Studio in Gandhidham, Gujarat. I design and build business websites, booking systems, e-commerce stores, and live-scoring platforms for clients who want dependable software that works cleanly on every device.",
+      'My journey started with teaching Python, which trained me to break complex technical concepts down into clear steps—a habit I still bring to every client call and architecture decision. At Rann Studio, I stay closely involved from the first brief to launch day.',
+      'I am currently completing my BCA at D.N.V. International Education Academy, with plans to pursue an MCA to strengthen my computer science foundations. I speak Hindi, English, and Gujarati, and I am learning Spanish.',
     ],
     principles: {
-      title: "How I work",
+      title: 'How I work',
       items: [
         {
-          title: "Clarity before code",
-          text: "Every project starts with understanding the people it serves and the problem it must solve.",
+          title: 'Clarity before code',
+          text: 'Every project starts with understanding the people using it and the business problem it needs to solve.',
         },
         {
-          title: "Craft in the details",
-          text: "Spacing, typography, motion and performance are treated as part of the product, not an afterthought.",
+          title: 'Craft in the details',
+          text: 'Spacing, typography, responsiveness, and performance are treated as core product quality, not polish at the end.',
         },
         {
-          title: "Reliability after launch",
-          text: "A website is only as good as its uptime, speed and support, so I stay accountable after the handoff.",
+          title: 'Reliability after launch',
+          text: 'A website or system matters most after launch day, so I focus on maintainable code and dependable support.',
         },
       ],
     },
     facts: [
-      { label: "Based in", value: "Gandhidham, Gujarat, India" },
-      { label: "Currently", value: "Co-founder, Rann Studio" },
-      { label: "Studying", value: "BCA, D.N.V. International Education Academy" },
-      { label: "Languages", value: "Hindi, English, Gujarati (learning Spanish)" },
-      { label: "Email", value: "prathamyatharoop@gmail.com", href: "mailto:prathamyatharoop@gmail.com" },
+      { label: 'Based in', value: 'Gandhidham, Gujarat, India' },
+      { label: 'Currently', value: 'Co-founder, Rann Studio' },
+      { label: 'Studying', value: 'BCA, D.N.V. International Education Academy' },
+      { label: 'Languages', value: 'Hindi, English, Gujarati (learning Spanish)' },
+      { label: 'Email', value: 'prathamyatharoop@gmail.com', href: 'mailto:prathamyatharoop@gmail.com' },
     ],
     beyond: {
-      title: "Beyond the code",
-      text: "Outside of client work, I run JB Siksha Institute, an admission consultancy, and help in my family's wholesale grains business, which keeps me close to how real businesses operate.",
+      title: 'Beyond the code',
+      text: "Outside of client projects, I run JB Siksha Institute, an admission consultancy, and help in my family's wholesale grains business—experience that keeps my software grounded in how real businesses work day to day.",
     },
-    portrait: "/assets/about.jpg",
+    portrait: '/assets/about.jpg',
   },
   stories: {
-    label: "Stories",
-    title: "The story so far",
-    intro: "A few chapters from my journey of learning, teaching and building.",
+    label: 'Stories',
+    title: 'The story so far',
+    intro: 'A few chapters from my journey of learning, teaching, and building.',
     chapters: [
       {
-        n: "01",
-        title: "Teaching Python",
-        text: "I began by teaching. The Python Blueprint was a six-week live online course where I guided learners from their first line of code to real programs. Explaining code to others taught me to break complex ideas into simple steps.",
+        n: '01',
+        title: 'Teaching Python',
+        text: 'I began by teaching. The Python Blueprint was a six-week live online course where I guided learners from their first line of code to real programs. Explaining code to others taught me to break complex ideas into simple steps.',
       },
       {
-        n: "02",
-        title: "Starting Rann Studio",
-        text: "With my friend Samay, I started a web development studio, first under the name Nexora and now as Rann Studio. We build websites, booking systems and e-commerce stores for businesses, working closely with every client from the first idea to launch day.",
+        n: '02',
+        title: 'Starting Rann Studio',
+        text: 'With my co-founder Samay, I started a web development studio—first under the name Nexora and now as Rann Studio. We build websites, booking systems, and e-commerce stores for businesses, working closely with every client from the first idea to launch day.',
       },
       {
-        n: "03",
-        title: "Learning from a family business",
-        text: "Away from the screen, I help my grandfather run our family's wholesale grains shop. Watching a real business deal with customers, stock and trust every day keeps my work grounded in how businesses actually operate.",
+        n: '03',
+        title: 'Learning from a family business',
+        text: "Away from the screen, I help my grandfather run our family's wholesale grains shop. Watching a real business deal with customers, stock, and trust every day keeps my work grounded in how businesses actually operate.",
       },
       {
-        n: "04",
-        title: "Building under pressure",
-        text: "At a hackathon, my team of five built an AI-based resume and interview preparation assistant. As the main presenter and brainstorm lead, I learned how to turn an idea into a clear story within minutes.",
+        n: '04',
+        title: 'Building under pressure',
+        text: 'At a hackathon, my team of five built an AI-based resume and interview preparation assistant. As the main presenter and brainstorm lead, I learned how to turn an idea into a clear story within minutes.',
       },
       {
-        n: "05",
-        title: "What comes next",
-        text: "I am completing my BCA and plan to pursue an MCA while continuing to build with Rann Studio. I am also learning Spanish, because I want to keep growing in every direction.",
+        n: '05',
+        title: 'What comes next',
+        text: 'I am completing my BCA and plan to pursue an MCA while continuing to build with Rann Studio. I am also learning Spanish, because I want to keep growing in every direction.',
       },
     ],
-    closing: "Still writing the next chapter.",
+    closing: 'Still writing the next chapter.',
   },
 };
-
 
 export const projectHref = (slug: string): string | undefined => {
   return siteConfig.features.caseStudies ? `/casestudies/${slug}` : undefined;
 };
-
-

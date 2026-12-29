@@ -2,34 +2,23 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { siteConfig } from '../data/siteConfig';
 import { Reveal } from '../components/Reveal';
-import { SmartImage } from '../components/SmartImage';
+import { ProjectPreview } from '../components/ProjectPreview';
 import { TiltMedia } from '../components/ui/TiltMedia';
 import { useScrollVelocityTilt } from '../hooks/useScrollVelocityTilt';
 import { PillTabs, PillTabPanel } from '../components/ui/PillTabs';
 import { Magnetic, MagneticInner } from '../components/ui/Magnetic';
+import { useContactModal } from '../context/ContactModalContext';
 import { CTASection } from '../sections/CTASection';
 import { Footer } from '../components/Footer';
 
-// Text-Roll effect for card title
-const CardTitleRoll: React.FC<{ text: string }> = ({ text }) => {
-  return (
-    <span className="relative block overflow-hidden h-[1.2em] leading-[1.2] select-none">
-      <span className="flex flex-col transition-transform duration-450 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1/2">
-        <span>{text}</span>
-        <span>{text}</span>
-      </span>
-    </span>
-  );
-};
-
 export const CaseStudiesListPage: React.FC = () => {
-  const { projects } = siteConfig;
-  const categories = ['All', ...Array.from(new Set(projects.map((p) => p.category)))];
-  const [activeCategory, setActiveCategory] = useState<string>('All');
+  const { projects, tabs } = siteConfig;
+  const { open: openContactModal } = useContactModal();
+  const [activeCategory, setActiveCategory] = useState<string>(tabs[0] || 'All');
   const tilt = useScrollVelocityTilt({ max: 2.5 });
 
   useEffect(() => {
-    document.title = 'Case Studies | Pratham Parmar';
+    document.title = 'Work & Case Studies | Pratham Parmar';
   }, []);
 
   const filteredProjects =
@@ -42,7 +31,7 @@ export const CaseStudiesListPage: React.FC = () => {
   return (
     <main className="w-full bg-[#000000] text-white min-h-screen">
       {/* Hero Header Block */}
-      <section className="w-full pt-[200px] pb-12 sm:pb-16 bg-[#000000] text-white">
+      <section className="w-full pt-[180px] pb-12 sm:pb-16 bg-[#000000] text-white">
         <div className="max-w-[1280px] mx-auto px-5 sm:px-10">
           <Reveal>
             <p className="text-[14px] font-medium text-[#8a8a8a] mb-6 select-none">
@@ -53,14 +42,14 @@ export const CaseStudiesListPage: React.FC = () => {
           <div className="pb-[0.18em] -mb-[0.18em] overflow-hidden mb-6">
             <Reveal delay={0.1}>
               <h1 className="heading-section">
-                Case Studies
+                Projects & Case Studies
               </h1>
             </Reveal>
           </div>
 
           <Reveal delay={0.2}>
-            <p className="text-[#8a8a8a] text-[20px] leading-[1.5] max-w-[560px] font-normal">
-              A selection of websites and systems I have designed and built at Rann Studio.
+            <p className="text-[#8a8a8a] text-[20px] leading-[1.5] max-w-[620px] font-normal">
+              Real client websites, booking workflows, e-commerce stores, and live-scoring systems designed and built at Rann Studio.
             </p>
           </Reveal>
         </div>
@@ -72,7 +61,7 @@ export const CaseStudiesListPage: React.FC = () => {
           {/* Gliding Pill Tabs Row */}
           <div className="mb-12 border-b border-white/12 pb-6">
             <PillTabs
-              items={categories}
+              items={tabs}
               value={activeCategory}
               onChange={setActiveCategory}
               layoutId={tabLayoutId}
@@ -82,62 +71,130 @@ export const CaseStudiesListPage: React.FC = () => {
           </div>
 
           {/* Project Grid */}
-          <PillTabPanel
-            activeKey={activeCategory}
-            idPrefix={tabLayoutId}
-            className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-x-[24px] md:gap-y-[48px]"
-          >
-            {filteredProjects.map((project, idx) => (
-              <Reveal key={project.slug} delay={idx * 0.08}>
-                <Link
-                  to={`/casestudies/${project.slug}`}
-                  className="group block cursor-pointer"
-                >
-                  {/* Thumbnail Image with velocity tilt, aspect 3/2 and hover scale */}
-                  <TiltMedia tilt={tilt}>
-                    <SmartImage
-                      src={project.thumb}
-                      alt={project.title}
-                      ratio="3/2"
-                      radius="24px"
-                      gradientIndex={idx}
-                      hoverZoom={true}
-                    />
-                  </TiltMedia>
+          <PillTabPanel activeKey={activeCategory} idPrefix={tabLayoutId}>
+            {filteredProjects.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
+                {filteredProjects.map((project, idx) => (
+                  <Reveal key={project.slug} delay={idx * 0.08}>
+                    <article className="group bg-[#0b0b0b] border border-white/12 rounded-[26px] p-5 sm:p-6 hover:border-white/30 transition-colors duration-300 flex flex-col justify-between h-full">
+                      <div>
+                        <Link
+                          to={`/casestudies/${project.slug}`}
+                          aria-label={`View ${project.title} case study`}
+                          className="block"
+                        >
+                          <TiltMedia tilt={tilt}>
+                            <ProjectPreview
+                              src={project.thumb}
+                              alt={project.title}
+                              variant={project.previewVariant}
+                              ratio="aspect-[16/10]"
+                              radius="18px"
+                              gradientIndex={idx}
+                              hoverZoom={true}
+                            />
+                          </TiltMedia>
+                        </Link>
 
-                  {/* Meta Row below Thumb */}
-                  <div className="mt-5 flex items-start justify-between gap-4">
-                    <div>
-                      {/* Title with Text-Roll effect */}
-                      <h2 className="text-[28px] font-medium text-white tracking-tight">
-                        <CardTitleRoll text={project.title} />
-                      </h2>
-
-                      {/* Category Label */}
-                      <p className="text-[14px] font-medium text-[#8a8a8a] mt-2 select-none">
-                        {project.category}
-                      </p>
-
-                      {/* Summary line (max 2 lines) */}
-                      <p className="text-[16px] text-[#a8a8a8] leading-[1.5] mt-1 line-clamp-2 max-w-[500px]">
-                        {project.summary}
-                      </p>
-                    </div>
-
-                    {/* Circular Arrow Button (48px) */}
-                    <Magnetic>
-                      <div className="w-[48px] h-[48px] rounded-full border border-white/15 flex items-center justify-center shrink-0 group-hover:bg-white group-hover:border-white transition-all duration-450 mt-1">
-                        <MagneticInner>
-                          <span className="text-lg text-white group-hover:text-black group-hover:-rotate-45 transition-all duration-450">
-                            →
+                        <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-[12px] font-medium text-[#8a8a8a] px-2.5 py-1 rounded-full border border-white/12">
+                            {project.category}
                           </span>
-                        </MagneticInner>
+                          <span className="text-[13px] text-[#8a8a8a]">
+                            {project.role}
+                          </span>
+                        </div>
+
+                        <h2 className="text-[26px] font-semibold text-white tracking-tight mt-3">
+                          <Link
+                            to={`/casestudies/${project.slug}`}
+                            className="hover:text-neutral-200 transition-colors"
+                          >
+                            {project.title}
+                          </Link>
+                        </h2>
+
+                        <p className="text-[15px] text-[#a8a8a8] leading-[1.55] mt-2">
+                          {project.summary}
+                        </p>
+
+                        <div className="flex flex-wrap gap-2 mt-4">
+                          {project.stack.map((tech) => (
+                            <span
+                              key={tech}
+                              className="text-[12px] font-medium text-[#d6d6d6] bg-white/[0.04] border border-white/10 rounded-full px-3 py-1"
+                            >
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
                       </div>
-                    </Magnetic>
-                  </div>
-                </Link>
-              </Reveal>
-            ))}
+
+                      <div className="flex flex-wrap items-center gap-3 mt-6 pt-5 border-t border-white/10">
+                        {project.liveUrl ? (
+                          <Magnetic>
+                            <a
+                              href={project.liveUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-[14px] font-medium bg-white text-black hover:bg-neutral-200 transition-colors cursor-pointer select-none"
+                            >
+                              <MagneticInner className="inline-flex items-center gap-1.5">
+                                <span>Live Site</span>
+                                <span aria-hidden="true">↗</span>
+                              </MagneticInner>
+                            </a>
+                          </Magnetic>
+                        ) : (
+                          <span className="inline-flex items-center px-4 py-2.5 rounded-full text-[14px] font-medium text-[#777] border border-white/10 bg-white/[0.02] select-none">
+                            Client Hosted
+                          </span>
+                        )}
+
+                        <Magnetic>
+                          <Link
+                            to={`/casestudies/${project.slug}`}
+                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-[14px] font-medium text-white border border-white/20 hover:border-white hover:bg-white/[0.05] transition-colors cursor-pointer select-none"
+                          >
+                            <MagneticInner className="inline-flex items-center gap-1.5">
+                              <span>Case Study</span>
+                              <span aria-hidden="true">→</span>
+                            </MagneticInner>
+                          </Link>
+                        </Magnetic>
+                      </div>
+                    </article>
+                  </Reveal>
+                ))}
+              </div>
+            ) : (
+              <div className="bg-[#0b0b0b] border border-white/12 rounded-[24px] p-8 sm:p-12 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                <div>
+                  <h2 className="text-[22px] font-medium text-white mb-2">
+                    Mobile app case studies in progress
+                  </h2>
+                  <p className="text-[16px] text-[#8a8a8a] max-w-[540px]">
+                    I build cross-platform mobile apps using React Native and Expo. View all web and system builds or reach out to talk about an app.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-3 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setActiveCategory('All')}
+                    className="px-5 py-2.5 rounded-full text-[14px] font-medium bg-white text-black hover:bg-neutral-200 transition-colors cursor-pointer"
+                  >
+                    Show all projects
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => openContactModal(e.currentTarget)}
+                    className="px-5 py-2.5 rounded-full text-[14px] font-medium text-white border border-white/20 hover:border-white transition-colors cursor-pointer"
+                  >
+                    Contact me
+                  </button>
+                </div>
+              </div>
+            )}
           </PillTabPanel>
         </div>
       </section>
