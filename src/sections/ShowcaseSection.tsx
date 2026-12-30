@@ -1,22 +1,55 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useRef } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { siteConfig } from '../data/siteConfig';
 import { Reveal } from '../components/Reveal';
-import { ProjectPreview } from '../components/ProjectPreview';
+import { SmartImage } from '../components/SmartImage';
 import { TiltMedia } from '../components/ui/TiltMedia';
 import { useScrollVelocityTilt } from '../hooks/useScrollVelocityTilt';
+import { useMotionPrefs } from '../context/MotionPrefsContext';
 import { Magnetic, MagneticInner } from '../components/ui/Magnetic';
+
+const CircleArrowButton: React.FC = () => (
+  <Magnetic>
+    <span className="w-[40px] h-[40px] rounded-full border border-white/15 flex items-center justify-center shrink-0 text-white group-hover:bg-white group-hover:border-white group-hover:text-black transition-all duration-300">
+      <MagneticInner>
+        <svg
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          className="transition-transform duration-300 group-hover:-rotate-45"
+        >
+          <path d="M7 17L17 7M17 7H7M17 7V17" />
+        </svg>
+      </MagneticInner>
+    </span>
+  </Magnetic>
+);
 
 export const ShowcaseSection: React.FC = () => {
   const { showcase, projects } = siteConfig;
+  const { reduce } = useMotionPrefs();
   const tilt = useScrollVelocityTilt({ max: 2.5 });
+  const bannerRef = useRef<HTMLAnchorElement>(null);
 
-  const featuredProject = projects[0];
-  const showcaseProjects = projects.slice(0, 4);
+  const featuredProject = projects.find((p) => p.featured) ?? projects[0];
+  const tileProjects = projects.filter((p) => p.slug !== featuredProject?.slug).slice(0, 3);
 
-  const defaultTextLines =
-    showcase.textLines ||
-    showcase.text.split('. ').map((s, i, arr) => (i < arr.length - 1 ? s + '.' : s));
+  const { scrollYProgress: bannerScroll } = useScroll({
+    target: bannerRef,
+    offset: ['start end', 'end start'],
+  });
+
+  const bannerParallaxY = useTransform(() => {
+    if (reduce) return 0;
+    const p = Math.min(1, Math.max(0, bannerScroll.get()));
+    return -18 + 36 * p;
+  });
 
   return (
     <section className="cv-section w-full pt-[96px] pb-16 sm:pb-24 bg-[#000000] text-white">
@@ -28,148 +61,105 @@ export const ShowcaseSection: React.FC = () => {
           </p>
         </Reveal>
 
-        {/* Featured Project Banner */}
-        <Reveal delay={0.1}>
-          <Link
-            to={`/casestudies/${featuredProject.slug}`}
-            aria-label={`View ${featuredProject.title} case study`}
-            className="group block cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 rounded-[28px]"
-          >
-            <TiltMedia tilt={tilt}>
-              <ProjectPreview
-                src={featuredProject.cover || showcase.banner}
-                alt={featuredProject.title}
-                variant={featuredProject.previewVariant}
-                ratio="aspect-[563/840] md:aspect-[1356/720] lg:aspect-[1704/720]"
-                radius="28px"
-                hoverZoom={true}
-              />
-            </TiltMedia>
-          </Link>
-        </Reveal>
+        {/* Featured Project Banner (Preeti Designer) */}
+        {featuredProject && (
+          <Reveal delay={0.1}>
+            <a
+              ref={bannerRef}
+              href={featuredProject.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Visit ${featuredProject.title} (opens in a new tab)`}
+              className="group block cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 rounded-[28px]"
+            >
+              <TiltMedia tilt={tilt}>
+                <div className="relative w-full aspect-[4/3] md:aspect-[16/9] rounded-[28px] overflow-hidden border border-white/12 bg-[#0b0b0b]">
+                  <motion.div
+                    style={reduce ? undefined : { y: bannerParallaxY, scale: 1.06 }}
+                    className="w-full h-full"
+                  >
+                    <SmartImage
+                      src={featuredProject.image}
+                      alt={featuredProject.title}
+                      ratio="aspect-auto"
+                      radius="0px"
+                      priority={true}
+                      gradientIndex={0}
+                      hoverZoom={true}
+                      containerClassName="h-full !border-0"
+                      className="w-full h-full object-cover object-center"
+                    />
+                  </motion.div>
+                </div>
+              </TiltMedia>
 
-        {/* Text Block & Link below banner */}
-        <div className="mt-10 mb-12 flex flex-col md:flex-row md:items-end justify-between gap-8">
-          <div>
-            <div className="pb-[0.18em] -mb-[0.18em] overflow-hidden">
-              <Reveal delay={0.15}>
-                <h2 className="heading-section">
-                  {showcase.title}
-                </h2>
-              </Reveal>
-            </div>
-
-            <Reveal delay={0.2}>
-              <div className="text-[#8a8a8a] text-[18px] leading-[1.5] mt-4 space-y-1">
-                {defaultTextLines.map((line, idx) => (
-                  <p key={idx} className="block">
-                    {line}
+              <div className="mt-5 flex items-center justify-between gap-4">
+                <div className="min-w-0">
+                  <h3 className="text-[20px] font-medium text-white leading-tight truncate">
+                    {featuredProject.title}
+                  </h3>
+                  <p className="text-[14px] text-[#8a8a8a] mt-1 truncate">
+                    {featuredProject.tag}
                   </p>
-                ))}
+                </div>
+                <CircleArrowButton />
               </div>
+            </a>
+          </Reveal>
+        )}
+
+        {/* Section Heading & Paragraph */}
+        <div className="mt-12 mb-12">
+          <div className="pb-[0.18em] -mb-[0.18em] overflow-hidden">
+            <Reveal delay={0.15}>
+              <h2 className="heading-section">
+                {showcase.title}
+              </h2>
             </Reveal>
           </div>
 
-          <Reveal delay={0.25}>
-            <Link
-              to="/work"
-              className="group inline-flex items-center gap-2 text-[16px] font-medium text-white hover:text-neutral-300 transition-colors shrink-0 cursor-pointer select-none"
-            >
-              <span>{showcase.linkLabel}</span>
-              <span className="inline-block transition-transform duration-300 group-hover:translate-x-1.5">
-                →
-              </span>
-            </Link>
+          <Reveal delay={0.2}>
+            <p className="text-[#8a8a8a] text-[18px] leading-[1.5] mt-4 max-w-[620px]">
+              {showcase.text}
+            </p>
           </Reveal>
         </div>
 
-        {/* 4 Client Project Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {showcaseProjects.map((project, i) => (
-            <Reveal key={project.slug} delay={0.08 * i}>
-              <article className="group bg-[#0b0b0b] border border-white/12 rounded-[22px] p-4 hover:border-white/30 transition-colors duration-300 flex flex-col justify-between h-full">
-                <div>
-                  <Link
-                    to={`/casestudies/${project.slug}`}
-                    aria-label={`View ${project.title} case study`}
-                    className="block"
-                  >
-                    <TiltMedia tilt={tilt}>
-                      <ProjectPreview
-                        src={project.thumb}
-                        alt={project.title}
-                        variant={project.previewVariant}
-                        ratio="3/2"
-                        radius="16px"
-                        gradientIndex={i}
-                        hoverZoom={true}
-                      />
-                    </TiltMedia>
-                  </Link>
+        {/* 3 Other Project Tiles in One Row (>= 900px: 3 cols, below: 1 col) */}
+        <div className="grid grid-cols-1 min-[900px]:grid-cols-3 gap-6 lg:gap-8">
+          {tileProjects.map((project, i) => (
+            <Reveal key={project.slug} delay={0.08 * (i + 1)}>
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Visit ${project.title} (opens in a new tab)`}
+                className="group block cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 rounded-[20px]"
+              >
+                <TiltMedia tilt={tilt}>
+                  <SmartImage
+                    src={project.image}
+                    alt={project.title}
+                    ratio="aspect-[3/2]"
+                    radius="20px"
+                    gradientIndex={i + 1}
+                    hoverZoom={true}
+                    className="w-full h-full object-cover object-center"
+                  />
+                </TiltMedia>
 
-                  <div className="mt-4">
-                    <span className="text-[12px] text-[#8a8a8a] font-medium block mb-1">
-                      {project.role}
-                    </span>
-                    <h3 className="text-[18px] font-semibold text-white tracking-tight">
-                      <Link
-                        to={`/casestudies/${project.slug}`}
-                        className="hover:text-neutral-200 transition-colors"
-                      >
-                        {project.title}
-                      </Link>
+                <div className="mt-4 flex items-center justify-between gap-4">
+                  <div className="min-w-0">
+                    <h3 className="text-[20px] font-medium text-white leading-tight truncate">
+                      {project.title}
                     </h3>
-                    <p className="text-[14px] text-[#a8a8a8] leading-[1.45] mt-1.5 line-clamp-2">
-                      {project.summary}
+                    <p className="text-[14px] text-[#8a8a8a] mt-1 truncate">
+                      {project.tag}
                     </p>
                   </div>
-
-                  <div className="flex flex-wrap gap-1.5 mt-3">
-                    {project.stack.slice(0, 3).map((tech) => (
-                      <span
-                        key={tech}
-                        className="text-[11px] font-medium text-[#d6d6d6] bg-white/[0.04] border border-white/10 rounded-full px-2.5 py-0.5"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
+                  <CircleArrowButton />
                 </div>
-
-                <div className="flex flex-wrap items-center gap-2 mt-4 pt-4 border-t border-white/10">
-                  {project.liveUrl ? (
-                    <Magnetic>
-                      <a
-                        href={project.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[13px] font-medium bg-white text-black hover:bg-neutral-200 transition-colors cursor-pointer"
-                      >
-                        <MagneticInner className="inline-flex items-center gap-1">
-                          <span>Live Site</span>
-                          <span aria-hidden="true">↗</span>
-                        </MagneticInner>
-                      </a>
-                    </Magnetic>
-                  ) : (
-                    <span className="inline-flex items-center px-3 py-1.5 rounded-full text-[12px] font-medium text-[#777] border border-white/10 bg-white/[0.02] select-none">
-                      Client Hosted
-                    </span>
-                  )}
-
-                  <Magnetic>
-                    <Link
-                      to={`/casestudies/${project.slug}`}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[13px] font-medium text-white border border-white/20 hover:border-white transition-colors cursor-pointer"
-                    >
-                      <MagneticInner className="inline-flex items-center gap-1">
-                        <span>Case Study</span>
-                        <span aria-hidden="true">→</span>
-                      </MagneticInner>
-                    </Link>
-                  </Magnetic>
-                </div>
-              </article>
+              </a>
             </Reveal>
           ))}
         </div>

@@ -24,7 +24,7 @@ export const CaseStudiesListPage: React.FC = () => {
   const filteredProjects =
     activeCategory === 'All'
       ? projects
-      : projects.filter((p) => p.category === activeCategory);
+      : projects.filter((p) => p.category === activeCategory || p.tag === activeCategory);
 
   const tabLayoutId = 'case-studies-filter-tabs';
 
@@ -85,9 +85,8 @@ export const CaseStudiesListPage: React.FC = () => {
                         >
                           <TiltMedia tilt={tilt}>
                             <ProjectPreview
-                              src={project.thumb}
+                              src={project.thumb || project.image}
                               alt={project.title}
-                              variant={project.previewVariant}
                               ratio="aspect-[16/10]"
                               radius="18px"
                               gradientIndex={idx}
@@ -98,11 +97,13 @@ export const CaseStudiesListPage: React.FC = () => {
 
                         <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
                           <span className="text-[12px] font-medium text-[#8a8a8a] px-2.5 py-1 rounded-full border border-white/12">
-                            {project.category}
+                            {project.category || project.tag}
                           </span>
-                          <span className="text-[13px] text-[#8a8a8a]">
-                            {project.role}
-                          </span>
+                          {project.role && (
+                            <span className="text-[13px] text-[#8a8a8a]">
+                              {project.role}
+                            </span>
+                          )}
                         </div>
 
                         <h2 className="text-[26px] font-semibold text-white tracking-tight mt-3">
@@ -118,16 +119,18 @@ export const CaseStudiesListPage: React.FC = () => {
                           {project.summary}
                         </p>
 
-                        <div className="flex flex-wrap gap-2 mt-4">
-                          {project.stack.map((tech) => (
-                            <span
-                              key={tech}
-                              className="text-[12px] font-medium text-[#d6d6d6] bg-white/[0.04] border border-white/10 rounded-full px-3 py-1"
-                            >
-                              {tech}
-                            </span>
-                          ))}
-                        </div>
+                        {(project.stack ?? []).length > 0 && (
+                          <div className="flex flex-wrap gap-2 mt-4">
+                            {(project.stack ?? []).map((tech) => (
+                              <span
+                                key={tech}
+                                className="text-[12px] font-medium text-[#d6d6d6] bg-white/[0.04] border border-white/10 rounded-full px-3 py-1"
+                              >
+                                {tech}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </div>
 
                       <div className="flex flex-wrap items-center gap-3 mt-6 pt-5 border-t border-white/10">

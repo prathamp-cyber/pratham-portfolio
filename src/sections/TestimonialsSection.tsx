@@ -14,7 +14,7 @@ export const TestimonialsSection: React.FC = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [avatarErrors, setAvatarErrors] = useState<Record<number, boolean>>({});
 
-  const extendedItems = [...items, ...items, ...items];
+  const extendedItems = items.length > 1 ? [...items, ...items, ...items] : items;
   const cardWidth = 464; // 440px card + 24px gap
 
   const dragX = useMotionValue(0);
@@ -106,12 +106,12 @@ export const TestimonialsSection: React.FC = () => {
         {/* Carousel Container */}
         <div className="overflow-hidden">
           <motion.div
-            drag="x"
+            drag={items.length > 1 ? 'x' : false}
             dragConstraints={{ left: -cardWidth * Math.max(0, extendedItems.length - 1), right: 0 }}
-            style={{ x: dragX }}
+            style={items.length > 1 ? { x: dragX } : undefined}
             onDragStart={handleDragStart}
             onDragEnd={handleDragEnd}
-            className="flex gap-6 cursor-grab active:cursor-grabbing"
+            className={`flex gap-6 ${items.length > 1 ? 'cursor-grab active:cursor-grabbing' : ''}`}
           >
             {extendedItems.map((item, idx) => {
               const originalIndex = idx % items.length;
@@ -175,8 +175,9 @@ export const TestimonialsSection: React.FC = () => {
         </div>
 
         {/* Controls */}
-        <Reveal delay={0.2}>
-          <div className="flex items-center gap-4 mt-8">
+        {items.length > 1 && (
+          <Reveal delay={0.2}>
+            <div className="flex items-center gap-4 mt-8">
             <Magnetic>
               <button
                 onClick={handlePrev}
@@ -197,6 +198,7 @@ export const TestimonialsSection: React.FC = () => {
             </Magnetic>
           </div>
         </Reveal>
+        )}
       </div>
     </section>
   );

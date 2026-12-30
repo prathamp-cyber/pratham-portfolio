@@ -11,7 +11,7 @@ interface SearchItem {
   title: string;
   category: string;
   href?: string;
-  action?: 'route' | 'contact';
+  action?: 'route' | 'contact' | 'external';
   disabled?: boolean;
   tag?: string;
   keywords?: string;
@@ -141,16 +141,13 @@ export const SearchExpand: React.FC<SearchExpandProps> = ({
     }
 
     for (const project of siteConfig.projects) {
-      const enabled = siteConfig.features.caseStudies;
       items.push({
         id: `project-${project.slug}`,
         title: project.title,
-        category: 'Project',
-        href: enabled ? `/casestudies/${project.slug}` : undefined,
-        action: enabled ? 'route' : undefined,
-        disabled: !enabled,
-        tag: enabled ? undefined : 'Coming Soon',
-        keywords: `${project.category} ${project.summary}`,
+        category: project.tag,
+        href: project.liveUrl,
+        action: 'external',
+        keywords: `${project.tag} ${project.summary}`,
       });
     }
 
@@ -217,6 +214,11 @@ export const SearchExpand: React.FC<SearchExpandProps> = ({
       window.setTimeout(() => {
         openContactModal(triggerRect);
       }, 60);
+      return;
+    }
+
+    if (item.action === 'external' && item.href) {
+      window.open(item.href, '_blank', 'noopener,noreferrer');
       return;
     }
 

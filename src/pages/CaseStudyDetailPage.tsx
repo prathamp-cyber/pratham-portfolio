@@ -94,13 +94,14 @@ export const CaseStudyDetailPage: React.FC = () => {
   const nextIndex = (currentIndex + 1) % projects.length;
   const nextProject = projects[nextIndex];
 
-  const overviewWords = project.overview.split(' ');
+  const overviewText = project?.overview || project?.summary || '';
+  const overviewWords = overviewText.split(' ').filter(Boolean);
   const totalOverviewWords = overviewWords.length;
 
   const metaItems = [
-    { label: 'Client', value: project.client },
+    { label: 'Client', value: project.client || project.title },
     { label: 'Role', value: project.role },
-    { label: 'Category', value: project.category },
+    { label: 'Category', value: project.category || project.tag },
     { label: 'Platform', value: project.platform },
   ].filter((item) => Boolean(item.value));
 
@@ -194,9 +195,8 @@ export const CaseStudyDetailPage: React.FC = () => {
               <motion.div style={reduce ? undefined : { y: coverY }} className="w-full h-full">
                 <TiltMedia tilt={tilt} className="w-full h-full">
                   <ProjectPreview
-                    src={project.cover}
+                    src={project.cover || project.image}
                     alt={project.title}
-                    variant={project.previewVariant}
                     ratio="aspect-auto"
                     radius="28px"
                     gradientIndex={currentIndex}
@@ -246,34 +246,38 @@ export const CaseStudyDetailPage: React.FC = () => {
             </div>
 
             <div className="lg:col-span-8 space-y-8">
-              <Reveal>
-                <p className="text-[20px] leading-[1.6] text-[#d6d6d6] font-normal">
-                  {project.roleContribution}
-                </p>
-              </Reveal>
+              {project.roleContribution && (
+                <Reveal>
+                  <p className="text-[20px] leading-[1.6] text-[#d6d6d6] font-normal">
+                    {project.roleContribution}
+                  </p>
+                </Reveal>
+              )}
 
-              <Reveal delay={0.1}>
-                <div>
-                  <span className="text-[14px] text-[#8a8a8a] block mb-3">
-                    Tech stack
-                  </span>
-                  <div className="flex flex-wrap gap-2.5">
-                    {project.stack.map((tech) => (
-                      <span
-                        key={tech}
-                        className="px-4 py-2 rounded-full text-[14px] font-medium bg-[#0b0b0b] border border-white/15 text-white"
-                      >
-                        {tech}
-                      </span>
-                    ))}
+              {(project.stack ?? []).length > 0 && (
+                <Reveal delay={0.1}>
+                  <div>
+                    <span className="text-[14px] text-[#8a8a8a] block mb-3">
+                      Tech stack
+                    </span>
+                    <div className="flex flex-wrap gap-2.5">
+                      {(project.stack ?? []).map((tech) => (
+                        <span
+                          key={tech}
+                          className="px-4 py-2 rounded-full text-[14px] font-medium bg-[#0b0b0b] border border-white/15 text-white"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              </Reveal>
+                </Reveal>
+              )}
             </div>
           </div>
 
           {/* 5. Key Features Built */}
-          {project.highlights.length > 0 && (
+          {(project.highlights ?? []).length > 0 && (
             <div className="cv-section py-14 sm:py-20 border-t border-white/12">
               <Reveal>
                 <h2 className="text-[clamp(30px,3vw,44px)] font-semibold text-white tracking-tight mb-10">
@@ -282,7 +286,7 @@ export const CaseStudyDetailPage: React.FC = () => {
               </Reveal>
 
               <div className="divide-y divide-white/12 border-t border-white/12">
-                {project.highlights.map((highlight, idx) => (
+                {(project.highlights ?? []).map((highlight, idx) => (
                   <Reveal key={idx} delay={idx * 0.06}>
                     <div className="py-6 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-10">
                       <span className="text-[15px] text-[#8a8a8a] font-mono select-none shrink-0">
@@ -299,7 +303,7 @@ export const CaseStudyDetailPage: React.FC = () => {
           )}
 
           {/* 6. Challenges & How I Solved Them */}
-          {project.challenges.length > 0 && (
+          {(project.challenges ?? []).length > 0 && (
             <div className="cv-section py-14 sm:py-20 border-t border-white/12">
               <Reveal>
                 <h2 className="text-[clamp(30px,3vw,44px)] font-semibold text-white tracking-tight mb-10">
@@ -308,7 +312,7 @@ export const CaseStudyDetailPage: React.FC = () => {
               </Reveal>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {project.challenges.map((item, idx) => (
+                {(project.challenges ?? []).map((item, idx) => (
                   <Reveal key={idx} delay={idx * 0.08}>
                     <div className="bg-[#0b0b0b] border border-white/12 rounded-[24px] p-7 sm:p-8 h-full flex flex-col justify-between gap-6">
                       <div>
@@ -335,18 +339,20 @@ export const CaseStudyDetailPage: React.FC = () => {
           )}
 
           {/* 7. Outcome */}
-          <div className="cv-section py-14 sm:py-20 border-t border-white/12">
-            <Reveal>
-              <div className="bg-[#0b0b0b] border border-white/12 rounded-[28px] p-8 sm:p-10">
-                <span className="text-[14px] font-medium text-[#8a8a8a] block mb-3">
-                  Outcome
-                </span>
-                <p className="text-[22px] sm:text-[26px] font-medium text-white leading-[1.45] max-w-[820px]">
-                  {project.outcome}
-                </p>
-              </div>
-            </Reveal>
-          </div>
+          {project.outcome && (
+            <div className="cv-section py-14 sm:py-20 border-t border-white/12">
+              <Reveal>
+                <div className="bg-[#0b0b0b] border border-white/12 rounded-[28px] p-8 sm:p-10">
+                  <span className="text-[14px] font-medium text-[#8a8a8a] block mb-3">
+                    Outcome
+                  </span>
+                  <p className="text-[22px] sm:text-[26px] font-medium text-white leading-[1.45] max-w-[820px]">
+                    {project.outcome}
+                  </p>
+                </div>
+              </Reveal>
+            </div>
+          )}
 
           {/* 8. Next Project Block */}
           <div className="cv-section py-[80px] border-t border-white/12">
