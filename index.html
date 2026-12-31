@@ -32,13 +32,13 @@
         opacity: 1;
         transform: translateY(0);
         transition:
-          opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-          transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+          opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
       #intro-preloader.is-exiting {
         opacity: 0;
-        transform: translateY(-14px);
+        transform: translateY(-20px);
         pointer-events: none;
       }
 
@@ -48,6 +48,15 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
+        transition:
+          opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .intro-loader-wrap.is-hidden {
+        opacity: 0;
+        transform: scale(0.95);
+        pointer-events: none;
       }
 
       .intro-loader-tile {
@@ -62,7 +71,7 @@
         justify-content: center;
         overflow: hidden;
         user-select: none;
-        animation: intro-tile-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation: intro-tile-enter 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
       }
 
       .intro-loader-tile::before {
@@ -110,7 +119,41 @@
         background-color: #ff2d3d;
         box-shadow: 0 0 12px rgba(255, 45, 61, 0.4);
         transform-origin: center;
-        animation: intro-bar-pulse 0.85s cubic-bezier(0.22, 1, 0.36, 1) infinite alternate;
+        animation: intro-bar-pulse 0.8s cubic-bezier(0.22, 1, 0.36, 1) infinite alternate;
+      }
+
+      .intro-preloader-text {
+        display: none;
+        align-items: center;
+        font-family: 'Google Sans', 'Inter', system-ui, sans-serif;
+        font-weight: 700;
+        font-size: clamp(2rem, 5vw, 4rem);
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+        color: #ffffff;
+        user-select: none;
+        opacity: 0;
+        transition: opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .intro-preloader-text.is-visible {
+        display: inline-flex;
+        opacity: 1;
+      }
+
+      #intro-preloader-name {
+        white-space: pre;
+      }
+
+      .intro-preloader-cursor {
+        display: inline-block;
+        width: 0.075em;
+        min-width: 2px;
+        height: 0.92em;
+        margin-left: 0.1em;
+        border-radius: 999px;
+        background-color: #ff2d3d;
+        animation: intro-cursor-blink 0.85s ease-in-out infinite;
       }
 
       @keyframes intro-tile-enter {
@@ -135,46 +178,76 @@
         }
       }
 
+      @keyframes intro-cursor-blink {
+        0%, 40% {
+          opacity: 1;
+        }
+        50%, 90% {
+          opacity: 0;
+        }
+        100% {
+          opacity: 1;
+        }
+      }
+
       @media (prefers-reduced-motion: reduce) {
         #intro-preloader {
-          transition: opacity 0.2s ease;
+          transition: opacity 0.25s ease;
         }
         #intro-preloader.is-exiting {
           transform: none;
         }
         .intro-loader-tile,
-        .intro-loader-bar {
+        .intro-loader-bar,
+        .intro-preloader-cursor {
           animation: none;
         }
       }
 
       #intro-preloader.is-reduced {
-        transition: opacity 0.2s ease;
+        transition: opacity 0.25s ease;
       }
       #intro-preloader.is-reduced.is-exiting {
         transform: none;
       }
       #intro-preloader.is-reduced .intro-loader-tile,
-      #intro-preloader.is-reduced .intro-loader-bar {
+      #intro-preloader.is-reduced .intro-loader-bar,
+      #intro-preloader.is-reduced .intro-preloader-cursor {
         animation: none;
       }
     </style>
   </head>
   <body class="bg-[#050505] text-white font-sans antialiased overflow-x-clip min-h-screen">
-    <div id="intro-preloader" role="status" aria-label="Loading Pratham Parmar portfolio">
-      <div class="intro-loader-wrap">
+    <div id="intro-preloader" role="status" aria-label="Pratham Parmar">
+      <div id="intro-loader-stage" class="intro-loader-wrap">
         <div class="intro-loader-tile">
           <span class="intro-loader-glyph" aria-hidden="true">&#x092A;&#x094D;&#x0930;</span>
           <span class="intro-loader-bar" aria-hidden="true"></span>
         </div>
+      </div>
+
+      <div id="intro-name-stage" class="intro-preloader-text">
+        <span id="intro-preloader-name"></span><span class="intro-preloader-cursor" aria-hidden="true"></span>
       </div>
     </div>
 
     <script>
       (function () {
         var preloader = document.getElementById('intro-preloader');
-        if (!preloader) return;
+        var loaderStage = document.getElementById('intro-loader-stage');
+        var nameStage = document.getElementById('intro-name-stage');
+        var nameEl = document.getElementById('intro-preloader-name');
+        if (!preloader || !loaderStage || !nameStage || !nameEl) return;
 
+        var INTRO_KEY = 'intro_name_played_v1';
+        var introAlreadyPlayed = false;
+        try {
+          introAlreadyPlayed = window.sessionStorage.getItem(INTRO_KEY) === '1';
+        } catch (e) {
+          introAlreadyPlayed = false;
+        }
+
+        var fullText = 'Pratham Parmar';
         var prefersReduced =
           typeof window.matchMedia === 'function' &&
           window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -196,29 +269,101 @@
         }
 
         function startExit() {
-          preloader.addEventListener(
-            'transitionend',
-            function (event) {
-              if (event.target === preloader && event.propertyName === 'opacity') {
-                removePreloader();
-              }
+          preloader.addEventListener('transitionend', function (event) {
+            if (event.target === preloader && event.propertyName === 'opacity') {
+              removePreloader();
             }
-          );
+          });
 
           window.requestAnimationFrame(function () {
             preloader.classList.add('is-exiting');
           });
 
-          window.setTimeout(removePreloader, 650);
+          window.setTimeout(removePreloader, 950);
+        }
+
+        function runNameIntro() {
+          try {
+            window.sessionStorage.setItem(INTRO_KEY, '1');
+          } catch (e) {
+            // Ignore sessionStorage restrictions
+          }
+
+          loaderStage.style.display = 'none';
+          nameStage.style.display = 'inline-flex';
+          window.requestAnimationFrame(function () {
+            nameStage.classList.add('is-visible');
+          });
+
+          var index = 0;
+          var charDelay = 85;
+          function typeNext() {
+            if (index < fullText.length) {
+              index += 1;
+              nameEl.textContent = fullText.slice(0, index);
+              window.setTimeout(typeNext, charDelay);
+            } else {
+              window.setTimeout(startExit, 600);
+            }
+          }
+
+          window.setTimeout(typeNext, 80);
         }
 
         if (prefersReduced || manualReduced) {
           preloader.classList.add('is-reduced');
-          window.setTimeout(startExit, 300);
+          if (!introAlreadyPlayed) {
+            try {
+              window.sessionStorage.setItem(INTRO_KEY, '1');
+            } catch (e) {}
+            loaderStage.style.display = 'none';
+            nameStage.style.display = 'inline-flex';
+            nameStage.classList.add('is-visible');
+            nameEl.textContent = fullText;
+            window.setTimeout(startExit, 350);
+          } else {
+            window.setTimeout(startExit, 250);
+          }
           return;
         }
 
-        window.setTimeout(startExit, 850);
+        var pageLoaded = document.readyState === 'complete';
+        var minTimeElapsed = false;
+        var handedOff = false;
+
+        function finishLoadingPhase() {
+          if (handedOff || (!pageLoaded && !minTimeElapsed)) return;
+          if (!pageLoaded || !minTimeElapsed) return;
+          handedOff = true;
+
+          if (introAlreadyPlayed) {
+            startExit();
+            return;
+          }
+
+          loaderStage.classList.add('is-hidden');
+          window.setTimeout(runNameIntro, 220);
+        }
+
+        if (!pageLoaded) {
+          window.addEventListener(
+            'load',
+            function () {
+              pageLoaded = true;
+              finishLoadingPhase();
+            },
+            { once: true }
+          );
+          window.setTimeout(function () {
+            pageLoaded = true;
+            finishLoadingPhase();
+          }, 1200);
+        }
+
+        window.setTimeout(function () {
+          minTimeElapsed = true;
+          finishLoadingPhase();
+        }, 480);
       })();
     </script>
 
