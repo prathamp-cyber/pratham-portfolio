@@ -84,6 +84,50 @@ export interface AboutFact {
   href?: string;
 }
 
+export interface AchievementStat {
+  value: number;
+  label: string;
+}
+
+export interface AchievementLink {
+  label: string;
+  url: string;
+}
+
+export interface AchievementBanner {
+  title: string;
+  subtitle: string;
+  footnote: string;
+  image?: string;
+}
+
+export interface AchievementPhoto {
+  src: string;
+  alt: string;
+}
+
+export interface AchievementItem {
+  slug: string;
+  type: string;
+  title: string;
+  issuer?: string;
+  place?: string;
+  organization?: string;
+  dateLabel: string;
+  description: string;
+  link?: AchievementLink;
+  banner?: AchievementBanner;
+  photos: AchievementPhoto[];
+}
+
+export interface AchievementsConfig {
+  label: string;
+  title: string;
+  intro: string;
+  stats: AchievementStat[];
+  items: AchievementItem[];
+}
+
 export interface FeatureFlags {
   caseStudies: boolean;
   articles: boolean;
@@ -137,6 +181,7 @@ export interface SiteConfig {
     title: string;
     text: string;
   };
+  achievements: AchievementsConfig;
   process: {
     title: string;
     subtitle: string;
@@ -303,6 +348,85 @@ export const siteConfig: SiteConfig = {
   career: {
     title: 'Career So Far',
     text: 'I started by teaching Python, then moved into building websites and systems for real businesses. Today I co-run Rann Studio in Gandhidham while completing my BCA.',
+  },
+  achievements: {
+    label: 'Achievements',
+    title: 'Recent milestones',
+    intro: 'Certifications, wins and hands-on experience from the past few months.',
+    stats: [
+      { value: 1, label: 'Professional certificate' },
+      { value: 1, label: 'Hackathon win' },
+      { value: 2, label: 'Months of internship' },
+    ],
+    items: [
+      {
+        slug: 'google-ux-design',
+        type: 'Certification',
+        title: 'Google UX Design Professional Certificate',
+        issuer: 'Google, via Coursera',
+        dateLabel: '', // TODO: add the completion date (Month YYYY)
+        description:
+          "Completed Google's professional program in user experience design, covering user research, wireframing, prototyping and usability testing.",
+        link: {
+          label: 'View credential',
+          url: 'https://www.coursera.org/account/accomplishments/professional-cert/8UL603Q3UXSD',
+        },
+        banner: {
+          title: 'Google UX Design',
+          subtitle: 'Professional Certificate',
+          footnote: 'Issued via Coursera',
+          image: '',
+        },
+        photos: [
+          {
+            src: '/assets/achievements/google-ux-design/photo-1.jpg',
+            alt: 'Google UX Design certificate moment, photo 1',
+          },
+          {
+            src: '/assets/achievements/google-ux-design/photo-2.jpg',
+            alt: 'Google UX Design certificate moment, photo 2',
+          },
+        ],
+      },
+      {
+        slug: 'district-hackathon',
+        type: 'Achievement',
+        title: 'District Level Hackathon Winner',
+        place: 'GTU, held at Dunes College',
+        dateLabel: '12 September 2026',
+        description:
+          'Won the District Level Hackathon organised by GTU and held at Dunes College, a day of building, pitching and problem solving under pressure.',
+        photos: [
+          {
+            src: '/assets/achievements/district-hackathon/photo-1.jpg',
+            alt: 'District Level Hackathon, photo 1',
+          },
+          {
+            src: '/assets/achievements/district-hackathon/photo-2.jpg',
+            alt: 'District Level Hackathon, photo 2',
+          },
+        ],
+      },
+      {
+        slug: 'automation-internship',
+        type: 'Experience',
+        title: 'Automation Engineering Internship',
+        organization: '',
+        dateLabel: '1 Oct 2026 to 30 Nov 2026',
+        description:
+          'Completed a two-month internship in the role of Automation Engineer, gaining hands-on experience in a professional environment.',
+        photos: [
+          {
+            src: '/assets/achievements/automation-internship/photo-1.jpg',
+            alt: 'Automation engineering internship, photo 1',
+          },
+          {
+            src: '/assets/achievements/automation-internship/photo-2.jpg',
+            alt: 'Automation engineering internship, photo 2',
+          },
+        ],
+      },
+    ],
   },
   process: {
     title: 'Process? Yeah… I Have One.',

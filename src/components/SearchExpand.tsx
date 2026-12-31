@@ -1,17 +1,18 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { siteConfig } from '../data/siteConfig';
 import { ease, springs } from '../lib/motion';
 import { useMotionPrefs } from '../context/MotionPrefsContext';
 import { useContactModal } from '../context/ContactModalContext';
+import { useLenis } from '../context/LenisContext';
 
 interface SearchItem {
   id: string;
   title: string;
   category: string;
   href?: string;
-  action?: 'route' | 'contact' | 'external';
+  action?: 'route' | 'contact' | 'external' | 'anchor';
   disabled?: boolean;
   tag?: string;
   keywords?: string;
@@ -80,6 +81,8 @@ export const SearchExpand: React.FC<SearchExpandProps> = ({
 }) => {
   const { reduce } = useMotionPrefs();
   const { open: openContactModal } = useContactModal();
+  const lenis = useLenis();
+  const location = useLocation();
   const navigate = useNavigate();
 
   const [isExpanded, setIsExpanded] = useState(false);
@@ -151,6 +154,22 @@ export const SearchExpand: React.FC<SearchExpandProps> = ({
       });
     }
 
+    for (const achievement of siteConfig.achievements.items) {
+      const meta =
+        achievement.issuer?.trim() ||
+        achievement.place?.trim() ||
+        achievement.organization?.trim() ||
+        '';
+      items.push({
+        id: `achievement-${achievement.slug}`,
+        title: achievement.title,
+        category: achievement.type,
+        href: '/#achievements',
+        action: 'anchor',
+        keywords: `${achievement.type} ${meta}`,
+      });
+    }
+
     return items;
   }, []);
 
@@ -219,6 +238,25 @@ export const SearchExpand: React.FC<SearchExpandProps> = ({
 
     if (item.action === 'external' && item.href) {
       window.open(item.href, '_blank', 'noopener,noreferrer');
+      return;
+    }
+
+    if (item.action === 'anchor' && item.href) {
+      const [pathPart, hashPart] = item.href.split('#');
+      if (location.pathname === (pathPart || '/') && hashPart) {
+        window.setTimeout(() => {
+          const targetEl = document.getElementById(hashPart);
+          if (!targetEl) return;
+          if (lenis) {
+            lenis.scrollTo(targetEl, { offset: -100, force: true });
+          } else {
+            const top = targetEl.getBoundingClientRect().top + window.scrollY - 100;
+            window.scrollTo({ top: Math.max(0, top), behavior: reduce ? 'auto' : 'smooth' });
+          }
+        }, 80);
+      } else {
+        navigate(item.href);
+      }
       return;
     }
 

@@ -10,6 +10,7 @@ import { PageSkeleton } from './components/PageSkeleton';
 import { Hero } from './sections/Hero';
 import { ShowcaseSection } from './sections/ShowcaseSection';
 import { CareerSection } from './sections/CareerSection';
+import { AchievementsSection } from './sections/AchievementsSection';
 import { SkillsSection } from './sections/SkillsSection';
 import { ProcessSection } from './sections/ProcessSection';
 import { CaseStudiesSection } from './sections/CaseStudiesSection';
@@ -44,9 +45,33 @@ const ScrollToTop: React.FC = () => {
 };
 
 const HomePage: React.FC = () => {
+  const { hash } = useLocation();
+  const lenis = useLenis();
+  const { reduce } = useMotionPrefs();
+
   useEffect(() => {
     document.title = siteConfig.seo.title;
   }, []);
+
+  useEffect(() => {
+    if (!hash) return;
+    const id = hash.slice(1);
+    if (!id) return;
+
+    const timer = window.setTimeout(() => {
+      const targetEl = document.getElementById(id);
+      if (!targetEl) return;
+
+      if (lenis) {
+        lenis.scrollTo(targetEl, { offset: -100, force: true });
+      } else {
+        const top = targetEl.getBoundingClientRect().top + window.scrollY - 100;
+        window.scrollTo({ top: Math.max(0, top), behavior: reduce ? 'auto' : 'smooth' });
+      }
+    }, 80);
+
+    return () => window.clearTimeout(timer);
+  }, [hash, lenis, reduce]);
 
   return (
     <main className="bg-[#000000] text-white">
@@ -55,15 +80,17 @@ const HomePage: React.FC = () => {
       <ShowcaseSection />
       {/* 2. CAREER SO FAR */}
       <CareerSection />
-      {/* 3. SKILLS */}
+      {/* 3. ACHIEVEMENTS */}
+      <AchievementsSection />
+      {/* 4. SKILLS */}
       <SkillsSection />
-      {/* 4. PROCESS + TOOLKIT */}
+      {/* 5. PROCESS + TOOLKIT */}
       <ProcessSection />
-      {/* 5. TABS + CASE STUDIES LIST */}
+      {/* 6. LIVE PROJECTS LIST */}
       <CaseStudiesSection />
-      {/* 6. TESTIMONIALS */}
+      {/* 7. TESTIMONIALS */}
       <TestimonialsSection />
-      {/* 7. FOOTER CTA */}
+      {/* 8. FOOTER CTA */}
       <CTASection />
       <Footer />
     </main>

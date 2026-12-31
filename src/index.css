@@ -113,6 +113,27 @@
   animation: skeleton-shimmer 1.6s ease-in-out infinite;
 }
 
+/* Certificate Banner Diagonal Sheen (transform-only) */
+@keyframes achievement-sheen {
+  0% {
+    transform: translateX(-180px) rotate(20deg);
+  }
+  26%, 100% {
+    transform: translateX(680px) rotate(20deg);
+  }
+}
+
+.achievement-sheen-band {
+  width: 120px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.06) 50%,
+    transparent 100%
+  );
+  animation: achievement-sheen 7s ease-in-out infinite;
+}
+
 /* Infinite Marquee Animations */
 @keyframes marquee {
   0% {
@@ -164,7 +185,8 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee,
   .animate-marquee-reverse,
-  .skeleton-shimmer-beam {
+  .skeleton-shimmer-beam,
+  .achievement-sheen-band {
     animation: none !important;
   }
 
@@ -204,7 +226,8 @@
 
 [data-motion-reduce="true"] .animate-marquee,
 [data-motion-reduce="true"] .animate-marquee-reverse,
-[data-motion-reduce="true"] .skeleton-shimmer-beam {
+[data-motion-reduce="true"] .skeleton-shimmer-beam,
+[data-motion-reduce="true"] .achievement-sheen-band {
   animation: none !important;
 }
 
