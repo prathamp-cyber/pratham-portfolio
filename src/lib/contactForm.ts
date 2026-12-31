@@ -1,3 +1,5 @@
+import { siteConfig } from '../data/siteConfig';
+
 export const PROJECT_TYPES = [
   'Website',
   'Web app',
@@ -57,7 +59,7 @@ export async function submitContactEnquiry(
         payload.callBack ? payload.phone.trim() : ''
       }\n${callBackText}\nProject Type: ${payload.projectType}\n\nMessage:\n${payload.message.trim()}`
     );
-    window.open(`mailto:prathamyatharoop@gmail.com?subject=${mailtoSubject}&body=${mailtoBody}`);
+    window.open(`mailto:${siteConfig.email}?subject=${mailtoSubject}&body=${mailtoBody}`);
     return { ok: true };
   }
 
@@ -95,12 +97,12 @@ export async function submitContactEnquiry(
 
     return {
       ok: false,
-      error: 'Something went wrong. Please try again, or email me directly at prathamyatharoop@gmail.com',
+      error: `Something went wrong. Please try again, or email me directly at ${siteConfig.email}`,
     };
   } catch {
     return {
       ok: false,
-      error: 'Something went wrong. Please try again, or email me directly at prathamyatharoop@gmail.com',
+      error: `Something went wrong. Please try again, or email me directly at ${siteConfig.email}`,
     };
   }
 }

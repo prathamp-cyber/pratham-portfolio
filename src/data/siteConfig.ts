@@ -341,10 +341,12 @@ export const skillGroupsData: SkillGroup[] = [
   },
 ];
 
+const CONTACT_EMAIL = 'prathamyatharoop@gmail.com';
+
 export const siteConfig: SiteConfig = {
   fullName: 'Pratham Parmar',
   avatarImage: '/assets/avatar.png',
-  email: 'prathamyatharoop@gmail.com',
+  email: CONTACT_EMAIL,
   resumeUrl: '#',
   headline: ['Turning ideas', 'into working', 'realities.'],
   greeting: 'Hi, I am Pratham',
@@ -356,6 +358,7 @@ export const siteConfig: SiteConfig = {
     { label: 'GitHub', url: '#' },
     { label: 'Instagram', url: '#' },
     { label: 'X', url: '#' },
+    { label: 'Email', url: `mailto:${CONTACT_EMAIL}` },
   ],
   skills: skillGroupsData.flatMap((group) => group.items),
   skillGroups: skillGroupsData,
@@ -689,7 +692,7 @@ export const siteConfig: SiteConfig = {
       { label: 'Currently', value: 'Co-founder, Rann Studio' },
       { label: 'Studying', value: 'BCA, D.N.V. International Education Academy' },
       { label: 'Languages', value: 'Hindi, English, Gujarati (learning Spanish)' },
-      { label: 'Email', value: 'prathamyatharoop@gmail.com', href: 'mailto:prathamyatharoop@gmail.com' },
+      { label: 'Email', value: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` },
     ],
     beyond: {
       title: 'Beyond the code',

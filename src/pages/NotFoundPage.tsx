@@ -6,6 +6,7 @@ import { useMotionPrefs } from '../context/MotionPrefsContext';
 import { CTASection } from '../sections/CTASection';
 import { Footer } from '../components/Footer';
 import { Magnetic, MagneticInner } from '../components/ui/Magnetic';
+import { MailLink } from '../components/ui/MailLink';
 
 export const NotFoundPage: React.FC = () => {
   const { reduce } = useMotionPrefs();
@@ -16,8 +17,14 @@ export const NotFoundPage: React.FC = () => {
 
   return (
     <main className="w-full bg-[#000000] text-white min-h-screen">
-      <section className="w-full pt-[220px] pb-24 sm:pb-32 bg-[#000000] text-white">
-        <div className="max-w-[1280px] mx-auto px-5 sm:px-10 text-center flex flex-col items-center">
+      <section className="relative overflow-hidden w-full pt-[220px] pb-24 sm:pb-32 bg-[#000000] text-white">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0"
+          style={{ background: 'var(--glow-red)' }}
+        />
+
+        <div className="relative z-10 max-w-[1280px] mx-auto px-5 sm:px-10 text-center flex flex-col items-center">
           <Reveal>
             <SectionLabel className="justify-center mb-4">
               404
@@ -39,24 +46,32 @@ export const NotFoundPage: React.FC = () => {
           </Reveal>
 
           <Reveal delay={0.3}>
-            <Magnetic>
-              <div className="relative inline-flex">
-                {!reduce && (
-                  <span aria-hidden="true" className="red-cta-pulse-ring" />
-                )}
-                <Link
-                  to="/"
-                  className="red-cta-btn group relative overflow-hidden inline-flex items-center justify-center h-[56px] px-[28px] rounded-full text-[16px] font-semibold text-white cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--red-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
-                >
+            <div className="flex flex-col items-center">
+              <Magnetic>
+                <div className="relative inline-flex">
                   {!reduce && (
-                    <span aria-hidden="true" className="red-cta-shine" />
+                    <span aria-hidden="true" className="red-cta-pulse-ring" />
                   )}
-                  <MagneticInner className="relative z-10 inline-flex items-center">
-                    <span>Back to home</span>
-                  </MagneticInner>
-                </Link>
-              </div>
-            </Magnetic>
+                  <Link
+                    to="/"
+                    className="red-cta-btn group relative overflow-hidden inline-flex items-center justify-center h-[56px] px-[28px] rounded-full text-[16px] font-semibold text-white cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--red-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                  >
+                    {!reduce && (
+                      <span aria-hidden="true" className="red-cta-shine" />
+                    )}
+                    <MagneticInner className="relative z-10 inline-flex items-center">
+                      <span>Back to home</span>
+                    </MagneticInner>
+                  </Link>
+                </div>
+              </Magnetic>
+
+              <MailLink
+                variant="stacked"
+                leadIn="Prefer email?"
+                className="mt-7 !items-center text-center"
+              />
+            </div>
           </Reveal>
         </div>
       </section>

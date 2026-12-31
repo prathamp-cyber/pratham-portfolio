@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { siteConfig } from '../data/siteConfig';
 import { Reveal } from '../components/Reveal';
 import { SocialLinks } from '../components/SocialLinks';
@@ -7,13 +7,13 @@ import { useMotionPrefs } from '../context/MotionPrefsContext';
 import { Magnetic, MagneticInner } from '../components/ui/Magnetic';
 import { LiquidHeart } from '../components/ui/LiquidHeart';
 import { ShareButton } from '../components/ui/ShareButton';
+import { MailLink } from '../components/ui/MailLink';
 
 export const CTASection: React.FC = () => {
   const { cta, email } = siteConfig;
   const { open } = useContactModal();
   const { reduce } = useMotionPrefs();
   const sectionRef = useRef<HTMLElement>(null);
-  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -35,25 +35,6 @@ export const CTASection: React.FC = () => {
   const headingLines = cta.heading.includes('\n')
     ? cta.heading.split('\n')
     : cta.heading.split('? ').map((s, i, arr) => (i < arr.length - 1 ? `${s}?` : s));
-
-  const handleCopyEmail = async () => {
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(email);
-      } else {
-        const textArea = document.createElement('textarea');
-        textArea.value = email;
-        document.body.appendChild(textArea);
-        textArea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textArea);
-      }
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      window.location.href = `mailto:${email}`;
-    }
-  };
 
   return (
     <section
@@ -109,8 +90,8 @@ export const CTASection: React.FC = () => {
 
         {/* Action Buttons Row + LiquidHeart */}
         <Reveal delay={0.4}>
-          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-5 sm:gap-6">
-            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 sm:gap-4 w-full sm:w-auto">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-start sm:justify-between gap-5 sm:gap-6">
+            <div className="flex flex-col items-start gap-3 sm:gap-4 w-full sm:w-auto">
               {/* Red Primary Pill Button */}
               <Magnetic className="w-full sm:w-auto">
                 <div className="relative inline-flex w-full sm:w-auto">
@@ -146,36 +127,21 @@ export const CTASection: React.FC = () => {
                 </div>
               </Magnetic>
 
-              {/* Mobile 2-Column Row: Copy email + Share (52px height each) */}
-              <div className="grid grid-cols-2 gap-3 w-full sm:hidden">
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  aria-live="polite"
-                  className="touch-press inline-flex items-center justify-center h-[52px] px-4 rounded-full text-[15px] font-medium bg-transparent text-white border border-white/20 active:border-[var(--red-500)] transition-colors duration-200 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--red-400)]"
-                >
-                  {copied ? 'Copied ✓' : 'Copy email'}
-                </button>
-                <ShareButton className="touch-press h-[52px] px-4 text-[15px]" />
+              {/* Mobile Second Row: Full-width Share Ghost Button (52px height) */}
+              <div className="w-full sm:hidden">
+                <ShareButton className="touch-press w-full h-[52px] px-4 text-[15px]" />
               </div>
 
-              {/* Tablet/Desktop Ghost Copy Email Button */}
-              <div className="hidden sm:inline-flex">
-                <Magnetic>
-                  <button
-                    type="button"
-                    onClick={handleCopyEmail}
-                    aria-live="polite"
-                    className="inline-flex items-center h-[60px] px-[28px] rounded-full text-[18px] font-medium bg-transparent text-white border border-white/20 hover:border-[var(--red-500)] transition-colors duration-300 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--red-400)]"
-                  >
-                    <MagneticInner>{copied ? 'Copied ✓' : 'Copy email'}</MagneticInner>
-                  </button>
-                </Magnetic>
-              </div>
+              {/* Visible Email Link + Copy Action directly under the button group */}
+              <MailLink
+                variant="stacked"
+                leadIn="Prefer email? Write to me at"
+                className="pt-1"
+              />
             </div>
 
             {/* Mobile bottom row: Social icons left-aligned + LiquidHeart */}
-            <div className="flex items-center justify-between gap-4 sm:block pt-1 sm:pt-0">
+            <div className="flex items-center justify-between gap-4 sm:block pt-1 sm:pt-2">
               <div className="sm:hidden">
                 <SocialLinks hoverAccent="red" />
               </div>

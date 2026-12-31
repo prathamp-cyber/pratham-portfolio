@@ -24,6 +24,7 @@
   --red-500: #ff2d3d;
   --red-400: #ff5b66;
   --red-glow: rgba(255, 45, 61, 0.35);
+  --glow-red: radial-gradient(60% 45% at 18% 6%, rgba(200, 0, 29, 0.30) 0%, rgba(143, 0, 20, 0.14) 38%, rgba(0, 0, 0, 0) 72%);
   --accent: var(--red-500);
   --accent-soft: var(--red-400);
 
@@ -129,14 +130,9 @@
   contain-intrinsic-size: auto 700px;
 }
 
-/* Warm Amber Radial Glow at top-left */
+/* Top-left Red Radial Glow for HeroDesktop (isolated from text) */
 .hero-glow {
-  background: radial-gradient(
-    ellipse 700px 550px at 22% 18%,
-    rgba(140, 95, 35, 0.22) 0%,
-    rgba(95, 62, 22, 0.09) 40%,
-    rgba(0, 0, 0, 0) 75%
-  );
+  background: var(--glow-red);
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 70%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 0%, #000 70%, transparent 100%);
 }
@@ -215,24 +211,6 @@
 }
 
 @media (max-width: 639px) {
-  .hero-glow {
-    background: radial-gradient(
-      ellipse 420px 330px at 22% 18%,
-      rgba(140, 95, 35, 0.22) 0%,
-      rgba(95, 62, 22, 0.09) 40%,
-      rgba(0, 0, 0, 0) 75%
-    );
-  }
-
-  .hero-ambient-glow {
-    background: radial-gradient(
-      circle 390px at 22% 20%,
-      rgba(135, 90, 35, 0.22) 0%,
-      rgba(85, 55, 18, 0.08) 42%,
-      transparent 75%
-    ) !important;
-  }
-
   .about-portrait-blob {
     transform: scale(0.6);
     filter: blur(30px) !important;

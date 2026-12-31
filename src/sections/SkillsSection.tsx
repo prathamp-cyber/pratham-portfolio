@@ -7,6 +7,7 @@ import { Marquee } from '../components/Marquee';
 import { Magnetic, MagneticInner } from '../components/ui/Magnetic';
 import { GlowCard } from '../components/ui/GlowCard';
 import { SectionLabel } from '../components/ui/SectionLabel';
+import { MailLink } from '../components/ui/MailLink';
 import { useMotionPrefs } from '../context/MotionPrefsContext';
 import { useContactModal } from '../context/ContactModalContext';
 import { ease, springs } from '../lib/motion';
@@ -321,7 +322,7 @@ export const SkillsSection: React.FC = () => {
               Need this stack on your next project?
             </p>
 
-            <div className="w-full md:w-auto shrink-0">
+            <div className="flex flex-col items-start md:items-end gap-3 w-full md:w-auto shrink-0">
               <Magnetic className="w-full md:w-auto">
                 <div className="relative w-full md:w-auto inline-flex">
                   {!reduce && (
@@ -353,6 +354,7 @@ export const SkillsSection: React.FC = () => {
                   </button>
                 </div>
               </Magnetic>
+              <MailLink variant="inline" leadIn="Or email" />
             </div>
           </div>
         </Reveal>

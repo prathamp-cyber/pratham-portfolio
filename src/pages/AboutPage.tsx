@@ -12,6 +12,7 @@ import { CTASection } from '../sections/CTASection';
 import { Footer } from '../components/Footer';
 import { useMotionPrefs } from '../context/MotionPrefsContext';
 import { Magnetic, MagneticInner } from '../components/ui/Magnetic';
+import { MailLink } from '../components/ui/MailLink';
 
 const FactTextRoll: React.FC<{ text: string; disableRoll?: boolean }> = ({
   text,
@@ -225,7 +226,9 @@ export const AboutPage: React.FC = () => {
                     {fact.label}
                   </span>
 
-                  {fact.href ? (
+                  {fact.href?.startsWith('mailto:') ? (
+                    <MailLink variant="inline" className="sm:justify-end" />
+                  ) : fact.href ? (
                     <a
                       href={fact.href}
                       className="text-[22px] sm:text-[24px] font-medium text-white hover:text-neutral-300 active:text-[var(--red-400)] transition-colors sm:text-right cursor-pointer select-none"

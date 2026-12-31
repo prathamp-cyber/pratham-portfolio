@@ -14,6 +14,7 @@ import { SearchExpand } from './SearchExpand';
 import { Toggle } from './ui/Toggle';
 import { SocialLinks } from './SocialLinks';
 import { ShareButton } from './ui/ShareButton';
+import { MailLink } from './ui/MailLink';
 
 interface MenuPanelOverlayProps {
   id?: string;
@@ -44,7 +45,7 @@ export const MenuPanelOverlay: React.FC<MenuPanelOverlayProps> = ({
   triggerRef,
   searchFocusToken = 0,
 }) => {
-  const { fullName, email, menuCards, menuDisabled } = siteConfig;
+  const { fullName, menuCards, menuDisabled } = siteConfig;
   const location = useLocation();
   const lenis = useLenis();
   const { reduce, isMobile, setReduce } = useMotionPrefs();
@@ -359,16 +360,19 @@ export const MenuPanelOverlay: React.FC<MenuPanelOverlayProps> = ({
                     </motion.div>
                   </nav>
 
-                  {/* Menu Panel Footer (desktop/tablet: Reduce motion toggle) */}
-                  <div className="hidden sm:flex pt-5 mt-4 border-t border-white/10 items-center justify-between gap-4">
-                    <span className="text-[14px] text-[#8a8a8a] font-normal select-none">
-                      Reduce motion
-                    </span>
-                    <Toggle
-                      checked={reduce}
-                      onChange={setReduce}
-                      label="Reduce motion"
-                    />
+                  {/* Menu Panel Footer (desktop/tablet: Email + Reduce motion toggle) */}
+                  <div className="hidden sm:flex flex-col gap-3 pt-5 mt-4 border-t border-white/10">
+                    <MailLink variant="inline" />
+                    <div className="flex items-center justify-between gap-4">
+                      <span className="text-[14px] text-[#8a8a8a] font-normal select-none">
+                        Reduce motion
+                      </span>
+                      <Toggle
+                        checked={reduce}
+                        onChange={setReduce}
+                        label="Reduce motion"
+                      />
+                    </div>
                   </div>
                 </div>
 
@@ -442,12 +446,7 @@ export const MenuPanelOverlay: React.FC<MenuPanelOverlayProps> = ({
                       />
                     </div>
 
-                    <a
-                      href={`mailto:${email}`}
-                      className="min-h-[44px] inline-flex items-center text-[15px] text-[#d6d6d6] active:text-white"
-                    >
-                      {email}
-                    </a>
+                    <MailLink variant="inline" />
 
                     <div className="flex items-center justify-between gap-3 pt-1">
                       <SocialLinks hoverAccent="red" />

@@ -3,10 +3,12 @@ import ReactDOM from 'react-dom';
 import { motion, AnimatePresence, useDragControls } from 'framer-motion';
 import { useLenis } from './LenisContext';
 import { useMotionPrefs } from './MotionPrefsContext';
+import { siteConfig } from '../data/siteConfig';
 import { lockDocumentScroll } from '../lib/scrollLock';
 import { ease, duration } from '../lib/motion';
 import { Magnetic, MagneticInner } from '../components/ui/Magnetic';
 import { Toggle } from '../components/ui/Toggle';
+import { MailLink } from '../components/ui/MailLink';
 import { ProgressButton, type ProgressButtonState } from '../components/ui/ProgressButton';
 import {
   PROJECT_TYPES,
@@ -560,24 +562,30 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
                             >
                               Let's talk
                             </h2>
-                            <p className="text-[#8a8a8a] text-[15px] sm:text-[16px] leading-[1.5] mb-6 sm:mb-8 font-normal">
+                            <p className="text-[#8a8a8a] text-[15px] sm:text-[16px] leading-[1.5] mb-3 font-normal">
                               Tell me a little about your project and I'll reply to you by email.
                             </p>
                           </div>
+
+                          <MailLink
+                            variant="stacked"
+                            leadIn="Or email me directly at"
+                            className="mb-6"
+                          />
 
                           {errorMessage && (
                             <div
                               aria-live="polite"
                               className="mb-6 p-4 rounded-[16px] bg-red-500/10 border border-red-500/30 text-red-200 text-[14px] leading-relaxed"
                             >
-                              {errorMessage.includes('prathamyatharoop@gmail.com') ? (
+                              {errorMessage.includes(siteConfig.email) ? (
                                 <span>
                                   Something went wrong. Please try again, or email me directly at{' '}
                                   <a
-                                    href="mailto:prathamyatharoop@gmail.com"
+                                    href={`mailto:${siteConfig.email}`}
                                     className="underline text-white font-medium hover:text-neutral-300"
                                   >
-                                    prathamyatharoop@gmail.com
+                                    {siteConfig.email}
                                   </a>
                                 </span>
                               ) : (

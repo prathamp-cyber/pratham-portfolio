@@ -22,7 +22,7 @@ interface SmartImageProps {
 }
 
 const GRADIENT_PLACEHOLDERS = [
-  'linear-gradient(135deg, #1f1917 0%, #0d0b0a 100%)',
+  'linear-gradient(135deg, #181617 0%, #0b0a0b 100%)',
   'linear-gradient(135deg, #141d2b 0%, #080c14 100%)',
   'linear-gradient(135deg, #1c1c24 0%, #0b0b10 100%)',
   'linear-gradient(135deg, #17221e 0%, #090e0c 100%)',

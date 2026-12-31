@@ -7,6 +7,7 @@ import { useMotionPrefs } from '../context/MotionPrefsContext';
 import { CTASection } from '../sections/CTASection';
 import { Footer } from '../components/Footer';
 import { Magnetic, MagneticInner } from '../components/ui/Magnetic';
+import { MailLink } from '../components/ui/MailLink';
 
 export const ComingSoonPage: React.FC = () => {
   const { open } = useContactModal();
@@ -18,8 +19,14 @@ export const ComingSoonPage: React.FC = () => {
 
   return (
     <main className="w-full bg-[#000000] text-white min-h-screen">
-      <section className="w-full pt-[200px] pb-20 sm:pb-28 bg-[#000000] text-white">
-        <div className="max-w-[1280px] mx-auto px-5 sm:px-10">
+      <section className="relative overflow-hidden w-full pt-[200px] pb-20 sm:pb-28 bg-[#000000] text-white">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0"
+          style={{ background: 'var(--glow-red)' }}
+        />
+
+        <div className="relative z-10 max-w-[1280px] mx-auto px-5 sm:px-10">
           <Reveal>
             <SectionLabel className="mb-6">
               Case Studies
@@ -74,6 +81,12 @@ export const ComingSoonPage: React.FC = () => {
                 </button>
               </Magnetic>
             </div>
+
+            <MailLink
+              variant="stacked"
+              leadIn="Prefer email?"
+              className="mt-7"
+            />
           </Reveal>
         </div>
       </section>

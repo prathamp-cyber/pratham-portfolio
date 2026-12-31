@@ -14,6 +14,7 @@ import { SmartImage } from '../components/SmartImage';
 import { GlowCard } from '../components/ui/GlowCard';
 import { SectionLabel } from '../components/ui/SectionLabel';
 import { Magnetic, MagneticInner } from '../components/ui/Magnetic';
+import { MailLink } from '../components/ui/MailLink';
 import { useScrollVelocityTilt } from '../hooks/useScrollVelocityTilt';
 import { useMotionPrefs } from '../context/MotionPrefsContext';
 import { useContactModal } from '../context/ContactModalContext';
@@ -497,6 +498,7 @@ export const WorkPage: React.FC = () => {
                   </button>
                 ))}
               </div>
+              <MailLink variant="inline" leadIn="Prefer email?" className="mt-6" />
             </Reveal>
           </div>
         </section>

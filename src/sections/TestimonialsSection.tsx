@@ -71,7 +71,7 @@ export const TestimonialsSection: React.FC = () => {
   };
 
   const avatarGradients = [
-    'linear-gradient(135deg, #eab308 0%, #ca8a04 100%)',
+    'linear-gradient(135deg, #ff2d3d 0%, #8f0014 100%)',
     'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)',
     'linear-gradient(135deg, #ec4899 0%, #be185d 100%)',
   ];

@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { Mail } from 'lucide-react';
 import { siteConfig, type SocialItem } from '../data/siteConfig';
 import { useMotionPrefs } from '../context/MotionPrefsContext';
 import { Magnetic, MagneticInner } from './ui/Magnetic';
@@ -8,18 +9,23 @@ interface SocialLinksProps {
   socials?: SocialItem[];
   className?: string;
   hoverAccent?: 'white' | 'red';
+  tone?: 'default' | 'mobileHero';
 }
 
 export const SocialLinks: React.FC<SocialLinksProps> = ({
   socials = siteConfig.socials,
   className = '',
   hoverAccent = 'white',
+  tone = 'default',
 }) => {
   const { reduce, finePointer, isMobile } = useMotionPrefs();
   const allowHover = finePointer && !isMobile && !reduce;
 
   const getIcon = (label: string) => {
     const l = label.toLowerCase();
+    if (l.includes('email') || l.includes('mail')) {
+      return <Mail className="w-[22px] h-[22px]" strokeWidth={1.9} aria-hidden="true" />;
+    }
     if (l.includes('linkedin')) {
       return (
         <svg className="w-[22px] h-[22px] fill-current" viewBox="0 0 24 24" aria-hidden="true">
@@ -51,25 +57,34 @@ export const SocialLinks: React.FC<SocialLinksProps> = ({
 
   return (
     <div className={`flex items-center gap-[4px] sm:gap-[36px] ${className}`}>
-      {socials.map((social) => (
-        <Magnetic key={social.label}>
-          <motion.a
-            href={social.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Visit ${social.label} Profile`}
-            whileHover={allowHover ? { y: -2, scale: 1.05 } : undefined}
-            whileTap={reduce ? undefined : { scale: allowHover ? 0.95 : 0.97 }}
-            className={`touch-press text-[#8f8f8f] ${
-              hoverAccent === 'red'
-                ? 'hover:text-[var(--red-400)] active:text-[var(--red-400)]'
-                : 'hover:text-white active:text-white'
-            } transition-colors duration-300 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 sm:p-1 flex items-center justify-center focus:outline-none rounded-md`}
-          >
-            <MagneticInner>{getIcon(social.label)}</MagneticInner>
-          </motion.a>
-        </Magnetic>
-      ))}
+      {socials.map((social) => {
+        const isEmail =
+          social.label.toLowerCase().includes('email') ||
+          social.url.toLowerCase().startsWith('mailto:');
+        const ariaLabel = isEmail ? 'Email Pratham' : `Visit ${social.label} Profile`;
+
+        return (
+          <Magnetic key={social.label}>
+            <motion.a
+              href={social.url}
+              target={isEmail ? undefined : '_blank'}
+              rel={isEmail ? undefined : 'noopener noreferrer'}
+              aria-label={ariaLabel}
+              whileHover={allowHover ? { y: -2, scale: 1.05 } : undefined}
+              whileTap={reduce ? undefined : { scale: allowHover ? 0.95 : 0.97 }}
+              className={`touch-press ${
+                tone === 'mobileHero' ? 'text-[#9a9a9a]' : 'text-[#8f8f8f]'
+              } ${
+                hoverAccent === 'red'
+                  ? 'hover:text-[var(--red-400)] active:text-[var(--red-400)]'
+                  : 'hover:text-white active:text-white'
+              } transition-colors duration-300 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 sm:p-1 flex items-center justify-center focus:outline-none rounded-md`}
+            >
+              <MagneticInner>{getIcon(social.label)}</MagneticInner>
+            </motion.a>
+          </Magnetic>
+        );
+      })}
     </div>
   );
 };
