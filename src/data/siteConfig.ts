@@ -420,10 +420,10 @@ export const siteConfig: SiteConfig = {
           'Won the District Level Hackathon organised by GTU and held at Dunes College, a day of building, pitching and problem solving under pressure.',
         photos: [
           {
-            src: '/assets/achievements/district-hackathon/photo-1.jpg?v=2',
+            src: '/assets/achievements/district-hackathon/photo-1.png?v=4',
             alt: 'Group photo at the District Level Hackathon',
-            width: 1800,
-            height: 1012,
+            width: 2620,
+            height: 1472,
             fit: 'cover',
           },
           {
@@ -435,10 +435,10 @@ export const siteConfig: SiteConfig = {
             position: 'center 22%',
           },
           {
-            src: '/assets/achievements/district-hackathon/photo-3.jpg?v=2',
+            src: '/assets/achievements/district-hackathon/photo-3.png?v=4',
             alt: 'Working on a laptop during the hackathon',
-            width: 1350,
-            height: 1800,
+            width: 1728,
+            height: 2304,
             fit: 'cover',
             position: 'center 30%',
           },
