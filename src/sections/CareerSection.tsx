@@ -59,10 +59,16 @@ export const CareerSection: React.FC = () => {
   const { reduce, finePointer, isMobile } = useMotionPrefs();
   const disablePointerEffects = reduce || !finePointer || isMobile;
   const sectionRef = useRef<HTMLDivElement>(null);
+  const textRef = useRef<HTMLDivElement>(null);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ['start 0.9', 'end 0.3'],
+  });
+
+  const { scrollYProgress: wordScrollProgress } = useScroll({
+    target: textRef,
+    offset: ['start 0.92', 'end 0.9'],
   });
 
   // Parallax: background ghost title moves up ~40px slower (disabled when reduce/touch/mobile)
@@ -102,14 +108,17 @@ export const CareerSection: React.FC = () => {
         </div>
 
         {/* Scroll-Linked Word Opacity Paragraph */}
-        <div className="max-w-[780px] text-[18px] leading-[1.55] sm:text-[22px] sm:leading-[1.5] text-[#8a8a8a] mb-10 sm:mb-12">
+        <div
+          ref={textRef}
+          className="max-w-[780px] text-[18px] leading-[1.55] sm:text-[22px] sm:leading-[1.5] text-white mb-10 sm:mb-12"
+        >
           {reduce
             ? career.text
             : words.map((word, i) => (
                 <ScrollWord
                   key={i}
                   word={word}
-                  progress={scrollYProgress}
+                  progress={wordScrollProgress}
                   index={i}
                   total={totalWords}
                   baseOpacity={isMobile ? 0.3 : 0.2}

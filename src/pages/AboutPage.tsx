@@ -82,7 +82,7 @@ export const AboutPage: React.FC = () => {
 
   const { scrollYProgress } = useScroll({
     target: paragraphRef,
-    offset: ['start 0.9', 'end 0.3'],
+    offset: ['start 0.92', 'end 0.9'],
   });
 
   const statementLines = about.statement
@@ -115,10 +115,7 @@ export const AboutPage: React.FC = () => {
       </section>
 
       {/* 2. TWO-COLUMN BLOCK */}
-      <section
-        ref={paragraphRef}
-        className="w-full py-16 sm:py-24 bg-[#000000] text-white border-t border-white/12"
-      >
+      <section className="w-full py-16 sm:py-24 bg-[#000000] text-white border-t border-white/12">
         <div className="max-w-[1280px] mx-auto px-5 sm:px-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             {/* LEFT: Sticky Portrait Card */}
@@ -154,38 +151,40 @@ export const AboutPage: React.FC = () => {
             </div>
 
             {/* RIGHT: Paragraphs + Direct Link to Work */}
-            <div className="lg:col-span-7 space-y-[28px] text-[22px] leading-[1.55] text-[#a8a8a8]">
-              {about.paragraphs.map((p, pIdx) => {
-                if (reduce) {
+            <div className="lg:col-span-7 space-y-[28px] text-[22px] leading-[1.55] text-white">
+              <div ref={paragraphRef} className="space-y-[28px]">
+                {about.paragraphs.map((p, pIdx) => {
+                  if (reduce) {
+                    return (
+                      <p key={pIdx} className="block">
+                        {p}
+                      </p>
+                    );
+                  }
+
+                  const words = p.split(' ');
+                  const totalWords = words.length;
+
                   return (
-                    <p key={pIdx} className="block">
-                      {p}
-                    </p>
+                    <div key={pIdx} className="block">
+                      {words.map((word, wIdx) => {
+                        const isWhite = pIdx === 0 && wIdx < 3;
+
+                        return (
+                          <ScrollParagraphWord
+                            key={wIdx}
+                            word={word}
+                            isWhite={isWhite}
+                            progress={scrollYProgress}
+                            index={wIdx}
+                            total={totalWords}
+                          />
+                        );
+                      })}
+                    </div>
                   );
-                }
-
-                const words = p.split(' ');
-                const totalWords = words.length;
-
-                return (
-                  <div key={pIdx} className="block">
-                    {words.map((word, wIdx) => {
-                      const isWhite = pIdx === 0 && wIdx < 3;
-
-                      return (
-                        <ScrollParagraphWord
-                          key={wIdx}
-                          word={word}
-                          isWhite={isWhite}
-                          progress={scrollYProgress}
-                          index={wIdx}
-                          total={totalWords}
-                        />
-                      );
-                    })}
-                  </div>
-                );
-              })}
+                })}
+              </div>
 
               <div className="pt-4 flex flex-wrap items-center gap-4">
                 <Magnetic>
