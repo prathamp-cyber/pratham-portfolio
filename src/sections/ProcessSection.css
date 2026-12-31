@@ -1,0 +1,161 @@
+@keyframes process-dot-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  70%, 100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+.process-dot-pulse {
+  animation: process-dot-pulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.process-step-card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s ease;
+}
+
+.process-step-card:hover {
+  transform: translateY(-4px);
+}
+
+.process-step-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: radial-gradient(
+    220px circle at var(--mx, -999px) var(--my, -999px),
+    rgba(255, 45, 61, 0.88),
+    transparent 60%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.process-step-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    220px circle at var(--mx, -999px) var(--my, -999px),
+    rgba(255, 45, 61, 0.10),
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.process-step-card[data-pointer="fine"][data-hovered="true"]::before,
+.process-step-card[data-pointer="fine"][data-hovered="true"]::after {
+  opacity: 1;
+}
+
+/* Touch / No-hover static soft red corner glow */
+.process-step-card[data-pointer="coarse"]::after {
+  background: radial-gradient(
+    220px circle at 100% 0%,
+    rgba(255, 45, 61, 0.08),
+    transparent 70%
+  );
+  opacity: 1;
+}
+
+/* Watermark Numeral Stroke */
+.process-watermark-base {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.05);
+}
+
+.process-watermark-hover {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 45, 61, 0.38);
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.process-step-card:hover .process-watermark-hover {
+  opacity: 1;
+}
+
+/* Top subtle red accent bar reveal */
+.process-card-accent {
+  opacity: 0.4;
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: left;
+}
+
+.process-step-card:hover .process-card-accent {
+  opacity: 1;
+}
+
+/* Toolkit Pill Chips */
+.process-tool-chip {
+  transition:
+    border-color 0.3s ease,
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.process-tool-chip:hover {
+  border-color: rgba(255, 45, 61, 0.45);
+  background-color: rgba(255, 45, 61, 0.06);
+  box-shadow: 0 8px 24px -8px var(--red-glow);
+}
+
+.process-tool-chip:hover .process-tool-icon {
+  color: var(--red-400);
+}
+
+.process-tool-icon {
+  transition: color 0.3s ease;
+}
+
+/* Pause infinite animation when section is off screen */
+#process[data-inview="false"] .process-anim {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .process-anim,
+  .process-dot-pulse {
+    animation: none !important;
+  }
+
+  .process-step-card:hover {
+    transform: none !important;
+  }
+}
+
+[data-motion-reduce="true"] #process .process-anim,
+[data-motion-reduce="true"] #process .process-dot-pulse {
+  animation: none !important;
+}
+
+[data-motion-reduce="true"] .process-step-card:hover {
+  transform: none !important;
+}
+
+[data-motion-reduce="true"] .process-step-card::before,
+[data-motion-reduce="true"] .process-step-card::after,
+[data-motion-reduce="true"] .process-watermark-hover,
+[data-motion-reduce="true"] .process-tool-chip {
+  transition-duration: 0ms !important;
+}
