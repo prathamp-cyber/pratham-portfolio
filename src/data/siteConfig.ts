@@ -358,7 +358,7 @@ export const siteConfig: SiteConfig = {
   },
   statement: {
     label: 'How I build',
-    text: 'Yes, I use AI to code. But the difference is, I have the foundation and the logic, and I take accountability for my code.',
+    text: 'Yes, I use AI to code. But the difference is, I have the foundation and the logic and I take accountability for my code.',
     keywords: ['foundation', 'logic', 'accountability'],
   },
   career: {
