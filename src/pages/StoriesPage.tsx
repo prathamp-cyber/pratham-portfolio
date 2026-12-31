@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
 import { siteConfig, type StoryChapter } from '../data/siteConfig';
 import { Reveal } from '../components/Reveal';
+import { SectionLabel } from '../components/ui/SectionLabel';
 import { SmartImage } from '../components/SmartImage';
 import { TiltMedia } from '../components/ui/TiltMedia';
 import { LiquidHeart } from '../components/ui/LiquidHeart';
@@ -30,9 +31,16 @@ const ChapterRow: React.FC<{ chapter: StoryChapter; index: number }> = ({ chapte
       >
         {/* LEFT Column (Sticky on Desktop) */}
         <div className="lg:col-span-4 lg:sticky lg:top-[120px] lg:self-start">
-          <span className="text-[14px] font-mono text-[#8a8a8a] block mb-2 select-none">
+          <motion.span
+            variants={{
+              idle: { color: '#8a8a8a' },
+              focused: { color: 'var(--red-400)' },
+            }}
+            transition={{ duration: reduce ? 0.2 : 0.5, ease: ease.out }}
+            className="text-[14px] font-mono block mb-2 select-none"
+          >
             {chapter.n}
-          </span>
+          </motion.span>
           <motion.h2
             variants={{
               idle: { color: '#6b6b6b' },
@@ -122,9 +130,9 @@ export const StoriesPage: React.FC = () => {
       <section className="w-full pt-[200px] pb-12 sm:pb-16 bg-[#000000] text-white">
         <div className="max-w-[1280px] mx-auto px-5 sm:px-10">
           <Reveal>
-            <p className="text-[14px] font-medium text-[#8a8a8a] mb-6 select-none">
+            <SectionLabel className="mb-6">
               {stories.label}
-            </p>
+            </SectionLabel>
           </Reveal>
 
           <div className="pb-[0.18em] -mb-[0.18em] overflow-hidden mb-6">

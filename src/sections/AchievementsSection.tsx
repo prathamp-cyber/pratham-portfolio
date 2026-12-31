@@ -15,6 +15,8 @@ import {
   type AchievementStat,
 } from '../data/siteConfig';
 import { Reveal } from '../components/Reveal';
+import { SectionLabel } from '../components/ui/SectionLabel';
+import { GlowCard } from '../components/ui/GlowCard';
 import { SmartImage } from '../components/SmartImage';
 import { TiltMedia } from '../components/ui/TiltMedia';
 import { Magnetic, MagneticInner } from '../components/ui/Magnetic';
@@ -49,6 +51,10 @@ const StatCounter: React.FC<{ stat: AchievementStat }> = ({ stat }) => {
       <div className="text-[clamp(48px,5vw,72px)] font-semibold tracking-[-0.04em] leading-none text-white tabular-nums">
         {reduce ? <span>{stat.value}</span> : <motion.span>{displayValue}</motion.span>}
       </div>
+      <span
+        aria-hidden="true"
+        className="block w-[28px] h-[2px] rounded-full bg-[var(--red-500)] mt-3.5"
+      />
       <p className="text-[16px] text-[#8a8a8a] font-normal mt-3">
         {stat.label}
       </p>
@@ -86,75 +92,79 @@ const CertificateBannerCard: React.FC<{
 
   if (bannerImage) {
     return (
-      <div
-        ref={cardRef}
-        className="mt-[40px] bg-[#0b0b0b] border border-white/12 rounded-[24px] p-[32px] max-w-[520px] overflow-hidden relative"
-      >
-        <SmartImage
-          src={bannerImage}
-          alt={`${banner.title} ${banner.subtitle}`}
-          ratio="aspect-[16/9]"
-          radius="16px"
-          className="w-full h-full object-cover"
-          placeholderTitle={banner.title}
-        />
+      <div ref={cardRef} className="mt-[40px] max-w-[520px]">
+        <GlowCard
+          scan={false}
+          className="bg-[#0b0b0b] border border-white/12 rounded-[24px] p-[32px]"
+        >
+          <SmartImage
+            src={bannerImage}
+            alt={`${banner.title} ${banner.subtitle}`}
+            ratio="aspect-[16/9]"
+            radius="16px"
+            className="w-full h-full object-cover"
+            placeholderTitle={banner.title}
+          />
+        </GlowCard>
       </div>
     );
   }
 
   return (
-    <div
-      ref={cardRef}
-      className="mt-[40px] bg-[#0b0b0b] border border-white/12 rounded-[24px] p-[32px] max-w-[520px] overflow-hidden relative select-none"
-    >
-      {!reduce && (
-        <span
-          aria-hidden="true"
-          style={{
-            animationPlayState: isVisible ? 'running' : 'paused',
-          }}
-          className="achievement-sheen-band pointer-events-none absolute -top-12 -bottom-12 left-0 z-0"
-        />
-      )}
+    <div ref={cardRef} className="mt-[40px] max-w-[520px]">
+      <GlowCard
+        scan={false}
+        className="bg-[#0b0b0b] border border-white/12 rounded-[24px] p-[32px] select-none"
+      >
+        {!reduce && (
+          <span
+            aria-hidden="true"
+            style={{
+              animationPlayState: isVisible ? 'running' : 'paused',
+            }}
+            className="achievement-sheen-band pointer-events-none absolute -top-12 -bottom-12 left-0 z-0"
+          />
+        )}
 
-      <div className="relative z-10">
-        {banner.footnote && (
-          <p className="text-[13px] text-[#8a8a8a] mb-4">
-            {banner.footnote}
+        <div className="relative z-10">
+          {banner.footnote && (
+            <p className="text-[13px] text-[#8a8a8a] mb-4">
+              {banner.footnote}
+            </p>
+          )}
+
+          <p className="text-[clamp(28px,2.6vw,38px)] font-semibold tracking-[-0.03em] leading-[1.15] text-white">
+            {banner.title}
           </p>
-        )}
 
-        <p className="text-[clamp(28px,2.6vw,38px)] font-semibold tracking-[-0.03em] leading-[1.15] text-white">
-          {banner.title}
-        </p>
+          {banner.subtitle && (
+            <p className="text-[20px] text-[#a8a8a8] font-normal mt-1.5">
+              {banner.subtitle}
+            </p>
+          )}
 
-        {banner.subtitle && (
-          <p className="text-[20px] text-[#a8a8a8] font-normal mt-1.5">
-            {banner.subtitle}
-          </p>
-        )}
-
-        {(issuer || banner.footnote) && (
-          <div className="mt-6 pt-4 border-t border-white/12 flex items-center gap-2.5 text-[14px] text-[#d6d6d6]">
-            <svg
-              viewBox="0 0 20 20"
-              width="18"
-              height="18"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-              className="text-white shrink-0"
-            >
-              <circle cx="10" cy="10" r="8" />
-              <path d="M6.8 10.2l2.2 2.2 4.4-4.6" />
-            </svg>
-            <span>{issuer || banner.footnote}</span>
-          </div>
-        )}
-      </div>
+          {(issuer || banner.footnote) && (
+            <div className="mt-6 pt-4 border-t border-white/12 flex items-center gap-2.5 text-[14px] text-[#d6d6d6]">
+              <svg
+                viewBox="0 0 20 20"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                className="text-white shrink-0"
+              >
+                <circle cx="10" cy="10" r="8" />
+                <path d="M6.8 10.2l2.2 2.2 4.4-4.6" />
+              </svg>
+              <span>{issuer || banner.footnote}</span>
+            </div>
+          )}
+        </div>
+      </GlowCard>
     </div>
   );
 };
@@ -308,7 +318,7 @@ const AchievementTimelineItem: React.FC<{
             scale: isDotActive ? 1 : 0.7,
           }}
           transition={{ duration: reduce ? 0.2 : 0.45, ease: ease.out }}
-          className="absolute -inset-[6px] rounded-full bg-white/[0.08]"
+          className="absolute -inset-[6px] rounded-full bg-[rgba(255,45,61,0.25)]"
         />
         <span className="absolute inset-0 rounded-full bg-[#333333]" />
         <motion.span
@@ -317,7 +327,7 @@ const AchievementTimelineItem: React.FC<{
             opacity: isDotActive ? 1 : 0,
           }}
           transition={{ duration: reduce ? 0.2 : 0.45, ease: ease.out }}
-          className="absolute inset-0 rounded-full bg-white"
+          className="absolute inset-0 rounded-full bg-[var(--red-500)]"
         />
       </span>
 
@@ -331,8 +341,12 @@ const AchievementTimelineItem: React.FC<{
               <span className="text-[14px] text-[#8a8a8a]">
                 {dateText}
               </span>
-              <span className="inline-flex items-center px-[14px] py-[6px] rounded-full border border-white/15 text-[13px] text-[#d6d6d6] leading-none">
-                {item.type}
+              <span className="inline-flex items-center gap-2 px-[14px] py-[6px] rounded-full border border-[rgba(255,45,61,0.4)] text-[13px] text-[#d6d6d6] leading-none">
+                <span
+                  aria-hidden="true"
+                  className="w-[6px] h-[6px] rounded-full bg-[var(--red-500)] shrink-0"
+                />
+                <span>{item.type}</span>
               </span>
             </div>
           </Reveal>
@@ -363,32 +377,39 @@ const AchievementTimelineItem: React.FC<{
             <Reveal delay={0.18}>
               <div className="mt-7">
                 <Magnetic>
-                  <a
-                    href={item.link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${item.link.label} (opens in a new tab)`}
-                    className="relative overflow-hidden group border border-transparent hover:border-white rounded-full px-[24px] py-[14px] text-[16px] font-medium text-black bg-white transition-all duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] inline-flex items-center gap-2.5 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
-                  >
-                    <span className="absolute inset-0 bg-black transform translate-y-full group-hover:translate-y-0 transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)]" />
-                    <MagneticInner className="relative z-10 inline-flex items-center gap-2.5 group-hover:text-white transition-colors duration-350">
-                      <span>{item.link.label}</span>
-                      <svg
-                        viewBox="0 0 24 24"
-                        width="17"
-                        height="17"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                        className="transform group-hover:-rotate-45 transition-transform duration-350"
-                      >
-                        <path d="M7 17L17 7M17 7H7M17 7V17" />
-                      </svg>
-                    </MagneticInner>
-                  </a>
+                  <div className="relative inline-flex">
+                    {!reduce && (
+                      <span aria-hidden="true" className="red-cta-pulse-ring" />
+                    )}
+                    <a
+                      href={item.link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${item.link.label} (opens in a new tab)`}
+                      className="red-cta-btn group relative overflow-hidden h-[56px] px-[28px] rounded-full text-white text-[16px] font-semibold inline-flex items-center justify-center gap-2.5 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--red-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                    >
+                      {!reduce && (
+                        <span aria-hidden="true" className="red-cta-shine" />
+                      )}
+                      <MagneticInner className="relative z-10 inline-flex items-center gap-2.5">
+                        <span>{item.link.label}</span>
+                        <svg
+                          viewBox="0 0 24 24"
+                          width="17"
+                          height="17"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                          className="transform group-hover:-rotate-45 transition-transform duration-300"
+                        >
+                          <path d="M7 17L17 7M17 7H7M17 7V17" />
+                        </svg>
+                      </MagneticInner>
+                    </a>
+                  </div>
                 </Magnetic>
               </div>
             </Reveal>
@@ -567,9 +588,9 @@ export const AchievementsSection: React.FC = () => {
       <div className="max-w-[1280px] mx-auto px-5 sm:px-10">
         {/* Section Header */}
         <Reveal>
-          <p className="text-[14px] font-medium text-[#8a8a8a] mb-6 select-none">
+          <SectionLabel className="mb-6">
             {achievements.label}
-          </p>
+          </SectionLabel>
         </Reveal>
 
         <div className="pb-[0.18em] -mb-[0.18em] overflow-hidden">
@@ -608,8 +629,10 @@ export const AchievementsSection: React.FC = () => {
             style={{
               scaleY: progressScaleY,
               transformOrigin: 'top',
+              backgroundColor: 'var(--red-500)',
+              boxShadow: '0 0 12px var(--red-glow)',
             }}
-            className="hidden lg:block absolute left-[8px] top-0 bottom-0 w-px bg-white pointer-events-none"
+            className="hidden lg:block absolute left-[8px] top-0 bottom-0 w-px pointer-events-none"
           />
 
           {achievements.items.map((item, idx) => (

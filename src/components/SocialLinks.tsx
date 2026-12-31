@@ -7,11 +7,13 @@ import { Magnetic, MagneticInner } from './ui/Magnetic';
 interface SocialLinksProps {
   socials?: SocialItem[];
   className?: string;
+  hoverAccent?: 'white' | 'red';
 }
 
 export const SocialLinks: React.FC<SocialLinksProps> = ({
   socials = siteConfig.socials,
   className = '',
+  hoverAccent = 'white',
 }) => {
   const { reduce } = useMotionPrefs();
 
@@ -57,7 +59,9 @@ export const SocialLinks: React.FC<SocialLinksProps> = ({
             aria-label={`Visit ${social.label} Profile`}
             whileHover={reduce ? undefined : { y: -2, scale: 1.05 }}
             whileTap={reduce ? undefined : { scale: 0.95 }}
-            className="text-[#8f8f8f] hover:text-white transition-colors duration-300 flex items-center justify-center p-1 focus:outline-none rounded-md"
+            className={`text-[#8f8f8f] ${
+              hoverAccent === 'red' ? 'hover:text-[var(--red-400)]' : 'hover:text-white'
+            } transition-colors duration-300 flex items-center justify-center p-1 focus:outline-none rounded-md`}
           >
             <MagneticInner>{getIcon(social.label)}</MagneticInner>
           </motion.a>

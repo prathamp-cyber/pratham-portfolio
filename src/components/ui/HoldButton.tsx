@@ -178,9 +178,9 @@ export const HoldButton: React.FC<HoldButtonProps> = ({
         onKeyUp={handleKeyUp}
         onContextMenu={(e) => e.preventDefault()}
         aria-live="polite"
-        className="relative isolate overflow-hidden inline-flex items-center justify-center min-w-[205px] px-[28px] py-[16px] rounded-full text-[16px] font-medium bg-[#000000] text-white border border-white/20 hover:border-white transition-colors cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 touch-manipulation"
+        className="relative isolate overflow-hidden inline-flex items-center justify-center min-w-[205px] px-[28px] py-[16px] rounded-full text-[16px] font-medium bg-[#000000] text-white border border-white/20 hover:border-[var(--red-500)] transition-colors cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--red-400)] touch-manipulation"
       >
-        {/* Linear Left-to-Right White Fill Layer */}
+        {/* Linear Left-to-Right Red Fill Layer */}
         {!reduce && (
           <motion.span
             aria-hidden="true"
@@ -188,12 +188,12 @@ export const HoldButton: React.FC<HoldButtonProps> = ({
               scaleX: progress,
               transformOrigin: 'left',
             }}
-            className="absolute inset-0 bg-white pointer-events-none"
+            className="absolute inset-0 bg-[var(--red-500)] pointer-events-none"
           />
         )}
 
-        {/* Label with seamless white/black contrast across the fill wave */}
-        <span className="relative z-10 text-white mix-blend-difference pointer-events-none">
+        {/* Crisp white label across dark and red fill */}
+        <span className="relative z-10 text-white pointer-events-none">
           {displayLabel}
         </span>
       </button>
@@ -206,9 +206,10 @@ export const HoldButton: React.FC<HoldButtonProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -2 }}
             transition={{ duration: 0.2, ease: ease.out }}
-            className="absolute top-full left-1/2 -translate-x-1/2 mt-2 text-[12px] text-[#8a8a8a] whitespace-nowrap pointer-events-none select-none"
+            className="absolute top-full left-1/2 -translate-x-1/2 mt-2 inline-flex items-center gap-1.5 text-[12px] text-[#8a8a8a] whitespace-nowrap pointer-events-none select-none"
           >
-            {hint}
+            <span aria-hidden="true" className="w-[6px] h-[6px] rounded-full bg-[var(--red-500)] shrink-0" />
+            <span>{hint}</span>
           </motion.span>
         )}
       </AnimatePresence>

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { animate, motion, useMotionValue, useSpring, useTransform, useVelocity } from 'framer-motion';
 import { siteConfig } from '../data/siteConfig';
 import { Reveal } from '../components/Reveal';
+import { SectionLabel } from '../components/ui/SectionLabel';
 import { ease, springs } from '../lib/motion';
 import { useMotionPrefs } from '../context/MotionPrefsContext';
 import { Magnetic, MagneticInner } from '../components/ui/Magnetic';
@@ -85,9 +86,9 @@ export const TestimonialsSection: React.FC = () => {
     <section className="cv-section w-full py-16 sm:py-24 bg-[#000000] text-white border-t border-white/12 overflow-hidden">
       <div className="max-w-[1280px] mx-auto px-5 sm:px-10">
         <Reveal>
-          <p className="text-[14px] font-medium text-[#8a8a8a] mb-4 select-none">
+          <SectionLabel className="mb-4">
             Client Feedback
-          </p>
+          </SectionLabel>
         </Reveal>
 
         {/* Heading with Descender Mask Padding */}
@@ -182,7 +183,7 @@ export const TestimonialsSection: React.FC = () => {
               <button
                 onClick={handlePrev}
                 aria-label="Previous testimonial"
-                className="w-[56px] h-[56px] rounded-full border border-white/15 flex items-center justify-center text-white hover:bg-white hover:text-black hover:border-white transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+                className="w-[56px] h-[56px] rounded-full border border-white/15 flex items-center justify-center text-white hover:bg-[var(--red-500)] hover:text-white hover:border-[var(--red-500)] transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--red-400)]"
               >
                 <MagneticInner>←</MagneticInner>
               </button>
@@ -191,7 +192,7 @@ export const TestimonialsSection: React.FC = () => {
               <button
                 onClick={handleNext}
                 aria-label="Next testimonial"
-                className="w-[56px] h-[56px] rounded-full border border-white/15 flex items-center justify-center text-white hover:bg-white hover:text-black hover:border-white transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+                className="w-[56px] h-[56px] rounded-full border border-white/15 flex items-center justify-center text-white hover:bg-[var(--red-500)] hover:text-white hover:border-[var(--red-500)] transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--red-400)]"
               >
                 <MagneticInner>→</MagneticInner>
               </button>

@@ -372,9 +372,9 @@ export const CaseStudyDetailPage: React.FC = () => {
                   </div>
 
                   <Magnetic>
-                    <div className="w-[64px] h-[64px] rounded-full border border-white/15 flex items-center justify-center shrink-0 group-hover:bg-white group-hover:border-white transition-all duration-450">
+                    <div className="w-[64px] h-[64px] rounded-full border border-white/15 flex items-center justify-center shrink-0 group-hover:bg-[var(--red-500)] group-hover:border-[var(--red-500)] transition-all duration-450">
                       <MagneticInner>
-                        <span className="text-2xl text-white group-hover:text-black group-hover:-rotate-45 transition-all duration-450">
+                        <span className="text-2xl text-white group-hover:text-white group-hover:-rotate-45 transition-all duration-450">
                           →
                         </span>
                       </MagneticInner>

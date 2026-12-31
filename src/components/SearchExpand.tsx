@@ -98,7 +98,7 @@ export const SearchExpand: React.FC<SearchExpandProps> = ({
   const index = useMemo<SearchItem[]>(() => {
     const items: SearchItem[] = [
       { id: 'page-home', title: 'Home', category: 'Page', href: '/', action: 'route' },
-      { id: 'page-work', title: 'Work & Projects', category: 'Page', href: '/work', action: 'route', keywords: 'projects case studies portfolio' },
+      { id: 'page-work', title: 'Work', category: 'Page', href: '/work', action: 'route', keywords: 'work projects portfolio selected websites' },
       { id: 'page-about', title: 'About', category: 'Page', href: '/about', action: 'route' },
     ];
 
@@ -340,10 +340,10 @@ export const SearchExpand: React.FC<SearchExpandProps> = ({
         onClick={() => {
           if (!isExpanded) expandAndFocus();
         }}
-        className={`relative flex items-center h-[48px] rounded-full border border-white/15 bg-[#0a0a0a]/90 text-white overflow-hidden ${
+        className={`relative flex items-center h-[48px] rounded-full border bg-[#0a0a0a]/90 text-white overflow-hidden focus-within:border-[var(--red-400)] focus-within:ring-2 focus-within:ring-[rgba(255,45,61,0.35)] ${
           isExpanded
-            ? 'w-full sm:w-[min(420px,100%)] px-4 gap-3 border-white/30'
-            : 'w-[48px] justify-center cursor-pointer hover:border-white/35 transition-colors'
+            ? 'w-full sm:w-[min(420px,100%)] px-4 gap-3 border-[rgba(255,45,61,0.45)]'
+            : 'w-[48px] justify-center cursor-pointer border-white/15 hover:border-[rgba(255,45,61,0.5)] transition-colors'
         }`}
       >
         {/* Search Icon */}
@@ -377,7 +377,7 @@ export const SearchExpand: React.FC<SearchExpandProps> = ({
               expandAndFocus();
             }}
             aria-label="Open search (Ctrl+K)"
-            className="absolute inset-0 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 cursor-pointer"
+            className="absolute inset-0 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--red-400)] cursor-pointer"
           />
         )}
 
@@ -455,15 +455,19 @@ export const SearchExpand: React.FC<SearchExpandProps> = ({
                         (reduce ? (
                           <span
                             aria-hidden="true"
-                            className="absolute inset-0 rounded-[16px] bg-white/[0.08]"
-                          />
+                            className="absolute inset-0 rounded-[16px] bg-[rgba(255,45,61,0.12)]"
+                          >
+                            <span className="absolute left-1.5 top-2.5 bottom-2.5 w-[2.5px] rounded-full bg-[var(--red-500)]" />
+                          </span>
                         ) : (
                           <motion.span
                             layoutId={highlightLayoutId}
                             transition={springs.pill}
                             aria-hidden="true"
-                            className="absolute inset-0 rounded-[16px] bg-white/[0.08]"
-                          />
+                            className="absolute inset-0 rounded-[16px] bg-[rgba(255,45,61,0.12)]"
+                          >
+                            <span className="absolute left-1.5 top-2.5 bottom-2.5 w-[2.5px] rounded-full bg-[var(--red-500)]" />
+                          </motion.span>
                         ))}
 
                       <span className="relative z-10 flex flex-col min-w-0">

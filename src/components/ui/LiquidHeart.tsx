@@ -75,7 +75,7 @@ export const LiquidHeart: React.FC<LiquidHeartProps> = ({
         aria-label={label}
         onClick={toggle}
         onKeyDown={handleKeyDown}
-        className="relative w-[44px] h-[44px] rounded-full flex items-center justify-center cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+        className="relative w-[44px] h-[44px] rounded-full flex items-center justify-center cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--red-400)]"
       >
         {/* Expanding pulse ring on like */}
         <AnimatePresence>
@@ -87,7 +87,7 @@ export const LiquidHeart: React.FC<LiquidHeartProps> = ({
               animate={{ opacity: 0, scale: 1.8 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.7, ease: ease.out }}
-              className="pointer-events-none absolute inset-0 rounded-full border border-[#ff5a5f]/70"
+              className="pointer-events-none absolute inset-0 rounded-full border border-[rgba(255,45,61,0.5)]"
             />
           )}
         </AnimatePresence>
@@ -122,7 +122,7 @@ export const LiquidHeart: React.FC<LiquidHeartProps> = ({
                 y="0"
                 width="24"
                 height="24"
-                fill="#ff5a5f"
+                fill="var(--red-500)"
                 initial={false}
                 animate={{ opacity: liked ? 1 : 0 }}
                 transition={{ duration: 0.2 }}
@@ -136,8 +136,8 @@ export const LiquidHeart: React.FC<LiquidHeartProps> = ({
                   ease: ease.out,
                 }}
               >
-                {/* Main Coral Liquid Body */}
-                <rect x="0" y="3" width="24" height="24" fill="#ff5a5f" />
+                {/* Main Red Liquid Body */}
+                <rect x="0" y="3" width="24" height="24" fill="var(--red-500)" />
 
                 {/* Amplitude decay group as heart fills */}
                 <motion.g
@@ -149,7 +149,7 @@ export const LiquidHeart: React.FC<LiquidHeartProps> = ({
                   {/* Primary Wave (opacity 1, 3s endless loop) */}
                   <motion.path
                     d={WAVE_PATH}
-                    fill="#ff5a5f"
+                    fill="var(--red-500)"
                     animate={{ x: [0, -24] }}
                     transition={{
                       duration: 3,
@@ -161,7 +161,7 @@ export const LiquidHeart: React.FC<LiquidHeartProps> = ({
                   {/* Secondary Offset Wave (opacity 0.55, 4.5s endless loop) */}
                   <motion.path
                     d={WAVE_PATH}
-                    fill="#ff5a5f"
+                    fill="var(--red-500)"
                     opacity={0.55}
                     animate={{ x: [-12, -36] }}
                     transition={{
@@ -179,7 +179,7 @@ export const LiquidHeart: React.FC<LiquidHeartProps> = ({
           <path
             d={HEART_PATH}
             fill="none"
-            stroke={liked ? '#ff5a5f' : 'rgba(255,255,255,0.4)'}
+            stroke={liked ? 'var(--red-500)' : 'rgba(255,255,255,0.4)'}
             strokeWidth="1.6"
             strokeLinecap="round"
             strokeLinejoin="round"

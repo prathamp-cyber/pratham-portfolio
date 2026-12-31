@@ -1,8 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { siteConfig, type ProcessStep } from '../data/siteConfig';
 import { Reveal } from '../components/Reveal';
 import { Marquee } from '../components/Marquee';
-import { useMotionPrefs } from '../context/MotionPrefsContext';
+import { GlowCard } from '../components/ui/GlowCard';
+import { SectionLabel } from '../components/ui/SectionLabel';
 import {
   SiReact,
   SiNodedotjs,
@@ -43,72 +44,11 @@ const ProcessStepCard: React.FC<{ step: ProcessStep; index: number }> = ({
   step,
   index,
 }) => {
-  const { reduce, finePointer } = useMotionPrefs();
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [isHovered, setIsHovered] = useState(false);
-
-  const pointerRafRef = useRef<number | null>(null);
-  const coordsRef = useRef<{ mx: number; my: number } | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (pointerRafRef.current !== null) {
-        window.cancelAnimationFrame(pointerRafRef.current);
-      }
-    };
-  }, []);
-
-  const handlePointerEnter = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!finePointer || reduce || e.pointerType === 'touch') return;
-    setIsHovered(true);
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!finePointer || reduce || e.pointerType === 'touch') return;
-    const card = cardRef.current;
-    if (!card) return;
-
-    const rect = card.getBoundingClientRect();
-    coordsRef.current = {
-      mx: e.clientX - rect.left,
-      my: e.clientY - rect.top,
-    };
-
-    if (pointerRafRef.current === null) {
-      pointerRafRef.current = window.requestAnimationFrame(() => {
-        pointerRafRef.current = null;
-        const c = coordsRef.current;
-        const el = cardRef.current;
-        if (!c || !el) return;
-        el.style.setProperty('--mx', `${c.mx.toFixed(1)}px`);
-        el.style.setProperty('--my', `${c.my.toFixed(1)}px`);
-      });
-    }
-  };
-
-  const handlePointerLeave = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!finePointer || reduce || e.pointerType === 'touch') return;
-    if (pointerRafRef.current !== null) {
-      window.cancelAnimationFrame(pointerRafRef.current);
-      pointerRafRef.current = null;
-    }
-    setIsHovered(false);
-  };
-
-  const pointerMode = finePointer && !reduce ? 'fine' : !finePointer ? 'coarse' : 'reduced';
   const numText = `0${index + 1}`;
 
   return (
     <Reveal delay={0.08 * index}>
-      <div
-        ref={cardRef}
-        data-pointer={pointerMode}
-        data-hovered={isHovered ? 'true' : 'false'}
-        onPointerEnter={handlePointerEnter}
-        onPointerMove={handlePointerMove}
-        onPointerLeave={handlePointerLeave}
-        className="process-step-card bg-[#0a0a0a] border border-white/[0.08] rounded-[24px] p-7 min-h-[250px] flex flex-col justify-between h-full"
-      >
+      <GlowCard className="process-step-card group bg-[#0a0a0a] border border-white/[0.08] rounded-[24px] p-7 min-h-[250px] flex flex-col justify-between h-full">
         {/* Watermark Step Numeral */}
         <div
           aria-hidden="true"
@@ -120,7 +60,7 @@ const ProcessStepCard: React.FC<{ step: ProcessStep; index: number }> = ({
 
         <div className="relative z-[1] flex flex-col justify-between h-full">
           <div className="flex items-center justify-between gap-3">
-            <span className="text-[13px] font-mono text-[var(--red-400)] px-3 py-1 rounded-full border border-[rgba(255,45,61,0.32)] bg-[rgba(255,45,61,0.08)]">
+            <span className="process-step-num text-[13px] font-mono text-[#8a8a8a] px-3 py-1 rounded-full border border-white/12 bg-white/[0.02] group-hover:text-[var(--red-400)] group-hover:border-[rgba(255,45,61,0.32)] group-hover:bg-[rgba(255,45,61,0.08)]">
               Step {numText}
             </span>
             <span
@@ -138,14 +78,13 @@ const ProcessStepCard: React.FC<{ step: ProcessStep; index: number }> = ({
             </p>
           </div>
         </div>
-      </div>
+      </GlowCard>
     </Reveal>
   );
 };
 
 export const ProcessSection: React.FC = () => {
   const { process } = siteConfig;
-  const { reduce } = useMotionPrefs();
   const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -195,17 +134,9 @@ export const ProcessSection: React.FC = () => {
 
       <div className="relative z-[1] max-w-[1280px] mx-auto px-5 sm:px-10 mb-16">
         <Reveal>
-          <div className="flex items-center gap-3 mb-4 select-none">
-            <span aria-hidden="true" className="relative inline-flex w-[8px] h-[8px] shrink-0">
-              {!reduce && (
-                <span className="process-dot-pulse process-anim absolute inset-0 rounded-full bg-[var(--red-500)]" />
-              )}
-              <span className="relative inline-block w-[8px] h-[8px] rounded-full bg-[var(--red-500)]" />
-            </span>
-            <p className="text-[14px] font-medium text-[#8a8a8a]">
-              Workflow
-            </p>
-          </div>
+          <SectionLabel observe={false} className="mb-4">
+            Workflow
+          </SectionLabel>
         </Reveal>
 
         <div className="max-w-3xl mb-4">

@@ -18,12 +18,14 @@
   --heading-leading: 1.15;
   --heading-tracking: -0.04em;
 
-  /* Skills Section Red Accent Tokens */
+  /* Brand & Accent Red Tokens */
   --red-700: #8f0014;
   --red-600: #c8001d;
   --red-500: #ff2d3d;
   --red-400: #ff5b66;
   --red-glow: rgba(255, 45, 61, 0.35);
+  --accent: var(--red-500);
+  --accent-soft: var(--red-400);
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {
@@ -49,6 +51,22 @@
     color: #ffffff;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background: var(--red-500);
+    color: #ffffff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--red-400);
+    outline-offset: 3px;
+  }
+
+  input,
+  textarea,
+  select {
+    caret-color: var(--red-400);
   }
 }
 
@@ -135,10 +153,88 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.06) 50%,
+    rgba(255, 45, 61, 0.08) 50%,
     transparent 100%
   );
   animation: achievement-sheen 7s ease-in-out infinite;
+}
+
+/* Shared Section Red Dot Pulse & Primary CTA */
+@keyframes red-dot-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  70%, 100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@keyframes red-cta-ring-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  65%, 100% {
+    transform: scaleX(1.08) scaleY(1.26);
+    opacity: 0;
+  }
+}
+
+.red-dot-pulse {
+  animation: red-dot-pulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.red-cta-btn {
+  background-color: var(--red-500);
+  box-shadow:
+    0 14px 40px -10px var(--red-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition:
+    background-color 0.25s ease,
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease;
+}
+
+.red-cta-btn:hover {
+  background-color: var(--red-400);
+  transform: translateY(-2px);
+}
+
+.red-cta-btn:active {
+  transform: scale(0.98);
+}
+
+.red-cta-shine {
+  position: absolute;
+  top: -12px;
+  bottom: -12px;
+  left: 0;
+  width: 40px;
+  background: rgba(255, 255, 255, 0.28);
+  transform: translateX(-80px) skewX(-20deg);
+  pointer-events: none;
+}
+
+.red-cta-btn:hover .red-cta-shine {
+  transform: translateX(360px) skewX(-20deg);
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.red-cta-pulse-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 1.5px solid var(--red-500);
+  box-shadow: 0 0 16px var(--red-glow);
+  pointer-events: none;
+  animation: red-cta-ring-pulse 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+[data-inview="false"] .red-dot-pulse,
+[data-inview="false"] .red-cta-pulse-ring {
+  animation-play-state: paused !important;
 }
 
 /* Infinite Marquee Animations */
@@ -187,8 +283,18 @@
   .animate-marquee,
   .animate-marquee-reverse,
   .skeleton-shimmer-beam,
-  .achievement-sheen-band {
+  .achievement-sheen-band,
+  .red-dot-pulse,
+  .red-cta-pulse-ring {
     animation: none !important;
+  }
+
+  .red-cta-btn:hover {
+    transform: none !important;
+  }
+
+  .red-cta-shine {
+    display: none;
   }
 
   .flip-logo-inner {
@@ -223,8 +329,18 @@
 [data-motion-reduce="true"] .animate-marquee,
 [data-motion-reduce="true"] .animate-marquee-reverse,
 [data-motion-reduce="true"] .skeleton-shimmer-beam,
-[data-motion-reduce="true"] .achievement-sheen-band {
+[data-motion-reduce="true"] .achievement-sheen-band,
+[data-motion-reduce="true"] .red-dot-pulse,
+[data-motion-reduce="true"] .red-cta-pulse-ring {
   animation: none !important;
+}
+
+[data-motion-reduce="true"] .red-cta-btn:hover {
+  transform: none !important;
+}
+
+[data-motion-reduce="true"] .red-cta-shine {
+  display: none;
 }
 
 [data-motion-reduce="true"] .flip-logo-inner {

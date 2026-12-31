@@ -180,7 +180,7 @@ export const Lightbox: React.FC<LightboxProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close photo viewer"
-            className="fixed top-5 right-5 z-20 w-[44px] h-[44px] rounded-full border border-white/20 bg-black/60 text-white hover:bg-white hover:text-black hover:border-white transition-colors duration-200 flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            className="fixed top-5 right-5 z-20 w-[44px] h-[44px] rounded-full border border-white/20 bg-black/60 text-white hover:bg-[var(--red-500)] hover:text-white hover:border-[var(--red-500)] transition-colors duration-200 flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--red-400)]"
           >
             <svg
               viewBox="0 0 24 24"
@@ -209,7 +209,7 @@ export const Lightbox: React.FC<LightboxProps> = ({
                 type="button"
                 onClick={handlePrev}
                 aria-label="Previous photo"
-                className="hidden sm:flex absolute left-2 md:left-4 z-20 w-[44px] h-[44px] rounded-full border border-white/20 bg-black/60 text-white hover:bg-white hover:text-black hover:border-white transition-colors duration-200 items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+                className="hidden sm:flex absolute left-2 md:left-4 z-20 w-[44px] h-[44px] rounded-full border border-white/20 bg-black/60 text-white hover:bg-[var(--red-500)] hover:text-white hover:border-[var(--red-500)] transition-colors duration-200 items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--red-400)]"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -271,7 +271,7 @@ export const Lightbox: React.FC<LightboxProps> = ({
                 type="button"
                 onClick={handleNext}
                 aria-label="Next photo"
-                className="hidden sm:flex absolute right-2 md:right-4 z-20 w-[44px] h-[44px] rounded-full border border-white/20 bg-black/60 text-white hover:bg-white hover:text-black hover:border-white transition-colors duration-200 items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+                className="hidden sm:flex absolute right-2 md:right-4 z-20 w-[44px] h-[44px] rounded-full border border-white/20 bg-black/60 text-white hover:bg-[var(--red-500)] hover:text-white hover:border-[var(--red-500)] transition-colors duration-200 items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--red-400)]"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -297,7 +297,7 @@ export const Lightbox: React.FC<LightboxProps> = ({
                 type="button"
                 onClick={handlePrev}
                 aria-label="Previous photo"
-                className="w-[44px] h-[44px] rounded-full border border-white/20 bg-black/60 text-white hover:bg-white hover:text-black transition-colors flex items-center justify-center cursor-pointer"
+                className="w-[44px] h-[44px] rounded-full border border-white/20 bg-black/60 text-white hover:bg-[var(--red-500)] hover:text-white hover:border-[var(--red-500)] transition-colors flex items-center justify-center cursor-pointer"
               >
                 <span aria-hidden="true">←</span>
               </button>
@@ -305,7 +305,7 @@ export const Lightbox: React.FC<LightboxProps> = ({
                 type="button"
                 onClick={handleNext}
                 aria-label="Next photo"
-                className="w-[44px] h-[44px] rounded-full border border-white/20 bg-black/60 text-white hover:bg-white hover:text-black transition-colors flex items-center justify-center cursor-pointer"
+                className="w-[44px] h-[44px] rounded-full border border-white/20 bg-black/60 text-white hover:bg-[var(--red-500)] hover:text-white hover:border-[var(--red-500)] transition-colors flex items-center justify-center cursor-pointer"
               >
                 <span aria-hidden="true">→</span>
               </button>

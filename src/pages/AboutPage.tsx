@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { motion, useScroll, useTransform, MotionValue } from 'framer-motion';
 import { siteConfig } from '../data/siteConfig';
 import { Reveal } from '../components/Reveal';
+import { GlowCard } from '../components/ui/GlowCard';
+import { SectionLabel } from '../components/ui/SectionLabel';
 import { SmartImage } from '../components/SmartImage';
 import { TiltMedia } from '../components/ui/TiltMedia';
 import { SkillsSection } from '../sections/SkillsSection';
@@ -82,9 +84,9 @@ export const AboutPage: React.FC = () => {
       <section className="w-full pt-[180px] pb-16 sm:pb-24 bg-[#000000] text-white">
         <div className="max-w-[1280px] mx-auto px-5 sm:px-10">
           <Reveal>
-            <p className="text-[14px] font-medium text-[#8a8a8a] mb-6 select-none">
+            <SectionLabel className="mb-6">
               {about.label}
-            </p>
+            </SectionLabel>
           </Reveal>
 
           <div className="max-w-[1100px]">
@@ -109,19 +111,35 @@ export const AboutPage: React.FC = () => {
         <div className="max-w-[1280px] mx-auto px-5 sm:px-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             {/* LEFT: Sticky Portrait Card */}
-            <div className="lg:col-span-5 lg:sticky lg:top-[120px]">
-              <Reveal>
-                <TiltMedia>
-                  <SmartImage
-                    src={portraitSources[0]}
-                    fallbackSources={portraitSources.slice(1)}
-                    alt="Pratham Parmar"
-                    ratio="4/5"
-                    radius="28px"
-                    placeholderTitle="Pratham Parmar"
-                  />
-                </TiltMedia>
-              </Reveal>
+            <div className="lg:col-span-5 lg:sticky lg:top-[120px] relative">
+              <div
+                aria-hidden="true"
+                style={{
+                  background: 'radial-gradient(circle, rgba(255, 45, 61, 0.12) 0%, transparent 70%)',
+                  filter: 'blur(60px)',
+                }}
+                className="pointer-events-none absolute -inset-6 rounded-full z-0"
+              />
+              <div className="relative z-10">
+                <Reveal>
+                  <TiltMedia>
+                    <div className="relative rounded-[28px]">
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute top-0 left-0 w-[56px] h-[56px] rounded-tl-[28px] border-t border-l border-[rgba(255,45,61,0.55)] z-20"
+                      />
+                      <SmartImage
+                        src={portraitSources[0]}
+                        fallbackSources={portraitSources.slice(1)}
+                        alt="Pratham Parmar"
+                        ratio="4/5"
+                        radius="28px"
+                        placeholderTitle="Pratham Parmar"
+                      />
+                    </div>
+                  </TiltMedia>
+                </Reveal>
+              </div>
             </div>
 
             {/* RIGHT: Paragraphs + Direct Link to Work */}
@@ -174,7 +192,7 @@ export const AboutPage: React.FC = () => {
                   <Magnetic>
                     <Link
                       to="/stories"
-                      className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-[15px] font-medium text-white border border-white/20 hover:border-white transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-[15px] font-medium text-white border border-white/20 hover:border-[var(--red-500)] transition-colors cursor-pointer"
                     >
                       <MagneticInner>Read My Story</MagneticInner>
                     </Link>
@@ -192,7 +210,7 @@ export const AboutPage: React.FC = () => {
           <div className="divide-y divide-white/12">
             {about.facts.map((fact, idx) => (
               <Reveal key={idx} delay={idx * 0.08}>
-                <div className="py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="group relative py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <span className="text-[16px] text-[#8a8a8a] font-normal">
                     {fact.label}
                   </span>
@@ -200,7 +218,7 @@ export const AboutPage: React.FC = () => {
                   {fact.href ? (
                     <a
                       href={fact.href}
-                      className="group text-[22px] sm:text-[24px] font-medium text-white hover:text-neutral-300 transition-colors sm:text-right cursor-pointer select-none"
+                      className="text-[22px] sm:text-[24px] font-medium text-white hover:text-neutral-300 transition-colors sm:text-right cursor-pointer select-none"
                     >
                       <FactTextRoll text={fact.value} />
                     </a>
@@ -209,6 +227,15 @@ export const AboutPage: React.FC = () => {
                       {fact.value}
                     </span>
                   )}
+
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute left-0 right-0 bottom-0 h-px bg-[var(--red-500)] origin-left scale-x-0 group-hover:scale-x-100 ${
+                      reduce
+                        ? 'transition-none'
+                        : 'transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]'
+                    }`}
+                  />
                 </div>
               </Reveal>
             ))}
@@ -230,11 +257,11 @@ export const AboutPage: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {about.principles.items.map((principle, idx) => (
               <Reveal key={idx} delay={idx * 0.08}>
-                <div className="bg-[#0b0b0b] border border-white/12 rounded-[24px] p-8 min-h-[260px] flex flex-col justify-between hover:border-white/30 hover:-translate-y-1 transition-all duration-300 h-full">
-                  <span className="text-[14px] font-medium text-[#8a8a8a]">
+                <GlowCard className="group bg-[#0b0b0b] border border-white/12 rounded-[24px] p-8 min-h-[260px] flex flex-col justify-between h-full">
+                  <span className="relative z-[1] text-[14px] font-medium text-[#8a8a8a] group-hover:text-[var(--red-400)] transition-colors duration-300">
                     0{idx + 1}
                   </span>
-                  <div className="mt-8">
+                  <div className="relative z-[1] mt-8">
                     <h3 className="text-[24px] font-medium text-white mb-2 leading-snug">
                       {principle.title}
                     </h3>
@@ -242,7 +269,7 @@ export const AboutPage: React.FC = () => {
                       {principle.text}
                     </p>
                   </div>
-                </div>
+                </GlowCard>
               </Reveal>
             ))}
           </div>
@@ -253,7 +280,15 @@ export const AboutPage: React.FC = () => {
       <section className="cv-section w-full py-16 sm:py-24 bg-[#000000] text-white border-t border-white/12">
         <div className="max-w-[1280px] mx-auto px-5 sm:px-10">
           <Reveal>
-            <div className="bg-[#0b0b0b] border border-white/12 rounded-[28px] p-8 sm:p-[48px]">
+            <div className="relative overflow-hidden bg-[#0b0b0b] border border-white/12 rounded-[28px] p-8 sm:p-[48px]">
+              <span
+                aria-hidden="true"
+                style={{
+                  background:
+                    'linear-gradient(90deg, transparent 0%, rgba(255, 45, 61, 0.5) 50%, transparent 100%)',
+                }}
+                className="pointer-events-none absolute top-0 inset-x-8 h-px"
+              />
               <h2 className="text-[32px] sm:text-[40px] font-semibold text-white tracking-tight mb-4">
                 {about.beyond.title}
               </h2>

@@ -76,9 +76,9 @@ export const Toggle: React.FC<ToggleProps> = ({
       onPointerCancel={handlePointerRelease}
       onKeyDown={handleKeyDown}
       onKeyUp={handleKeyUp}
-      className={`relative inline-flex items-center w-[56px] h-[32px] rounded-full border shrink-0 cursor-pointer transition-colors duration-[250ms] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#141414] disabled:opacity-50 disabled:cursor-not-allowed ${
+      className={`relative inline-flex items-center w-[56px] h-[32px] rounded-full border shrink-0 cursor-pointer transition-colors duration-[250ms] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--red-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#141414] disabled:opacity-50 disabled:cursor-not-allowed ${
         checked
-          ? 'bg-white border-white'
+          ? 'bg-[var(--red-500)] border-[var(--red-500)]'
           : 'bg-[#262626] border-white/12'
       } ${className}`}
     >
@@ -99,7 +99,7 @@ export const Toggle: React.FC<ToggleProps> = ({
           transformOrigin: originX,
         }}
         className={`absolute left-[3px] top-[3px] w-[24px] h-[24px] rounded-full transition-colors duration-[250ms] ${
-          checked ? 'bg-black' : 'bg-[#8a8a8a]'
+          checked ? 'bg-white' : 'bg-[#8a8a8a]'
         }`}
       />
     </button>

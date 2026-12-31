@@ -106,13 +106,13 @@ export const PillTabs: React.FC<PillTabsProps> = ({
                 onChange(item.value);
               }
             }}
-            className="relative px-5 py-2.5 rounded-full text-[15px] sm:text-[16px] font-medium cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+            className="relative px-5 py-2.5 rounded-full text-[15px] sm:text-[16px] font-medium cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--red-400)]"
           >
             {isActive &&
               (reduce ? (
                 <span
                   aria-hidden="true"
-                  className="absolute inset-0 rounded-full bg-white"
+                  className="absolute inset-0 rounded-full bg-[var(--red-500)]"
                 />
               ) : (
                 <motion.span
@@ -125,14 +125,14 @@ export const PillTabs: React.FC<PillTabsProps> = ({
                     initial={hasInteractedRef.current ? { scaleX: 1 } : false}
                     animate={hasInteractedRef.current ? { scaleX: [1, 1.06, 1] } : { scaleX: 1 }}
                     transition={{ duration: 0.28, times: [0, 0.45, 1], ease: ease.out }}
-                    className="block w-full h-full rounded-full bg-white"
+                    className="block w-full h-full rounded-full bg-[var(--red-500)]"
                   />
                 </motion.span>
               ))}
 
             <span
               className={`relative z-10 transition-colors duration-[250ms] ${
-                isActive ? 'text-black' : 'text-[#8a8a8a] hover:text-white'
+                isActive ? 'text-white' : 'text-[#8a8a8a] hover:text-white'
               }`}
             >
               {item.label}

@@ -129,9 +129,21 @@ export const CareerSection: React.FC = () => {
           <Magnetic>
             <Link
               to="/about"
-              className="group inline-flex items-center px-[28px] py-[16px] rounded-full text-[16px] font-medium bg-white text-black hover:bg-neutral-200 transition-colors cursor-pointer"
+              className="relative overflow-hidden group border border-transparent hover:border-[var(--red-500)] inline-flex items-center px-[28px] py-[16px] rounded-full text-[16px] font-medium bg-white text-black transition-colors duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--red-400)]"
             >
-              <MagneticInner>
+              <span
+                aria-hidden="true"
+                className={`absolute inset-0 bg-[var(--red-500)] transform translate-y-full group-hover:translate-y-0 ${
+                  reduce
+                    ? 'transition-none'
+                    : 'transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)]'
+                }`}
+              />
+              <MagneticInner
+                className={`relative z-10 inline-flex items-center group-hover:text-white ${
+                  reduce ? 'transition-none' : 'transition-colors duration-350'
+                }`}
+              >
                 <TextRoll text="View About" />
               </MagneticInner>
             </Link>

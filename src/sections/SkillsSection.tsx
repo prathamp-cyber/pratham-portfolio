@@ -1,18 +1,18 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { motion, useInView, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion';
+import React, { useEffect, useMemo, useRef } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { Code2, Database, Smartphone, Users } from 'lucide-react';
 import { siteConfig, type SkillGroup } from '../data/siteConfig';
 import { Reveal } from '../components/Reveal';
 import { Marquee } from '../components/Marquee';
 import { Magnetic, MagneticInner } from '../components/ui/Magnetic';
+import { GlowCard } from '../components/ui/GlowCard';
+import { SectionLabel } from '../components/ui/SectionLabel';
 import { useMotionPrefs } from '../context/MotionPrefsContext';
 import { useContactModal } from '../context/ContactModalContext';
 import { ease, springs } from '../lib/motion';
 import './SkillsSection.css';
 
 const TILT_MAX_DEG = 4;
-const GLOW_RADIUS_PX = 260;
-const SCAN_DURATION_S = 0.9;
 const MARQUEE_SPEED_S = 55;
 const PILL_WAVE_MS = 45;
 
@@ -44,104 +44,11 @@ interface BentoCardProps {
 }
 
 const BentoCard: React.FC<BentoCardProps> = ({ group, index }) => {
-  const { reduce, finePointer } = useMotionPrefs();
-  const cardRef = useRef<HTMLDivElement>(null);
-  const scanHeightRef = useRef<number>(420);
-
-  const [isHovered, setIsHovered] = useState(false);
-  const [scanTriggered, setScanTriggered] = useState(false);
-
-  const isInView = useInView(cardRef, { once: true, margin: '-10%' });
-
-  // 3D Tilt MotionValues driven strictly inside rAF (finePointer && !reduce only)
-  const targetRotateX = useMotionValue(0);
-  const targetRotateY = useMotionValue(0);
-  const rotateX = useSpring(targetRotateX, springs.tilt);
-  const rotateY = useSpring(targetRotateY, springs.tilt);
-
-  const pointerRafRef = useRef<number | null>(null);
-  const pendingPointerRef = useRef<{ mx: number; my: number; rx: number; ry: number } | null>(
-    null
-  );
-
-  // Measure card height once upon first entering viewport for pure translateY scan line
-  useEffect(() => {
-    if (!isInView || scanTriggered || reduce) return;
-    if (cardRef.current) {
-      scanHeightRef.current = cardRef.current.offsetHeight || 420;
-    }
-    setScanTriggered(true);
-  }, [isInView, scanTriggered, reduce]);
-
-  useEffect(() => {
-    return () => {
-      if (pointerRafRef.current !== null) {
-        window.cancelAnimationFrame(pointerRafRef.current);
-      }
-    };
-  }, []);
-
-  const handlePointerEnter = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!finePointer || reduce || e.pointerType === 'touch') return;
-    setIsHovered(true);
-    if (cardRef.current) {
-      cardRef.current.style.willChange = 'transform';
-    }
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!finePointer || reduce || e.pointerType === 'touch') return;
-    const card = cardRef.current;
-    if (!card) return;
-
-    const rect = card.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
-
-    const mx = e.clientX - rect.left;
-    const my = e.clientY - rect.top;
-    const nx = Math.max(-1, Math.min(1, (mx / rect.width - 0.5) * 2));
-    const ny = Math.max(-1, Math.min(1, (my / rect.height - 0.5) * 2));
-
-    pendingPointerRef.current = {
-      mx,
-      my,
-      rx: -ny * TILT_MAX_DEG,
-      ry: nx * TILT_MAX_DEG,
-    };
-
-    if (pointerRafRef.current === null) {
-      pointerRafRef.current = window.requestAnimationFrame(() => {
-        pointerRafRef.current = null;
-        const next = pendingPointerRef.current;
-        const el = cardRef.current;
-        if (!next || !el) return;
-
-        el.style.setProperty('--mx', `${next.mx.toFixed(1)}px`);
-        el.style.setProperty('--my', `${next.my.toFixed(1)}px`);
-        targetRotateX.set(next.rx);
-        targetRotateY.set(next.ry);
-      });
-    }
-  };
-
-  const handlePointerLeave = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!finePointer || reduce || e.pointerType === 'touch') return;
-    if (pointerRafRef.current !== null) {
-      window.cancelAnimationFrame(pointerRafRef.current);
-      pointerRafRef.current = null;
-    }
-    setIsHovered(false);
-    targetRotateX.set(0);
-    targetRotateY.set(0);
-    if (cardRef.current) {
-      cardRef.current.style.willChange = 'auto';
-    }
-  };
+  const { reduce } = useMotionPrefs();
 
   const numText = `0${index + 1}`;
   const isWide = index === 0 || index === 3;
   const spanClass = isWide ? 'sm:col-span-1 lg:col-span-7' : 'sm:col-span-1 lg:col-span-5';
-  const pointerMode = finePointer && !reduce ? 'fine' : !finePointer ? 'coarse' : 'reduced';
 
   return (
     <motion.div
@@ -155,46 +62,16 @@ const BentoCard: React.FC<BentoCardProps> = ({ group, index }) => {
       }
       className={spanClass}
     >
-      <motion.div
-        ref={cardRef}
-        data-pointer={pointerMode}
-        data-hovered={isHovered ? 'true' : 'false'}
-        onPointerEnter={handlePointerEnter}
-        onPointerMove={handlePointerMove}
-        onPointerLeave={handlePointerLeave}
+      <GlowCard
+        tiltMax={TILT_MAX_DEG}
+        scan={true}
         style={
           {
-            rotateX: finePointer && !reduce ? rotateX : 0,
-            rotateY: finePointer && !reduce ? rotateY : 0,
-            transformStyle: 'preserve-3d',
-            '--glow-radius': `${GLOW_RADIUS_PX}px`,
             '--pill-wave': reduce ? '0ms' : `${PILL_WAVE_MS}ms`,
           } as React.CSSProperties
         }
         className="skills-bento-card h-full bg-[#0a0a0a] border border-white/[0.08] rounded-[28px] p-[24px] sm:p-[36px] flex flex-col justify-between"
       >
-        {/* One-time Scan Line on Enter */}
-        {scanTriggered && !reduce && (
-          <motion.span
-            aria-hidden="true"
-            initial={{ y: 0, opacity: 0 }}
-            animate={{
-              y: [0, scanHeightRef.current],
-              opacity: [0, 1, 1, 0],
-            }}
-            transition={{
-              duration: SCAN_DURATION_S,
-              ease: ease.out,
-              times: [0, 0.15, 0.85, 1],
-            }}
-            style={{
-              background: 'linear-gradient(90deg, transparent, var(--red-500), transparent)',
-              boxShadow: '0 0 18px var(--red-glow)',
-            }}
-            className="pointer-events-none absolute top-0 left-0 right-0 h-[2px] z-20"
-          />
-        )}
-
         {/* Watermark Numeral "01".."04" */}
         <div
           aria-hidden="true"
@@ -261,7 +138,7 @@ const BentoCard: React.FC<BentoCardProps> = ({ group, index }) => {
             ))}
           </ul>
         </div>
-      </motion.div>
+      </GlowCard>
     </motion.div>
   );
 };
@@ -360,17 +237,9 @@ export const SkillsSection: React.FC = () => {
       <div className="relative z-[1] max-w-[1280px] mx-auto px-5 sm:px-10">
         {/* Eyebrow Label with 8px Red Pulsing Dot */}
         <Reveal>
-          <div className="flex items-center gap-3 mb-5 select-none">
-            <span aria-hidden="true" className="relative inline-flex w-[8px] h-[8px] shrink-0">
-              {!reduce && (
-                <span className="skills-dot-pulse skills-anim absolute inset-0 rounded-full bg-[var(--red-500)]" />
-              )}
-              <span className="relative inline-block w-[8px] h-[8px] rounded-full bg-[var(--red-500)]" />
-            </span>
-            <p className="text-[14px] font-medium text-[#8a8a8a]">
-              What I work with
-            </p>
-          </div>
+          <SectionLabel observe={false} className="mb-5">
+            What I work with
+          </SectionLabel>
         </Reveal>
 
         {/* Parallax Header Container (Preserving Shared Heading Token) */}

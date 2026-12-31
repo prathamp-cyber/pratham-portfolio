@@ -10,13 +10,17 @@ import {
 } from 'framer-motion';
 import { siteConfig } from '../../data/siteConfig';
 import { useMotionPrefs } from '../../context/MotionPrefsContext';
+import { SectionLabel } from '../ui/SectionLabel';
 
 const SCROLL_HEIGHT_VH_DESKTOP = 260;
 const SCROLL_HEIGHT_VH_MOBILE = 220;
 const UNLIT_OPACITY = 0.24;
 const SETTLED_OPACITY = 0.6;
 const SPOTLIGHT_OPACITY = 0.55;
-const KEYWORD_COLOR = '#F2B544';
+const KEYWORD_COLOR = 'var(--red-500)';
+const KEYWORD_TEXT_COLOR = 'var(--red-400)';
+const SPOTLIGHT_RADIAL_GRADIENT =
+  'radial-gradient(ellipse at center, rgba(255,45,61,0.16) 0%, rgba(255,45,61,0.06) 35%, transparent 70%)';
 const CURSOR_LIGHT_OPACITY = 0.5;
 const CURSOR_LIGHT_RADIUS_PX = 170;
 const DUST_COUNT_DESKTOP = 14;
@@ -173,13 +177,16 @@ const SpotlightWordLit: React.FC<SpotlightWordLitProps> = ({
       {/* Placeholder keeps identical inline-block layout footprint */}
       <span className="opacity-0 select-none">{word}</span>
 
-      {/* Lit white layer with focus-pull blur */}
+      {/* Lit keyword/word layer with focus-pull blur */}
       <motion.span
         style={{
           opacity: litOpacity,
           filter: litFilter,
+          ...(isKeyword ? { color: KEYWORD_TEXT_COLOR } : {}),
         }}
-        className="absolute inset-0 text-white pointer-events-none select-none"
+        className={`absolute inset-0 pointer-events-none select-none ${
+          isKeyword ? '' : 'text-white'
+        }`}
       >
         {word}
       </motion.span>
@@ -585,12 +592,12 @@ const ScrollDrivenSpotlight: React.FC<{
           className="w-full max-w-[1280px] mx-auto px-5 sm:px-10 relative z-10"
         >
           <div className="max-w-[1100px]">
-            <p className="text-[14px] font-medium text-[#8a8a8a] mb-6 select-none">
+            <SectionLabel observe={false} className="mb-6">
               {label}
-            </p>
+            </SectionLabel>
 
             <div className="relative">
-              {/* Spotlight Light Container (Amber Ellipse + Trailing Dust Comet) */}
+              {/* Spotlight Light Container (Red Ellipse + Trailing Dust Comet) */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 z-0"
@@ -602,14 +609,13 @@ const ScrollDrivenSpotlight: React.FC<{
                     translateX: '-50%',
                     translateY: '-50%',
                     opacity: spotlightOpacity,
-                    background:
-                      'radial-gradient(ellipse at center, rgba(242,181,68,0.16) 0%, rgba(242,181,68,0.06) 35%, transparent 70%)',
+                    background: SPOTLIGHT_RADIAL_GRADIENT,
                     filter: 'blur(30px)',
                   }}
                   className="pointer-events-none absolute left-0 top-0 w-[90vw] md:w-[60vw] h-[34vh] mix-blend-normal"
                 />
 
-                {/* Trailing Amber Dust Group */}
+                {/* Trailing Red Dust Group */}
                 <motion.div
                   style={{
                     x: dustX,
@@ -764,9 +770,9 @@ export const SpotlightStatement: React.FC = () => {
       >
         <div className="max-w-[1280px] mx-auto px-5 sm:px-10">
           <div className="max-w-[1100px]">
-            <p className="text-[14px] font-medium text-[#8a8a8a] mb-6 select-none">
+            <SectionLabel className="mb-6">
               {statement.label}
-            </p>
+            </SectionLabel>
             <p className="text-[clamp(28px,7.4vw,40px)] md:text-[clamp(32px,4.4vw,68px)] font-semibold tracking-[-0.035em] leading-[1.15] text-white [text-wrap:balance]">
               {statement.text}
             </p>
@@ -776,7 +782,7 @@ export const SpotlightStatement: React.FC = () => {
     );
   }
 
-  // Static reduced-motion presentation (all normal words at SETTLED_OPACITY, keywords white + underline)
+  // Static reduced-motion presentation (all normal words at SETTLED_OPACITY, keywords accented + underline)
   if (reduce) {
     return (
       <section
@@ -786,9 +792,9 @@ export const SpotlightStatement: React.FC = () => {
       >
         <div className="max-w-[1280px] mx-auto px-5 sm:px-10">
           <div className="max-w-[1100px]">
-            <p className="text-[14px] font-medium text-[#8a8a8a] mb-6 select-none">
+            <SectionLabel className="mb-6">
               {statement.label}
-            </p>
+            </SectionLabel>
             <p
               aria-label={statement.text}
               className="text-[clamp(28px,7.4vw,40px)] md:text-[clamp(32px,4.4vw,68px)] font-semibold tracking-[-0.035em] leading-[1.15] text-left [text-wrap:balance]"
@@ -803,8 +809,11 @@ export const SpotlightStatement: React.FC = () => {
                     className="relative inline-block mr-[0.26em] align-baseline"
                   >
                     <span
-                      style={{ opacity: isKeyword ? 1 : SETTLED_OPACITY }}
-                      className="text-white"
+                      style={{
+                        opacity: isKeyword ? 1 : SETTLED_OPACITY,
+                        ...(isKeyword ? { color: KEYWORD_TEXT_COLOR } : {}),
+                      }}
+                      className={isKeyword ? undefined : 'text-white'}
                     >
                       {word}
                     </span>

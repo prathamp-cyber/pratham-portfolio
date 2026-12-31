@@ -6,6 +6,7 @@ import { LenisProvider, useLenis } from './context/LenisContext';
 import { ContactModalProvider } from './context/ContactModalContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Header } from './components/Header';
+import { ScrollProgress } from './components/ui/ScrollProgress';
 import { PageSkeleton } from './components/PageSkeleton';
 import { Hero } from './sections/Hero';
 import { ShowcaseSection } from './sections/ShowcaseSection';
@@ -22,8 +23,7 @@ import { siteConfig } from './data/siteConfig';
 import { ease } from './lib/motion';
 
 const AboutPage = lazy(() => import('./pages/AboutPage'));
-const CaseStudiesListPage = lazy(() => import('./pages/CaseStudiesListPage'));
-const CaseStudyDetailPage = lazy(() => import('./pages/CaseStudyDetailPage'));
+const WorkPage = lazy(() => import('./pages/WorkPage'));
 const StoriesPage = lazy(() => import('./pages/StoriesPage'));
 const ContactPage = lazy(() => import('./pages/ContactPage'));
 const ComingSoonPage = lazy(() => import('./pages/ComingSoonPage'));
@@ -119,7 +119,7 @@ const SuspenseBeacon: React.FC<{ onLoadingChange: (loading: boolean) => void }> 
 const AnimatedRoutes: React.FC = () => {
   const location = useLocation();
   const { reduce } = useMotionPrefs();
-  const { caseStudies: hasCaseStudies, articles: hasArticles } = siteConfig.features;
+  const { work: hasWork, articles: hasArticles } = siteConfig.features;
   const [isChunkLoading, setIsChunkLoading] = useState(false);
 
   return (
@@ -147,7 +147,7 @@ const AnimatedRoutes: React.FC = () => {
                 path="/work"
                 element={
                   <ErrorBoundary>
-                    {hasCaseStudies ? <CaseStudiesListPage /> : <ComingSoonPage />}
+                    {hasWork ? <WorkPage /> : <ComingSoonPage />}
                   </ErrorBoundary>
                 }
               />
@@ -161,19 +161,11 @@ const AnimatedRoutes: React.FC = () => {
               />
               <Route
                 path="/casestudies"
-                element={
-                  <ErrorBoundary>
-                    {hasCaseStudies ? <CaseStudiesListPage /> : <ComingSoonPage />}
-                  </ErrorBoundary>
-                }
+                element={<Navigate to="/work" replace />}
               />
               <Route
                 path="/casestudies/:slug"
-                element={
-                  <ErrorBoundary>
-                    {hasCaseStudies ? <CaseStudyDetailPage /> : <ComingSoonPage />}
-                  </ErrorBoundary>
-                }
+                element={<Navigate to="/work" replace />}
               />
               <Route
                 path="/case-studies"
@@ -239,7 +231,8 @@ export const App: React.FC = () => {
         <ContactModalProvider>
           <BrowserRouter>
             <ScrollToTop />
-            <div className="relative min-h-screen bg-[#000000] text-white font-sans antialiased overflow-x-clip selection:bg-amber-500/30 selection:text-white">
+            <div className="relative min-h-screen bg-[#000000] text-white font-sans antialiased overflow-x-clip">
+              <ScrollProgress />
               <Header isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
               <AnimatedRoutes />
             </div>

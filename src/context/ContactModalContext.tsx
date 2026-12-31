@@ -16,9 +16,14 @@ import {
 
 export type ModalOrigin = HTMLElement | DOMRect | null | undefined;
 
+export interface ContactModalPreset {
+  projectType?: string;
+  message?: string;
+}
+
 interface ContactModalContextType {
   isOpen: boolean;
-  open: (origin?: ModalOrigin) => void;
+  open: (origin?: ModalOrigin, preset?: ContactModalPreset) => void;
   close: () => void;
 }
 
@@ -73,7 +78,7 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const messageInputRef = useRef<HTMLTextAreaElement>(null);
   const modalPanelRef = useRef<HTMLDivElement>(null);
 
-  const open = useCallback((origin?: ModalOrigin) => {
+  const open = useCallback((origin?: ModalOrigin, preset?: ContactModalPreset) => {
     const rect = extractOriginRect(origin);
     originRectRef.current = rect;
 
@@ -81,6 +86,21 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
       openerRef.current = origin as HTMLElement;
     } else {
       openerRef.current = document.activeElement as HTMLElement | null;
+    }
+
+    if (preset?.projectType) {
+      const target = preset.projectType.trim().toLowerCase();
+      const matched = PROJECT_TYPES.find((type) => type.toLowerCase() === target);
+      if (matched) {
+        setProjectType(matched);
+      }
+    }
+
+    if (preset?.message) {
+      const presetMsg = preset.message;
+      setMessage((prev) => (prev.trim() === '' ? presetMsg : prev));
+      setErrors((prev) => ({ ...prev, message: undefined }));
+      setTouched((prev) => ({ ...prev, message: false }));
     }
 
     setSubmitState('idle');
@@ -356,12 +376,22 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
                   }}
                   className="relative z-10 max-w-[640px] w-[calc(100%-32px)] bg-[#141414] border border-white/[0.08] rounded-[32px] p-6 sm:p-10 max-h-[calc(100svh-48px)] overflow-y-auto text-white shadow-2xl my-auto"
                 >
+                  {/* Top Red Hairline */}
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      background:
+                        'linear-gradient(90deg, transparent 0%, rgba(255, 45, 61, 0.45) 50%, transparent 100%)',
+                    }}
+                    className="pointer-events-none absolute top-0 inset-x-8 h-px z-20"
+                  />
+
                   <div className="absolute top-6 right-6 sm:top-8 sm:right-8 z-20">
                     <Magnetic>
                       <button
                         onClick={handleCloseModal}
                         aria-label="Close modal"
-                        className="w-[44px] h-[44px] rounded-full border border-white/15 flex items-center justify-center text-white hover:bg-white hover:border-white hover:text-black transition-all duration-300 cursor-pointer select-none"
+                        className="w-[44px] h-[44px] rounded-full border border-white/15 flex items-center justify-center text-white hover:bg-[var(--red-500)] hover:border-[var(--red-500)] hover:text-white transition-all duration-300 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--red-400)]"
                       >
                         <MagneticInner>
                           <svg
@@ -391,7 +421,7 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
                         transition={{ duration: reduce ? 0.2 : 0.35, ease: ease.out }}
                         className="py-8 flex flex-col items-center text-center select-none"
                       >
-                        <div className="w-20 h-20 rounded-full border-2 border-white/20 flex items-center justify-center mb-6 relative">
+                        <div className="w-20 h-20 rounded-full bg-[#0b0b0b] border border-[var(--red-500)] flex items-center justify-center mb-6 relative">
                           <motion.svg
                             viewBox="0 0 52 52"
                             className="w-12 h-12 text-white"
@@ -499,7 +529,7 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
                                 placeholder="Your name"
                                 className={`bg-[#0b0b0b] border ${
                                   errors.name && touched.name ? 'border-red-500/60' : 'border-white/12'
-                                } rounded-[16px] px-[18px] py-[16px] text-[16px] text-white placeholder:text-[#555] w-full focus:outline-none focus:border-white/50 focus:ring-4 focus:ring-white/[0.08] transition-all duration-250`}
+                                } rounded-[16px] px-[18px] py-[16px] text-[16px] text-white placeholder:text-[#555] w-full focus:outline-none focus:border-[var(--red-400)] focus:ring-4 focus:ring-[rgba(255,45,61,0.14)] transition-all duration-250`}
                               />
                               {errors.name && touched.name && (
                                 <span className="text-[14px] text-[#ff7a7a] mt-1.5 font-normal block">
@@ -529,7 +559,7 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
                                 placeholder="you@example.com"
                                 className={`bg-[#0b0b0b] border ${
                                   errors.email && touched.email ? 'border-red-500/60' : 'border-white/12'
-                                } rounded-[16px] px-[18px] py-[16px] text-[16px] text-white placeholder:text-[#555] w-full focus:outline-none focus:border-white/50 focus:ring-4 focus:ring-white/[0.08] transition-all duration-250`}
+                                } rounded-[16px] px-[18px] py-[16px] text-[16px] text-white placeholder:text-[#555] w-full focus:outline-none focus:border-[var(--red-400)] focus:ring-4 focus:ring-[rgba(255,45,61,0.14)] transition-all duration-250`}
                               />
                               {errors.email && touched.email && (
                                 <span className="text-[14px] text-[#ff7a7a] mt-1.5 font-normal block">
@@ -597,7 +627,7 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
                                     placeholder="+1 (555) 000-0000"
                                     className={`bg-[#0b0b0b] border ${
                                       errors.phone && touched.phone ? 'border-red-500/60' : 'border-white/12'
-                                    } rounded-[16px] px-[18px] py-[16px] text-[16px] text-white placeholder:text-[#555] w-full focus:outline-none focus:border-white/50 focus:ring-4 focus:ring-white/[0.08] transition-all duration-250`}
+                                    } rounded-[16px] px-[18px] py-[16px] text-[16px] text-white placeholder:text-[#555] w-full focus:outline-none focus:border-[var(--red-400)] focus:ring-4 focus:ring-[rgba(255,45,61,0.14)] transition-all duration-250`}
                                   />
                                   {errors.phone && touched.phone && (
                                     <span className="text-[14px] text-[#ff7a7a] mt-1.5 font-normal block">
@@ -623,8 +653,8 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
                                     onClick={() => setProjectType(isSelected ? '' : type)}
                                     className={`px-4 py-2.5 rounded-full text-[14px] font-medium border transition-all duration-200 cursor-pointer select-none ${
                                       isSelected
-                                        ? 'bg-white text-black border-white shadow-sm scale-[1.02]'
-                                        : 'bg-[#0b0b0b] text-[#a8a8a8] border-white/12 hover:border-white/30 hover:text-white'
+                                        ? 'bg-[var(--red-500)] text-white border-[var(--red-500)] shadow-sm scale-[1.02]'
+                                        : 'bg-[#0b0b0b] text-[#a8a8a8] border-white/12 hover:border-[rgba(255,45,61,0.45)] hover:text-white'
                                     }`}
                                   >
                                     {type}
@@ -655,7 +685,7 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
                               placeholder="Briefly describe your project, timeline, and goals..."
                               className={`bg-[#0b0b0b] border ${
                                 errors.message && touched.message ? 'border-red-500/60' : 'border-white/12'
-                              } rounded-[16px] px-[18px] py-[16px] text-[16px] text-white placeholder:text-[#555] w-full focus:outline-none focus:border-white/50 focus:ring-4 focus:ring-white/[0.08] transition-all duration-250 resize-none`}
+                              } rounded-[16px] px-[18px] py-[16px] text-[16px] text-white placeholder:text-[#555] w-full focus:outline-none focus:border-[var(--red-400)] focus:ring-4 focus:ring-[rgba(255,45,61,0.14)] transition-all duration-250 resize-none`}
                             />
                             {errors.message && touched.message && (
                               <span className="text-[14px] text-[#ff7a7a] mt-1.5 font-normal block">

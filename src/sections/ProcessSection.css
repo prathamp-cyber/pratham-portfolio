@@ -14,68 +14,14 @@
 }
 
 .process-step-card {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
+  transition: border-color 0.35s ease;
+}
+
+.process-step-num {
   transition:
-    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.35s ease;
-}
-
-.process-step-card:hover {
-  transform: translateY(-4px);
-}
-
-.process-step-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  padding: 1px;
-  border-radius: inherit;
-  background: radial-gradient(
-    220px circle at var(--mx, -999px) var(--my, -999px),
-    rgba(255, 45, 61, 0.88),
-    transparent 60%
-  );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-  z-index: 2;
-  opacity: 0;
-  transition: opacity 0.35s ease;
-}
-
-.process-step-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(
-    220px circle at var(--mx, -999px) var(--my, -999px),
-    rgba(255, 45, 61, 0.10),
-    transparent 70%
-  );
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0;
-  transition: opacity 0.35s ease;
-}
-
-.process-step-card[data-pointer="fine"][data-hovered="true"]::before,
-.process-step-card[data-pointer="fine"][data-hovered="true"]::after {
-  opacity: 1;
-}
-
-/* Touch / No-hover static soft red corner glow */
-.process-step-card[data-pointer="coarse"]::after {
-  background: radial-gradient(
-    220px circle at 100% 0%,
-    rgba(255, 45, 61, 0.08),
-    transparent 70%
-  );
-  opacity: 1;
+    color 0.3s ease,
+    border-color 0.3s ease,
+    background-color 0.3s ease;
 }
 
 /* Watermark Numeral Stroke */
@@ -153,8 +99,7 @@
   transform: none !important;
 }
 
-[data-motion-reduce="true"] .process-step-card::before,
-[data-motion-reduce="true"] .process-step-card::after,
+[data-motion-reduce="true"] .process-step-num,
 [data-motion-reduce="true"] .process-watermark-hover,
 [data-motion-reduce="true"] .process-tool-chip {
   transition-duration: 0ms !important;

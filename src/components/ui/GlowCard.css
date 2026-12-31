@@ -1,0 +1,71 @@
+.glow-card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.glow-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: radial-gradient(
+    var(--glow-radius, 260px) circle at var(--mx, -999px) var(--my, -999px),
+    rgba(255, 45, 61, 0.95),
+    transparent 60%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 20;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.glow-card[data-inner-glow="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    var(--glow-radius, 260px) circle at var(--mx, -999px) var(--my, -999px),
+    rgba(255, 45, 61, 0.12),
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.glow-card[data-pointer="fine"][data-hovered="true"]::before,
+.glow-card[data-pointer="fine"][data-hovered="true"][data-inner-glow="true"]::after {
+  opacity: 1;
+}
+
+/* Touch / No-hover static soft top-right red corner glow */
+.glow-card[data-pointer="coarse"][data-inner-glow="true"]::after {
+  background: radial-gradient(
+    260px circle at 100% 0%,
+    rgba(255, 45, 61, 0.10),
+    transparent 70%
+  );
+  opacity: 1;
+}
+
+[data-motion-reduce="true"] .glow-card::before,
+[data-motion-reduce="true"] .glow-card::after {
+  transition-duration: 0ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow-card::before,
+  .glow-card::after {
+    transition-duration: 0ms !important;
+  }
+}

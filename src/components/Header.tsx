@@ -72,7 +72,7 @@ export const Header: React.FC<HeaderProps> = ({ isMenuOpen, setIsMenuOpen }) => 
         }}
         className={`w-full flex items-center justify-between px-4 sm:px-10 lg:px-12 pt-5 pb-5 md:pt-6 md:pb-6 pointer-events-auto transition-colors duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           scrolled
-            ? 'bg-black/55 backdrop-blur-[14px] border-b border-white/[0.06] shadow-lg'
+            ? 'bg-black/55 backdrop-blur-[14px] border-b border-[rgba(255,45,61,0.18)] shadow-lg'
             : 'bg-transparent border-b border-transparent'
         }`}
       >

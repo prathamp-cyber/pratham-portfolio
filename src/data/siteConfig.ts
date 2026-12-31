@@ -133,9 +133,38 @@ export interface AchievementsConfig {
 }
 
 export interface FeatureFlags {
+  work: boolean;
   caseStudies: boolean;
   articles: boolean;
   stories: boolean;
+}
+
+export interface WorkStat {
+  value: number;
+  label: string;
+}
+
+export interface WorkProjectDetail {
+  industry?: string;
+  role?: string;
+  inside?: string[];
+}
+
+export interface WorkConfig {
+  label: string;
+  title: string;
+  intro: string;
+  stats: WorkStat[];
+  featuredLabel: string;
+  industryLabel: string;
+  roleLabel: string;
+  insideLabel: string;
+  ctaLabel: string;
+  details: Record<string, WorkProjectDetail>;
+  servicesTitle: string;
+  services: string[];
+  processTitle: string;
+  moreSoon: string;
 }
 
 export interface StoryChapter {
@@ -175,7 +204,10 @@ export interface SiteConfig {
   projects: Project[];
   projectsSection: {
     title: string;
+    linkLabel: string;
+    linkUrl: string;
   };
+  work: WorkConfig;
   showcase: {
     label: string;
     title: string;
@@ -328,6 +360,7 @@ export const siteConfig: SiteConfig = {
   skills: skillGroupsData.flatMap((group) => group.items),
   skillGroups: skillGroupsData,
   features: {
+    work: true,
     caseStudies: false,
     articles: false,
     stories: true,
@@ -335,6 +368,72 @@ export const siteConfig: SiteConfig = {
   projects: projectsData,
   projectsSection: {
     title: 'Live Projects',
+    linkLabel: 'View all work',
+    linkUrl: '/work',
+  },
+  work: {
+    label: 'Work',
+    title: 'Selected work',
+    intro:
+      'A selection of websites designed and built at Rann Studio for businesses in fashion retail, the timber trade, a temple community and architecture.',
+    stats: [
+      { value: 4, label: 'Live websites' },
+      { value: 4, label: 'Industries covered' },
+    ],
+    featuredLabel: 'Featured',
+    industryLabel: 'Industry',
+    roleLabel: 'Role',
+    insideLabel: "What's inside",
+    ctaLabel: 'Visit live site',
+    details: {
+      'preeti-designer': {
+        industry: 'Fashion and ethnic wear',
+        role: 'Design and development',
+        inside: [
+          'Groom wear, sherwani and ethnic wear collections',
+          'Buy or rent options for customers',
+          'A local Gandhidham boutique brought online',
+        ],
+      },
+      'vadiya-impex': {
+        industry: 'Timber import and export',
+        role: 'Design and development',
+        inside: [
+          'Premium teak and hardwood range',
+          'Kiln drying and custom timber solutions',
+          'Serving Gandhidham, Kutch, Gujarat and Bangalore',
+        ],
+      },
+      'iskcon-gandhidham': {
+        industry: 'Temple and community',
+        role: 'Design and development',
+        inside: [
+          'Darshan and aarti timings',
+          'Festivals, kirtans and Bhagavad Gita content',
+          'Seva and 80G donations',
+        ],
+      },
+      'the-ad-efffect': {
+        industry: 'Architecture and interior design',
+        role: 'Design and development',
+        inside: [
+          'Minimalist residential and commercial work',
+          "A luxury studio identity built around 'Form Follows Function'",
+          'Architecture and interior design services',
+        ],
+      },
+    },
+    servicesTitle: 'What I can build for you',
+    services: [
+      'Website',
+      'Web app',
+      'E-commerce store',
+      'Booking system',
+      'Mobile app',
+      'Something else',
+    ],
+    processTitle: 'How a project runs',
+    moreSoon: 'More projects are on the way.',
   },
   showcase: {
     label: 'The Showcase',
@@ -347,7 +446,7 @@ export const siteConfig: SiteConfig = {
       image: projectsData[0].image,
       url: projectsData[0].liveUrl,
     },
-    linkLabel: 'View all work',
+    linkLabel: 'View more',
     linkUrl: '/work',
     tiles: projectsData.slice(1).map((p) => ({
       title: p.title,

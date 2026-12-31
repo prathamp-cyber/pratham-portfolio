@@ -1,11 +1,15 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Reveal } from '../components/Reveal';
+import { SectionLabel } from '../components/ui/SectionLabel';
+import { useMotionPrefs } from '../context/MotionPrefsContext';
 import { CTASection } from '../sections/CTASection';
 import { Footer } from '../components/Footer';
 import { Magnetic, MagneticInner } from '../components/ui/Magnetic';
 
 export const NotFoundPage: React.FC = () => {
+  const { reduce } = useMotionPrefs();
+
   useEffect(() => {
     document.title = 'Page Not Found | Pratham Parmar';
   }, []);
@@ -15,9 +19,9 @@ export const NotFoundPage: React.FC = () => {
       <section className="w-full pt-[220px] pb-24 sm:pb-32 bg-[#000000] text-white">
         <div className="max-w-[1280px] mx-auto px-5 sm:px-10 text-center flex flex-col items-center">
           <Reveal>
-            <p className="text-[14px] font-medium text-[#8a8a8a] mb-4 select-none">
+            <SectionLabel className="justify-center mb-4">
               404
-            </p>
+            </SectionLabel>
           </Reveal>
 
           <div className="pb-[0.18em] -mb-[0.18em] overflow-hidden mb-6">
@@ -36,14 +40,22 @@ export const NotFoundPage: React.FC = () => {
 
           <Reveal delay={0.3}>
             <Magnetic>
-              <Link
-                to="/"
-                className="group inline-flex items-center px-[28px] py-[16px] rounded-full text-[16px] font-medium bg-white text-black hover:bg-neutral-200 transition-colors cursor-pointer select-none"
-              >
-                <MagneticInner>
-                  <span>Back to home</span>
-                </MagneticInner>
-              </Link>
+              <div className="relative inline-flex">
+                {!reduce && (
+                  <span aria-hidden="true" className="red-cta-pulse-ring" />
+                )}
+                <Link
+                  to="/"
+                  className="red-cta-btn group relative overflow-hidden inline-flex items-center justify-center h-[56px] px-[28px] rounded-full text-[16px] font-semibold text-white cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--red-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                >
+                  {!reduce && (
+                    <span aria-hidden="true" className="red-cta-shine" />
+                  )}
+                  <MagneticInner className="relative z-10 inline-flex items-center">
+                    <span>Back to home</span>
+                  </MagneticInner>
+                </Link>
+              </div>
             </Magnetic>
           </Reveal>
         </div>

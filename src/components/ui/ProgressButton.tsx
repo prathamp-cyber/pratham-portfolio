@@ -120,21 +120,25 @@ export const ProgressButton: React.FC<ProgressButtonProps> = ({
             ? { duration: 0.35, ease: ease.out }
             : { duration: 0.2 }
         }
-        className={`relative flex items-center justify-center overflow-hidden select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
+        className={`relative flex items-center justify-center overflow-hidden select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--red-400)] ${
           isDisabled ? 'pointer-events-none cursor-default' : 'cursor-pointer'
         } ${
           isTrack
-            ? 'w-full h-[10px] rounded-full bg-white/15'
+            ? 'w-full h-[10px] rounded-full bg-[rgba(255,45,61,0.28)]'
             : isCircle
-            ? 'w-[56px] h-[56px] rounded-full bg-white text-black'
-            : 'w-full h-[56px] rounded-full bg-white text-black hover:bg-neutral-200 transition-colors'
+            ? 'w-[56px] h-[56px] rounded-full bg-[#0b0b0b] border border-[var(--red-500)] text-white'
+            : 'red-cta-btn group w-full h-[56px] rounded-full text-white'
         }`}
         style={{
-          transitionProperty: isTrack || isCircle ? 'width, height, background-color' : 'background-color',
+          transitionProperty: isTrack || isCircle ? 'width, height, background-color, border-color' : 'background-color, transform, box-shadow',
           transitionDuration: reduce ? '0.2s' : '0.28s',
           transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
         }}
       >
+        {state === 'idle' && !reduce && (
+          <span aria-hidden="true" className="red-cta-shine" />
+        )}
+
         {/* Idle Label */}
         <AnimatePresence mode="wait">
           {state === 'idle' && (
@@ -144,7 +148,7 @@ export const ProgressButton: React.FC<ProgressButtonProps> = ({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: reduce ? 0.15 : 0.15 }}
-              className="text-[18px] font-medium text-black"
+              className="relative z-10 text-[18px] font-semibold text-white"
             >
               {label}
             </motion.span>
@@ -165,7 +169,7 @@ export const ProgressButton: React.FC<ProgressButtonProps> = ({
           />
         )}
 
-        {/* Success Checkmark Circle */}
+        {/* Success Checkmark Circle (white-on-dark with thin red ring) */}
         {isCircle && (
           <motion.svg
             viewBox="0 0 24 24"
@@ -176,7 +180,7 @@ export const ProgressButton: React.FC<ProgressButtonProps> = ({
             strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="text-black"
+            className="text-white"
             aria-hidden="true"
           >
             <motion.path

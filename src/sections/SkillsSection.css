@@ -58,67 +58,6 @@
   mask-image: radial-gradient(ellipse 78% 72% at 50% 50%, #000 35%, transparent 100%);
 }
 
-/* Bento Card Pseudo-Element Cursor Glows */
-.skills-bento-card {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-
-.skills-bento-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  padding: 1px;
-  border-radius: inherit;
-  background: radial-gradient(
-    var(--glow-radius, 260px) circle at var(--mx, -999px) var(--my, -999px),
-    rgba(255, 45, 61, 0.95),
-    transparent 60%
-  );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-  z-index: 2;
-  opacity: 0;
-  transition: opacity 0.35s ease;
-}
-
-.skills-bento-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(
-    var(--glow-radius, 260px) circle at var(--mx, -999px) var(--my, -999px),
-    rgba(255, 45, 61, 0.12),
-    transparent 70%
-  );
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0;
-  transition: opacity 0.35s ease;
-}
-
-.skills-bento-card[data-pointer="fine"][data-hovered="true"]::before,
-.skills-bento-card[data-pointer="fine"][data-hovered="true"]::after {
-  opacity: 1;
-}
-
-/* Touch / No-hover static soft top-right red corner glow */
-.skills-bento-card[data-pointer="coarse"]::after {
-  background: radial-gradient(
-    260px circle at 100% 0%,
-    rgba(255, 45, 61, 0.10),
-    transparent 70%
-  );
-  opacity: 1;
-}
-
 /* Watermark Numeral Stroke */
 .skills-watermark-base {
   color: transparent;
@@ -262,9 +201,7 @@
 
 [data-motion-reduce="true"] .skills-pill,
 [data-motion-reduce="true"] .skills-watermark-hover,
-[data-motion-reduce="true"] .skills-marquee-item,
-[data-motion-reduce="true"] .skills-bento-card::before,
-[data-motion-reduce="true"] .skills-bento-card::after {
+[data-motion-reduce="true"] .skills-marquee-item {
   transition-duration: 0ms !important;
 }
 

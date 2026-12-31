@@ -8,7 +8,7 @@ import { ease } from '../lib/motion';
 import { FlipLogo } from './FlipLogo';
 import { MenuButton } from './ui/MenuButton';
 import { SmartImage } from './SmartImage';
-import { TiltMedia } from './ui/TiltMedia';
+import { GlowCard } from './ui/GlowCard';
 import { SearchExpand } from './SearchExpand';
 import { Toggle } from './ui/Toggle';
 
@@ -156,12 +156,12 @@ export const MenuPanelOverlay: React.FC<MenuPanelOverlayProps> = ({
           }}
           className="fixed inset-0 z-[60] bg-[#000000] overflow-y-auto pointer-events-auto"
         >
-          {/* Top-left warm glow matching hero */}
+          {/* Top-left red glow */}
           <div
             className="absolute top-0 left-0 w-full h-[800px] pointer-events-none z-0"
             style={{
               background:
-                'radial-gradient(circle 800px at 20% 0%, rgba(120, 85, 30, 0.28) 0%, rgba(60, 40, 15, 0.08) 50%, transparent 80%)',
+                'radial-gradient(circle 800px at 20% 0%, rgba(255, 45, 61, 0.12) 0%, rgba(143, 0, 20, 0.05) 50%, transparent 80%)',
             }}
           />
 
@@ -247,16 +247,26 @@ export const MenuPanelOverlay: React.FC<MenuPanelOverlayProps> = ({
                         <Link
                           to={item.to}
                           onClick={() => setIsMenuOpen(false)}
-                          className="group flex items-center justify-between py-3 lg:py-4 h-[60px] sm:h-[68px] lg:h-[88px] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 rounded-lg select-none"
+                          className="group flex items-center justify-between py-3 lg:py-4 h-[60px] sm:h-[68px] lg:h-[88px] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--red-400)] rounded-lg select-none"
                         >
                           <span
-                            className={`text-[24px] sm:text-[26px] lg:text-[clamp(26px,2.2vw,34px)] font-normal tracking-[-0.02em] transition-all duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[14px] ${
+                            className={`inline-flex items-center gap-3 text-[24px] sm:text-[26px] lg:text-[clamp(26px,2.2vw,34px)] font-normal tracking-[-0.02em] ${
+                              reduce
+                                ? ''
+                                : 'transition-all duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[14px]'
+                            } ${
                               item.active
                                 ? 'text-white font-medium'
                                 : 'text-[#d6d6d6] group-hover:text-white'
                             }`}
                           >
-                            {item.label}
+                            {item.active && (
+                              <span
+                                aria-hidden="true"
+                                className="w-[8px] h-[8px] rounded-full bg-[var(--red-500)] shrink-0"
+                              />
+                            )}
+                            <span>{item.label}</span>
                           </span>
                           <svg
                             viewBox="0 0 24 24"
@@ -267,7 +277,11 @@ export const MenuPanelOverlay: React.FC<MenuPanelOverlayProps> = ({
                             strokeWidth="2.5"
                             strokeLinecap="round"
                             strokeLinejoin="round"
-                            className="text-white shrink-0 transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[14px]"
+                            className={`text-white shrink-0 group-hover:text-[var(--red-400)] ${
+                              reduce
+                                ? ''
+                                : 'transition-all duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[14px]'
+                            }`}
                           >
                             <path d="M7 17L17 7M17 7H7M17 7V17" />
                           </svg>
@@ -331,7 +345,12 @@ export const MenuPanelOverlay: React.FC<MenuPanelOverlayProps> = ({
                 <div className="lg:order-1 flex flex-col gap-[14px]">
                   {menuCards.map((card, i) => {
                     const cardMedia = (
-                      <TiltMedia>
+                      <GlowCard
+                        tiltMax={0}
+                        scan={false}
+                        innerGlow={false}
+                        className="rounded-[24px] lg:rounded-[32px]"
+                      >
                         <SmartImage
                           src={card.image}
                           alt={card.alt}
@@ -341,7 +360,7 @@ export const MenuPanelOverlay: React.FC<MenuPanelOverlayProps> = ({
                           hoverZoom={true}
                           containerClassName="!border-0 bg-[#1c1c1c]"
                         />
-                      </TiltMedia>
+                      </GlowCard>
                     );
 
                     if (card.url && card.url !== '#') {

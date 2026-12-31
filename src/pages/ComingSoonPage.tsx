@@ -1,13 +1,16 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Reveal } from '../components/Reveal';
+import { SectionLabel } from '../components/ui/SectionLabel';
 import { useContactModal } from '../context/ContactModalContext';
+import { useMotionPrefs } from '../context/MotionPrefsContext';
 import { CTASection } from '../sections/CTASection';
 import { Footer } from '../components/Footer';
 import { Magnetic, MagneticInner } from '../components/ui/Magnetic';
 
 export const ComingSoonPage: React.FC = () => {
   const { open } = useContactModal();
+  const { reduce } = useMotionPrefs();
 
   useEffect(() => {
     document.title = 'Coming Soon | Pratham Parmar';
@@ -18,9 +21,9 @@ export const ComingSoonPage: React.FC = () => {
       <section className="w-full pt-[200px] pb-20 sm:pb-28 bg-[#000000] text-white">
         <div className="max-w-[1280px] mx-auto px-5 sm:px-10">
           <Reveal>
-            <p className="text-[14px] font-medium text-[#8a8a8a] mb-6 select-none">
+            <SectionLabel className="mb-6">
               Case Studies
-            </p>
+            </SectionLabel>
           </Reveal>
 
           <div className="pb-[0.18em] -mb-[0.18em] overflow-hidden mb-6">
@@ -39,23 +42,31 @@ export const ComingSoonPage: React.FC = () => {
 
           <Reveal delay={0.3}>
             <div className="flex flex-wrap items-center gap-4">
-              {/* Back to Home Pill Button */}
+              {/* Red Primary Back to Home Pill Button */}
               <Magnetic>
-                <Link
-                  to="/"
-                  className="group inline-flex items-center px-[28px] py-[16px] rounded-full text-[16px] font-medium bg-white text-black hover:bg-neutral-200 transition-colors cursor-pointer select-none"
-                >
-                  <MagneticInner>
-                    <span>Back to home</span>
-                  </MagneticInner>
-                </Link>
+                <div className="relative inline-flex">
+                  {!reduce && (
+                    <span aria-hidden="true" className="red-cta-pulse-ring" />
+                  )}
+                  <Link
+                    to="/"
+                    className="red-cta-btn group relative overflow-hidden inline-flex items-center justify-center h-[56px] px-[28px] rounded-full text-[16px] font-semibold text-white cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--red-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                  >
+                    {!reduce && (
+                      <span aria-hidden="true" className="red-cta-shine" />
+                    )}
+                    <MagneticInner className="relative z-10 inline-flex items-center">
+                      <span>Back to home</span>
+                    </MagneticInner>
+                  </Link>
+                </div>
               </Magnetic>
 
               {/* Let's Talk Outlined Pill Button */}
               <Magnetic>
                 <button
                   onClick={(e) => open(e.currentTarget)}
-                  className="group inline-flex items-center px-[28px] py-[16px] rounded-full text-[16px] font-medium bg-transparent text-white border border-white/20 hover:border-white transition-colors cursor-pointer select-none"
+                  className="group inline-flex items-center h-[56px] px-[28px] rounded-full text-[16px] font-medium bg-transparent text-white border border-white/20 hover:border-[var(--red-500)] transition-colors cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--red-400)]"
                 >
                   <MagneticInner>
                     <span>Let's talk</span>

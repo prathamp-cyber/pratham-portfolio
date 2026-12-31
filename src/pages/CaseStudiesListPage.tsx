@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { siteConfig } from '../data/siteConfig';
 import { Reveal } from '../components/Reveal';
+import { SectionLabel } from '../components/ui/SectionLabel';
 import { ProjectPreview } from '../components/ProjectPreview';
 import { TiltMedia } from '../components/ui/TiltMedia';
 import { useScrollVelocityTilt } from '../hooks/useScrollVelocityTilt';
@@ -34,9 +35,9 @@ export const CaseStudiesListPage: React.FC = () => {
       <section className="w-full pt-[180px] pb-12 sm:pb-16 bg-[#000000] text-white">
         <div className="max-w-[1280px] mx-auto px-5 sm:px-10">
           <Reveal>
-            <p className="text-[14px] font-medium text-[#8a8a8a] mb-6 select-none">
+            <SectionLabel className="mb-6">
               Selected work
-            </p>
+            </SectionLabel>
           </Reveal>
 
           <div className="pb-[0.18em] -mb-[0.18em] overflow-hidden mb-6">
@@ -76,7 +77,7 @@ export const CaseStudiesListPage: React.FC = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
                 {filteredProjects.map((project, idx) => (
                   <Reveal key={project.slug} delay={idx * 0.08}>
-                    <article className="group bg-[#0b0b0b] border border-white/12 rounded-[26px] p-5 sm:p-6 hover:border-white/30 transition-colors duration-300 flex flex-col justify-between h-full">
+                    <article className="group bg-[#0b0b0b] border border-white/12 rounded-[26px] p-5 sm:p-6 hover:border-[rgba(255,45,61,0.35)] transition-colors duration-300 flex flex-col justify-between h-full">
                       <div>
                         <Link
                           to={`/casestudies/${project.slug}`}
@@ -157,7 +158,7 @@ export const CaseStudiesListPage: React.FC = () => {
                         <Magnetic>
                           <Link
                             to={`/casestudies/${project.slug}`}
-                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-[14px] font-medium text-white border border-white/20 hover:border-white hover:bg-white/[0.05] transition-colors cursor-pointer select-none"
+                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-[14px] font-medium text-white border border-white/20 hover:border-[var(--red-500)] hover:bg-white/[0.05] transition-colors cursor-pointer select-none"
                           >
                             <MagneticInner className="inline-flex items-center gap-1.5">
                               <span>Case Study</span>

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { siteConfig } from '../data/siteConfig';
 import { Reveal } from '../components/Reveal';
+import { SectionLabel } from '../components/ui/SectionLabel';
 import { SocialLinks } from '../components/SocialLinks';
 import { Toggle } from '../components/ui/Toggle';
 import { ProgressButton, type ProgressButtonState } from '../components/ui/ProgressButton';
@@ -175,9 +176,9 @@ export const ContactPage: React.FC = () => {
       <section className="w-full pt-[180px] pb-12 sm:pb-16">
         <div className="max-w-[1280px] mx-auto px-5 sm:px-10">
           <Reveal>
-            <p className="text-[14px] font-medium text-[#8a8a8a] mb-6 select-none">
+            <SectionLabel className="mb-6">
               Contact
-            </p>
+            </SectionLabel>
           </Reveal>
 
           <div className="pb-[0.18em] -mb-[0.18em] overflow-hidden mb-6">
@@ -220,7 +221,7 @@ export const ContactPage: React.FC = () => {
                         type="button"
                         onClick={handleCopyEmail}
                         aria-live="polite"
-                        className="inline-flex items-center px-5 py-2.5 rounded-full text-[14px] font-medium bg-transparent text-white border border-white/20 hover:border-white transition-colors cursor-pointer select-none"
+                        className="inline-flex items-center px-5 py-2.5 rounded-full text-[14px] font-medium bg-transparent text-white border border-white/20 hover:border-[var(--red-500)] transition-colors cursor-pointer select-none"
                       >
                         <MagneticInner>{copied ? 'Copied ✓' : 'Copy email'}</MagneticInner>
                       </button>
@@ -239,7 +240,7 @@ export const ContactPage: React.FC = () => {
                   </div>
 
                   <div className="pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
-                    <SocialLinks />
+                    <SocialLinks hoverAccent="red" />
                     <LiquidHeart storageKey="like-site" label="Like this site" />
                   </div>
                 </div>
@@ -249,7 +250,15 @@ export const ContactPage: React.FC = () => {
             {/* Right Interactive Enquiry Form */}
             <div className="lg:col-span-7">
               <Reveal delay={0.1}>
-                <div className="bg-[#141414] border border-white/[0.08] rounded-[28px] p-6 sm:p-10">
+                <div className="relative bg-[#141414] border border-white/[0.08] rounded-[28px] p-6 sm:p-10">
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      background:
+                        'linear-gradient(90deg, transparent 0%, rgba(255, 45, 61, 0.45) 50%, transparent 100%)',
+                    }}
+                    className="pointer-events-none absolute top-0 inset-x-8 h-px"
+                  />
                   <AnimatePresence mode="wait">
                     {isSuccess ? (
                       <motion.div
@@ -260,7 +269,7 @@ export const ContactPage: React.FC = () => {
                         transition={{ duration: reduce ? 0.2 : 0.35, ease: ease.out }}
                         className="py-10 flex flex-col items-center text-center"
                       >
-                        <div className="w-16 h-16 rounded-full border-2 border-white/20 flex items-center justify-center mb-6">
+                        <div className="w-16 h-16 rounded-full bg-[#0b0b0b] border border-[var(--red-500)] flex items-center justify-center mb-6">
                           <svg
                             viewBox="0 0 24 24"
                             width="28"
@@ -333,7 +342,7 @@ export const ContactPage: React.FC = () => {
                               placeholder="Your name"
                               className={`bg-[#0b0b0b] border ${
                                 errors.name && touched.name ? 'border-red-500/60' : 'border-white/12'
-                              } rounded-[16px] px-[18px] py-[16px] text-[16px] text-white placeholder:text-[#555] w-full focus:outline-none focus:border-white/50 focus:ring-4 focus:ring-white/[0.08] transition-all duration-250`}
+                              } rounded-[16px] px-[18px] py-[16px] text-[16px] text-white placeholder:text-[#555] w-full focus:outline-none focus:border-[var(--red-400)] focus:ring-4 focus:ring-[rgba(255,45,61,0.14)] transition-all duration-250`}
                             />
                             {errors.name && touched.name && (
                               <span className="text-[14px] text-[#ff7a7a] mt-1.5 block">
@@ -363,7 +372,7 @@ export const ContactPage: React.FC = () => {
                               placeholder="you@example.com"
                               className={`bg-[#0b0b0b] border ${
                                 errors.email && touched.email ? 'border-red-500/60' : 'border-white/12'
-                              } rounded-[16px] px-[18px] py-[16px] text-[16px] text-white placeholder:text-[#555] w-full focus:outline-none focus:border-white/50 focus:ring-4 focus:ring-white/[0.08] transition-all duration-250`}
+                              } rounded-[16px] px-[18px] py-[16px] text-[16px] text-white placeholder:text-[#555] w-full focus:outline-none focus:border-[var(--red-400)] focus:ring-4 focus:ring-[rgba(255,45,61,0.14)] transition-all duration-250`}
                             />
                             {errors.email && touched.email && (
                               <span className="text-[14px] text-[#ff7a7a] mt-1.5 block">
@@ -423,7 +432,7 @@ export const ContactPage: React.FC = () => {
                                   placeholder="+91 98765 43210"
                                   className={`bg-[#0b0b0b] border ${
                                     errors.phone && touched.phone ? 'border-red-500/60' : 'border-white/12'
-                                  } rounded-[16px] px-[18px] py-[16px] text-[16px] text-white placeholder:text-[#555] w-full focus:outline-none focus:border-white/50 focus:ring-4 focus:ring-white/[0.08] transition-all duration-250`}
+                                  } rounded-[16px] px-[18px] py-[16px] text-[16px] text-white placeholder:text-[#555] w-full focus:outline-none focus:border-[var(--red-400)] focus:ring-4 focus:ring-[rgba(255,45,61,0.14)] transition-all duration-250`}
                                 />
                                 {errors.phone && touched.phone && (
                                   <span className="text-[14px] text-[#ff7a7a] mt-1.5 block">
@@ -449,8 +458,8 @@ export const ContactPage: React.FC = () => {
                                   onClick={() => setProjectType(isSelected ? '' : type)}
                                   className={`px-4 py-2.5 rounded-full text-[14px] font-medium border transition-all duration-200 cursor-pointer select-none ${
                                     isSelected
-                                      ? 'bg-white text-black border-white shadow-sm scale-[1.02]'
-                                      : 'bg-[#0b0b0b] text-[#a8a8a8] border-white/12 hover:border-white/30 hover:text-white'
+                                      ? 'bg-[var(--red-500)] text-white border-[var(--red-500)] shadow-sm scale-[1.02]'
+                                      : 'bg-[#0b0b0b] text-[#a8a8a8] border-white/12 hover:border-[rgba(255,45,61,0.45)] hover:text-white'
                                   }`}
                                 >
                                   {type}
@@ -481,7 +490,7 @@ export const ContactPage: React.FC = () => {
                             placeholder="Briefly describe your project, timeline, and goals..."
                             className={`bg-[#0b0b0b] border ${
                               errors.message && touched.message ? 'border-red-500/60' : 'border-white/12'
-                            } rounded-[16px] px-[18px] py-[16px] text-[16px] text-white placeholder:text-[#555] w-full focus:outline-none focus:border-white/50 focus:ring-4 focus:ring-white/[0.08] transition-all duration-250 resize-none`}
+                            } rounded-[16px] px-[18px] py-[16px] text-[16px] text-white placeholder:text-[#555] w-full focus:outline-none focus:border-[var(--red-400)] focus:ring-4 focus:ring-[rgba(255,45,61,0.14)] transition-all duration-250 resize-none`}
                           />
                           {errors.message && touched.message && (
                             <span className="text-[14px] text-[#ff7a7a] mt-1.5 block">
