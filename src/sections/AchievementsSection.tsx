@@ -11,12 +11,14 @@ import {
   siteConfig,
   type AchievementBanner,
   type AchievementItem,
+  type AchievementPhoto,
   type AchievementStat,
 } from '../data/siteConfig';
 import { Reveal } from '../components/Reveal';
 import { SmartImage } from '../components/SmartImage';
 import { TiltMedia } from '../components/ui/TiltMedia';
 import { Magnetic, MagneticInner } from '../components/ui/Magnetic';
+import { Lightbox } from '../components/ui/Lightbox';
 import { useScrollVelocityTilt } from '../hooks/useScrollVelocityTilt';
 import { useMotionPrefs } from '../context/MotionPrefsContext';
 import { ease, springs } from '../lib/motion';
@@ -105,7 +107,6 @@ const CertificateBannerCard: React.FC<{
       ref={cardRef}
       className="mt-[40px] bg-[#0b0b0b] border border-white/12 rounded-[24px] p-[32px] max-w-[520px] overflow-hidden relative select-none"
     >
-      {/* Diagonal Light Sheen (paused when off screen, disabled when reduce) */}
       {!reduce && (
         <span
           aria-hidden="true"
@@ -158,10 +159,80 @@ const CertificateBannerCard: React.FC<{
   );
 };
 
+interface PhotoFrameProps {
+  photo: AchievementPhoto;
+  sizes: string;
+  gradientIndex: number;
+  className?: string;
+  outlineRing?: boolean;
+  parallaxY: ReturnType<typeof useTransform<number, number>>;
+  hoverAnimate: { x?: number; rotate?: number };
+  revealDelay: number;
+  onOpen: () => void;
+}
+
+const PhotoFrame: React.FC<PhotoFrameProps> = ({
+  photo,
+  sizes,
+  gradientIndex,
+  className = '',
+  outlineRing = false,
+  parallaxY,
+  hoverAnimate,
+  revealDelay,
+  onOpen,
+}) => {
+  const { reduce, finePointer } = useMotionPrefs();
+  const fitClass = photo.fit === 'contain' ? 'w-full h-full object-contain' : 'w-full h-full object-cover';
+
+  return (
+    <motion.div
+      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 28, scale: 1.03 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, margin: '-10%' }}
+      transition={
+        reduce
+          ? { duration: 0.2 }
+          : { duration: 0.9, delay: revealDelay, ease: ease.out }
+      }
+      className={className}
+    >
+      <motion.div style={reduce ? undefined : { y: parallaxY }}>
+        <motion.div
+          animate={hoverAnimate}
+          transition={reduce ? { duration: 0.2 } : springs.soft}
+        >
+          <button
+            type="button"
+            onClick={onOpen}
+            aria-label={`View larger: ${photo.alt}`}
+            className={`group block w-full text-left rounded-[24px] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
+              finePointer ? 'cursor-zoom-in' : 'cursor-pointer'
+            }`}
+          >
+            <SmartImage
+              src={photo.src}
+              alt={photo.alt}
+              sizes={sizes}
+              ratio={`${photo.width} / ${photo.height}`}
+              radius="24px"
+              gradientIndex={gradientIndex}
+              containerClassName={`bg-[#0b0b0b] ${outlineRing ? 'shadow-[0_0_0_6px_#000000]' : ''}`}
+              className={fitClass}
+              imgStyle={photo.position ? { objectPosition: photo.position } : undefined}
+            />
+          </button>
+        </motion.div>
+      </motion.div>
+    </motion.div>
+  );
+};
+
 const AchievementTimelineItem: React.FC<{
   item: AchievementItem;
   index: number;
-}> = ({ item, index }) => {
+  onOpenLightbox: (photos: AchievementPhoto[], photoIndex: number) => void;
+}> = ({ item, index, onOpenLightbox }) => {
   const { reduce, finePointer } = useMotionPrefs();
   const itemRef = useRef<HTMLLIElement>(null);
   const tilt = useScrollVelocityTilt({ max: 2.5 });
@@ -169,6 +240,8 @@ const AchievementTimelineItem: React.FC<{
 
   const isMirrored = index % 2 === 1;
   const fanDir = isMirrored ? -1 : 1;
+  const photos = item.photos;
+  const isThreePhoto = photos.length >= 3;
 
   const isDotActive = useInView(itemRef, {
     once: false,
@@ -180,22 +253,43 @@ const AchievementTimelineItem: React.FC<{
     offset: ['start end', 'end start'],
   });
 
+  // Parallax ranges: 3-photo (+-14, +-28, +-40) vs 2-photo (+-18, +-34)
   const photo1ParallaxY = useTransform(() => {
     if (reduce) return 0;
     const p = Math.min(1, Math.max(0, itemProgress.get()));
-    return -18 + 36 * p;
+    return isThreePhoto ? -14 + 28 * p : -18 + 36 * p;
   });
 
   const photo2ParallaxY = useTransform(() => {
     if (reduce) return 0;
     const p = Math.min(1, Math.max(0, itemProgress.get()));
-    return -34 + 68 * p;
+    return isThreePhoto ? -28 + 56 * p : -34 + 68 * p;
+  });
+
+  const photo3ParallaxY = useTransform(() => {
+    if (reduce) return 0;
+    const p = Math.min(1, Math.max(0, itemProgress.get()));
+    return -40 + 80 * p;
   });
 
   const dateText = item.dateLabel?.trim() || item.type;
   const metaLine = item.issuer?.trim() || item.place?.trim() || item.organization?.trim() || '';
-  const photo1 = item.photos[0];
-  const photo2 = item.photos[1];
+
+  // Order 2-photo items so any wider landscape photo always occupies the larger big slot
+  let bigSlotIndex = 0;
+  let smallSlotIndex = 1;
+  if (!isThreePhoto && photos.length >= 2) {
+    const ratio0 = photos[0].width / Math.max(1, photos[0].height);
+    const ratio1 = photos[1].width / Math.max(1, photos[1].height);
+    if (ratio1 > ratio0 && ratio1 >= 1.1 && ratio0 < 1.1) {
+      bigSlotIndex = 1;
+      smallSlotIndex = 0;
+    }
+  }
+
+  const bigPhoto = photos[bigSlotIndex];
+  const smallPhoto = photos[smallSlotIndex];
+  const isBigPortrait = Boolean(bigPhoto && bigPhoto.height > bigPhoto.width);
 
   return (
     <li
@@ -232,7 +326,6 @@ const AchievementTimelineItem: React.FC<{
         <div
           className={`lg:col-span-5 ${isMirrored ? 'lg:order-2' : 'lg:order-1'}`}
         >
-          {/* Date Line + Type Pill */}
           <Reveal>
             <div className="flex flex-wrap items-center gap-3 mb-5">
               <span className="text-[14px] text-[#8a8a8a]">
@@ -244,7 +337,6 @@ const AchievementTimelineItem: React.FC<{
             </div>
           </Reveal>
 
-          {/* Item Title with Line Reveal */}
           <div className="pb-[0.18em] -mb-[0.18em] overflow-hidden">
             <Reveal delay={0.06}>
               <h3 className="text-[clamp(28px,3vw,44px)] font-semibold tracking-[-0.03em] leading-[1.15] text-white">
@@ -253,7 +345,6 @@ const AchievementTimelineItem: React.FC<{
             </Reveal>
           </div>
 
-          {/* Optional Meta Line (issuer / place / organization) */}
           {metaLine && (
             <Reveal delay={0.1}>
               <p className="text-[18px] text-[#d6d6d6] font-normal mt-3">
@@ -262,14 +353,12 @@ const AchievementTimelineItem: React.FC<{
             </Reveal>
           )}
 
-          {/* Description */}
           <Reveal delay={0.14}>
             <p className="text-[20px] leading-[1.6] text-[#a8a8a8] max-w-[520px] mt-4">
               {item.description}
             </p>
           </Reveal>
 
-          {/* Optional Credential Link Button */}
           {item.link && item.link.url && (
             <Reveal delay={0.18}>
               <div className="mt-7">
@@ -305,7 +394,6 @@ const AchievementTimelineItem: React.FC<{
             </Reveal>
           )}
 
-          {/* Optional Certificate Banner */}
           {item.banner && (
             <Reveal delay={0.22}>
               <CertificateBannerCard banner={item.banner} issuer={item.issuer} />
@@ -327,75 +415,106 @@ const AchievementTimelineItem: React.FC<{
               }}
               className="relative w-full aspect-[6/5]"
             >
-              {/* Photo 1: Landscape 3/2, width 78%, top-left (or top-right if mirrored) */}
-              {photo1 && (
-                <motion.div
-                  initial={reduce ? { opacity: 0 } : { opacity: 0, y: 28, scale: 1.03 }}
-                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                  viewport={{ once: true, margin: '-10%' }}
-                  transition={
-                    reduce
-                      ? { duration: 0.2 }
-                      : { duration: 0.9, ease: ease.out }
-                  }
-                  className={`absolute top-0 ${isMirrored ? 'right-0' : 'left-0'} w-[78%] z-0`}
-                >
-                  <motion.div style={reduce ? undefined : { y: photo1ParallaxY }}>
-                    <motion.div
-                      animate={
+              {isThreePhoto && photos[0] && photos[1] && photos[2] ? (
+                <>
+                  {/* Photo 1 (landscape group photo): top-left, width 72% */}
+                  <PhotoFrame
+                    photo={photos[0]}
+                    sizes="(max-width: 1023px) 72vw, 490px"
+                    gradientIndex={index * 3}
+                    className={`absolute top-[4%] ${isMirrored ? 'right-0' : 'left-0'} w-[72%] z-0`}
+                    parallaxY={photo1ParallaxY}
+                    hoverAnimate={
+                      finePointer && !reduce && isMediaHovered
+                        ? { x: -6 * fanDir, rotate: -2 * fanDir }
+                        : { x: 0, rotate: 0 }
+                    }
+                    revealDelay={0}
+                    onOpen={() => onOpenLightbox(photos, 0)}
+                  />
+
+                  {/* Photo 2 (portrait): right side, width 38%, vertically centered slightly below top */}
+                  <PhotoFrame
+                    photo={photos[1]}
+                    sizes="(max-width: 1023px) 38vw, 260px"
+                    gradientIndex={index * 3 + 1}
+                    outlineRing={true}
+                    className={`absolute top-[10%] ${isMirrored ? 'left-0' : 'right-0'} w-[38%] z-10`}
+                    parallaxY={photo2ParallaxY}
+                    hoverAnimate={
+                      finePointer && !reduce && isMediaHovered
+                        ? { x: 6 * fanDir, rotate: 3 * fanDir }
+                        : { x: 0, rotate: 0 }
+                    }
+                    revealDelay={0.15}
+                    onOpen={() => onOpenLightbox(photos, 1)}
+                  />
+
+                  {/* Photo 3 (portrait): bottom-left, width 32%, overlapping lower edge of photo-1 */}
+                  <PhotoFrame
+                    photo={photos[2]}
+                    sizes="(max-width: 1023px) 32vw, 220px"
+                    gradientIndex={index * 3 + 2}
+                    outlineRing={true}
+                    className={`absolute bottom-[3%] ${isMirrored ? 'right-[4%]' : 'left-[4%]'} w-[32%] z-20`}
+                    parallaxY={photo3ParallaxY}
+                    hoverAnimate={
+                      finePointer && !reduce && isMediaHovered
+                        ? { x: -6 * fanDir, rotate: -3 * fanDir }
+                        : { x: 0, rotate: 0 }
+                    }
+                    revealDelay={0.3}
+                    onOpen={() => onOpenLightbox(photos, 2)}
+                  />
+                </>
+              ) : (
+                <>
+                  {/* Two-photo composition */}
+                  {bigPhoto && (
+                    <PhotoFrame
+                      photo={bigPhoto}
+                      sizes="(max-width: 1023px) 75vw, 520px"
+                      gradientIndex={index * 2}
+                      className={`absolute top-0 ${
+                        isMirrored ? 'right-0' : 'left-0'
+                      } ${isBigPortrait ? 'w-[58%]' : 'w-[78%]'} z-0`}
+                      parallaxY={photo1ParallaxY}
+                      hoverAnimate={
                         finePointer && !reduce && isMediaHovered
                           ? { x: -8 * fanDir, rotate: -2 * fanDir }
                           : { x: 0, rotate: 0 }
                       }
-                      transition={reduce ? { duration: 0.2 } : springs.soft}
-                    >
-                      <SmartImage
-                        src={photo1.src}
-                        alt={photo1.alt}
-                        ratio="aspect-[3/2]"
-                        radius="24px"
-                        gradientIndex={index * 2}
-                        className="w-full h-full object-cover"
-                      />
-                    </motion.div>
-                  </motion.div>
-                </motion.div>
-              )}
+                      revealDelay={0}
+                      onOpen={() => onOpenLightbox(photos, bigSlotIndex)}
+                    />
+                  )}
 
-              {/* Photo 2: Portrait 4/5, width 44%, bottom-right (or bottom-left if mirrored) overlapping */}
-              {photo2 && (
-                <motion.div
-                  initial={reduce ? { opacity: 0 } : { opacity: 0, y: 28, scale: 1.03 }}
-                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                  viewport={{ once: true, margin: '-10%' }}
-                  transition={
-                    reduce
-                      ? { duration: 0.2 }
-                      : { duration: 0.9, delay: 0.15, ease: ease.out }
-                  }
-                  className={`absolute bottom-0 ${isMirrored ? 'left-0' : 'right-0'} w-[44%] z-10`}
-                >
-                  <motion.div style={reduce ? undefined : { y: photo2ParallaxY }}>
-                    <motion.div
-                      animate={
+                  {smallPhoto && (
+                    <PhotoFrame
+                      photo={smallPhoto}
+                      sizes="(max-width: 1023px) 44vw, 310px"
+                      gradientIndex={index * 2 + 1}
+                      outlineRing={true}
+                      className={`absolute bottom-0 ${
+                        isBigPortrait
+                          ? isMirrored
+                            ? 'left-[4%] w-[46%]'
+                            : 'right-[4%] w-[46%]'
+                          : isMirrored
+                          ? 'left-0 w-[44%]'
+                          : 'right-0 w-[44%]'
+                      } z-10`}
+                      parallaxY={photo2ParallaxY}
+                      hoverAnimate={
                         finePointer && !reduce && isMediaHovered
                           ? { x: 8 * fanDir, rotate: 3 * fanDir }
                           : { x: 0, rotate: 0 }
                       }
-                      transition={reduce ? { duration: 0.2 } : springs.soft}
-                    >
-                      <SmartImage
-                        src={photo2.src}
-                        alt={photo2.alt}
-                        ratio="aspect-[4/5]"
-                        radius="24px"
-                        gradientIndex={index * 2 + 1}
-                        containerClassName="shadow-[0_0_0_6px_#000000]"
-                        className="w-full h-full object-cover"
-                      />
-                    </motion.div>
-                  </motion.div>
-                </motion.div>
+                      revealDelay={0.15}
+                      onOpen={() => onOpenLightbox(photos, smallSlotIndex)}
+                    />
+                  )}
+                </>
               )}
             </div>
           </TiltMedia>
@@ -410,6 +529,14 @@ export const AchievementsSection: React.FC = () => {
   const { reduce } = useMotionPrefs();
   const listRef = useRef<HTMLOListElement>(null);
 
+  const [lightboxState, setLightboxState] = useState<{
+    photos: AchievementPhoto[];
+    index: number | null;
+  }>({
+    photos: [],
+    index: null,
+  });
+
   const { scrollYProgress: listProgress } = useScroll({
     target: listRef,
     offset: ['start 0.7', 'end 0.5'],
@@ -419,6 +546,18 @@ export const AchievementsSection: React.FC = () => {
     if (reduce) return 1;
     return Math.min(1, Math.max(0, listProgress.get()));
   });
+
+  const handleOpenLightbox = (photos: AchievementPhoto[], photoIndex: number) => {
+    setLightboxState({ photos, index: photoIndex });
+  };
+
+  const handleCloseLightbox = () => {
+    setLightboxState((prev) => ({ ...prev, index: null }));
+  };
+
+  const handleChangeLightboxIndex = (nextIndex: number) => {
+    setLightboxState((prev) => ({ ...prev, index: nextIndex }));
+  };
 
   return (
     <section
@@ -459,13 +598,11 @@ export const AchievementsSection: React.FC = () => {
           ref={listRef}
           className="relative mt-[100px] list-none p-0 m-0"
         >
-          {/* Desktop Vertical Rail */}
           <span
             aria-hidden="true"
             className="hidden lg:block absolute left-[8px] top-0 bottom-0 w-px bg-white/12 pointer-events-none"
           />
 
-          {/* Desktop Scroll Progress White Rail */}
           <motion.span
             aria-hidden="true"
             style={{
@@ -480,10 +617,19 @@ export const AchievementsSection: React.FC = () => {
               key={item.slug}
               item={item}
               index={idx}
+              onOpenLightbox={handleOpenLightbox}
             />
           ))}
         </ol>
       </div>
+
+      {/* Lightbox Photo Viewer */}
+      <Lightbox
+        photos={lightboxState.photos}
+        activeIndex={lightboxState.index}
+        onClose={handleCloseLightbox}
+        onChangeIndex={handleChangeLightboxIndex}
+      />
     </section>
   );
 };

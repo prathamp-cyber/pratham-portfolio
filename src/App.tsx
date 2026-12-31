@@ -9,6 +9,7 @@ import { Header } from './components/Header';
 import { PageSkeleton } from './components/PageSkeleton';
 import { Hero } from './sections/Hero';
 import { ShowcaseSection } from './sections/ShowcaseSection';
+import { SpotlightStatement } from './components/sections/SpotlightStatement';
 import { CareerSection } from './sections/CareerSection';
 import { AchievementsSection } from './sections/AchievementsSection';
 import { SkillsSection } from './sections/SkillsSection';
@@ -62,10 +63,11 @@ const HomePage: React.FC = () => {
       const targetEl = document.getElementById(id);
       if (!targetEl) return;
 
+      const offset = id === 'statement' ? 0 : -100;
       if (lenis) {
-        lenis.scrollTo(targetEl, { offset: -100, force: true });
+        lenis.scrollTo(targetEl, { offset, force: true });
       } else {
-        const top = targetEl.getBoundingClientRect().top + window.scrollY - 100;
+        const top = targetEl.getBoundingClientRect().top + window.scrollY + offset;
         window.scrollTo({ top: Math.max(0, top), behavior: reduce ? 'auto' : 'smooth' });
       }
     }, 80);
@@ -78,19 +80,23 @@ const HomePage: React.FC = () => {
       <Hero />
       {/* 1. THE SHOWCASE */}
       <ShowcaseSection />
-      {/* 2. CAREER SO FAR */}
+      {/* 2. SPOTLIGHT STATEMENT */}
+      <ErrorBoundary>
+        <SpotlightStatement />
+      </ErrorBoundary>
+      {/* 3. CAREER SO FAR */}
       <CareerSection />
-      {/* 3. ACHIEVEMENTS */}
+      {/* 4. ACHIEVEMENTS */}
       <AchievementsSection />
-      {/* 4. SKILLS */}
+      {/* 5. SKILLS */}
       <SkillsSection />
-      {/* 5. PROCESS + TOOLKIT */}
+      {/* 6. PROCESS + TOOLKIT */}
       <ProcessSection />
-      {/* 6. LIVE PROJECTS LIST */}
+      {/* 7. LIVE PROJECTS LIST */}
       <CaseStudiesSection />
-      {/* 7. TESTIMONIALS */}
+      {/* 8. TESTIMONIALS */}
       <TestimonialsSection />
-      {/* 8. FOOTER CTA */}
+      {/* 9. FOOTER CTA */}
       <CTASection />
       <Footer />
     </main>
@@ -233,7 +239,7 @@ export const App: React.FC = () => {
         <ContactModalProvider>
           <BrowserRouter>
             <ScrollToTop />
-            <div className="relative min-h-screen bg-[#000000] text-white font-sans antialiased overflow-x-hidden selection:bg-amber-500/30 selection:text-white">
+            <div className="relative min-h-screen bg-[#000000] text-white font-sans antialiased overflow-x-clip selection:bg-amber-500/30 selection:text-white">
               <Header isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
               <AnimatedRoutes />
             </div>

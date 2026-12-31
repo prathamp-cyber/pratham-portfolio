@@ -17,6 +17,8 @@ interface SmartImageProps {
   containerClassName?: string;
   hoverZoom?: boolean;
   placeholderTitle?: string;
+  sizes?: string;
+  imgStyle?: React.CSSProperties;
 }
 
 const GRADIENT_PLACEHOLDERS = [
@@ -39,6 +41,8 @@ export const SmartImage: React.FC<SmartImageProps> = ({
   containerClassName = '',
   hoverZoom = false,
   placeholderTitle,
+  sizes,
+  imgStyle,
 }) => {
   const { reduce } = useMotionPrefs();
 
@@ -186,6 +190,7 @@ export const SmartImage: React.FC<SmartImageProps> = ({
               ref={imgRef}
               src={activeSrc}
               alt={alt}
+              sizes={sizes}
               decoding="async"
               loading={priority ? 'eager' : 'lazy'}
               onLoad={handleLoad}
@@ -213,6 +218,7 @@ export const SmartImage: React.FC<SmartImageProps> = ({
               onAnimationComplete={() => setIsAnimatingReveal(false)}
               style={{
                 willChange: isAnimatingReveal ? 'transform, opacity' : 'auto',
+                ...imgStyle,
               }}
               className={className}
             />

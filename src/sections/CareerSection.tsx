@@ -86,7 +86,7 @@ export const CareerSection: React.FC = () => {
   return (
     <section
       ref={sectionRef}
-      className="cv-section w-full py-16 sm:py-24 bg-[#000000] text-white border-t border-white/12 relative overflow-hidden"
+      className="cv-section w-full pt-12 pb-16 sm:pt-14 sm:pb-24 bg-[#000000] text-white relative overflow-hidden"
     >
       <div className="max-w-[1280px] mx-auto px-5 sm:px-10">
         {/* Parallax Header Container */}

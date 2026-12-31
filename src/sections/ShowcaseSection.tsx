@@ -52,7 +52,7 @@ export const ShowcaseSection: React.FC = () => {
   });
 
   return (
-    <section className="cv-section w-full pt-[96px] pb-16 sm:pb-24 bg-[#000000] text-white">
+    <section className="cv-section w-full pt-[96px] pb-10 sm:pb-12 bg-[#000000] text-white">
       <div className="max-w-[1280px] mx-auto px-5 sm:px-10">
         {/* Small Label */}
         <Reveal>

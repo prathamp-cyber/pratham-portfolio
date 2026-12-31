@@ -104,6 +104,10 @@ export interface AchievementBanner {
 export interface AchievementPhoto {
   src: string;
   alt: string;
+  width: number;
+  height: number;
+  fit?: 'cover' | 'contain';
+  position?: string;
 }
 
 export interface AchievementItem {
@@ -149,6 +153,12 @@ export interface StoriesConfig {
   closing: string;
 }
 
+export interface StatementConfig {
+  label: string;
+  text: string;
+  keywords: string[];
+}
+
 export interface SiteConfig {
   fullName: string;
   avatarImage: string;
@@ -177,6 +187,7 @@ export interface SiteConfig {
     linkUrl: string;
     tiles: ShowcaseTile[];
   };
+  statement: StatementConfig;
   career: {
     title: string;
     text: string;
@@ -345,6 +356,11 @@ export const siteConfig: SiteConfig = {
       url: p.liveUrl,
     })),
   },
+  statement: {
+    label: 'How I build',
+    text: 'Yes, I use AI to code. But the difference is, I have the foundation and the logic, and I take accountability for my code.',
+    keywords: ['foundation', 'logic', 'accountability'],
+  },
   career: {
     title: 'Career So Far',
     text: 'I started by teaching Python, then moved into building websites and systems for real businesses. Today I co-run Rann Studio in Gandhidham while completing my BCA.',
@@ -380,11 +396,17 @@ export const siteConfig: SiteConfig = {
         photos: [
           {
             src: '/assets/achievements/google-ux-design/photo-1.jpg',
-            alt: 'Google UX Design certificate moment, photo 1',
+            alt: 'Google UX Design Professional Certificate, certificate of completion',
+            width: 1800,
+            height: 1391,
+            fit: 'contain',
           },
           {
-            src: '/assets/achievements/google-ux-design/photo-2.jpg',
-            alt: 'Google UX Design certificate moment, photo 2',
+            src: '/assets/achievements/google-ux-design/photo-2.png',
+            alt: 'Google UX Design Professional Certificate badge',
+            width: 147,
+            height: 147,
+            fit: 'contain',
           },
         ],
       },
@@ -398,12 +420,27 @@ export const siteConfig: SiteConfig = {
           'Won the District Level Hackathon organised by GTU and held at Dunes College, a day of building, pitching and problem solving under pressure.',
         photos: [
           {
-            src: '/assets/achievements/district-hackathon/photo-1.jpg',
-            alt: 'District Level Hackathon, photo 1',
+            src: '/assets/achievements/district-hackathon/photo-1.jpg?v=2',
+            alt: 'Group photo at the District Level Hackathon',
+            width: 1800,
+            height: 1012,
+            fit: 'cover',
           },
           {
-            src: '/assets/achievements/district-hackathon/photo-2.jpg',
-            alt: 'District Level Hackathon, photo 2',
+            src: '/assets/achievements/district-hackathon/photo-2.jpg?v=2',
+            alt: 'Portrait photo at the District Level Hackathon',
+            width: 1012,
+            height: 1800,
+            fit: 'cover',
+            position: 'center 22%',
+          },
+          {
+            src: '/assets/achievements/district-hackathon/photo-3.jpg?v=2',
+            alt: 'Working on a laptop during the hackathon',
+            width: 1350,
+            height: 1800,
+            fit: 'cover',
+            position: 'center 30%',
           },
         ],
       },
@@ -418,11 +455,19 @@ export const siteConfig: SiteConfig = {
         photos: [
           {
             src: '/assets/achievements/automation-internship/photo-1.jpg',
-            alt: 'Automation engineering internship, photo 1',
+            alt: 'During the automation engineering internship, photo 1',
+            width: 1350,
+            height: 1800,
+            fit: 'cover',
+            position: 'center 20%',
           },
           {
             src: '/assets/achievements/automation-internship/photo-2.jpg',
-            alt: 'Automation engineering internship, photo 2',
+            alt: 'During the automation engineering internship, photo 2',
+            width: 1350,
+            height: 1800,
+            fit: 'cover',
+            position: 'center 20%',
           },
         ],
       },

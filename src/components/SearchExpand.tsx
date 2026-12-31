@@ -10,6 +10,7 @@ import { useLenis } from '../context/LenisContext';
 interface SearchItem {
   id: string;
   title: string;
+  subtitle?: string;
   category: string;
   href?: string;
   action?: 'route' | 'contact' | 'external' | 'anchor';
@@ -170,6 +171,16 @@ export const SearchExpand: React.FC<SearchExpandProps> = ({
       });
     }
 
+    items.push({
+      id: 'statement-how-i-build',
+      title: siteConfig.statement.label,
+      subtitle: 'Yes, I use AI to code...',
+      category: 'Statement',
+      href: '/#statement',
+      action: 'anchor',
+      keywords: `${siteConfig.statement.text} ${siteConfig.statement.keywords.join(' ')}`,
+    });
+
     return items;
   }, []);
 
@@ -244,13 +255,14 @@ export const SearchExpand: React.FC<SearchExpandProps> = ({
     if (item.action === 'anchor' && item.href) {
       const [pathPart, hashPart] = item.href.split('#');
       if (location.pathname === (pathPart || '/') && hashPart) {
+        const scrollOffset = hashPart === 'statement' ? 0 : -100;
         window.setTimeout(() => {
           const targetEl = document.getElementById(hashPart);
           if (!targetEl) return;
           if (lenis) {
-            lenis.scrollTo(targetEl, { offset: -100, force: true });
+            lenis.scrollTo(targetEl, { offset: scrollOffset, force: true });
           } else {
-            const top = targetEl.getBoundingClientRect().top + window.scrollY - 100;
+            const top = targetEl.getBoundingClientRect().top + window.scrollY + scrollOffset;
             window.scrollTo({ top: Math.max(0, top), behavior: reduce ? 'auto' : 'smooth' });
           }
         }, 80);
@@ -454,8 +466,15 @@ export const SearchExpand: React.FC<SearchExpandProps> = ({
                           />
                         ))}
 
-                      <span className="relative z-10 text-[15px] truncate">
-                        {renderHighlightedTitle(item.title, query, isHighlighted)}
+                      <span className="relative z-10 flex flex-col min-w-0">
+                        <span className="text-[15px] truncate">
+                          {renderHighlightedTitle(item.title, query, isHighlighted)}
+                        </span>
+                        {item.subtitle && (
+                          <span className="text-[12px] text-[#777] truncate mt-0.5">
+                            {item.subtitle}
+                          </span>
+                        )}
                       </span>
 
                       <span className="relative z-10 flex items-center gap-2 shrink-0">
