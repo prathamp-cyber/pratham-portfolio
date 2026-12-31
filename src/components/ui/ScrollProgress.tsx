@@ -35,10 +35,13 @@ export const ScrollProgress: React.FC = () => {
         scaleX,
         opacity,
         transformOrigin: 'left',
+        top: 'env(safe-area-inset-top, 0px)',
+        left: 'env(safe-area-inset-left, 0px)',
+        right: 'env(safe-area-inset-right, 0px)',
         backgroundColor: 'var(--red-500)',
         boxShadow: '0 0 12px var(--red-glow)',
       }}
-      className="pointer-events-none fixed top-0 left-0 right-0 z-[65] h-[2px]"
+      className="pointer-events-none fixed z-[65] h-[2px]"
     />
   );
 };

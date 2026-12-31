@@ -83,8 +83,8 @@ export const TestimonialsSection: React.FC = () => {
     : [testimonials.heading, '', ''];
 
   return (
-    <section className="cv-section w-full py-16 sm:py-24 bg-[#000000] text-white border-t border-white/12 overflow-hidden">
-      <div className="max-w-[1280px] mx-auto px-5 sm:px-10">
+    <section className="cv-section w-full py-[var(--section-y)] sm:py-24 bg-[#000000] text-white border-t border-white/12 overflow-hidden">
+      <div className="max-w-[1280px] mx-auto px-[var(--page-x)] sm:px-10">
         <Reveal>
           <SectionLabel className="mb-4">
             Client Feedback
@@ -122,7 +122,7 @@ export const TestimonialsSection: React.FC = () => {
                 <motion.div
                   key={idx}
                   style={reduce ? undefined : { rotateZ: cardRotateZ }}
-                  className="w-[85vw] sm:w-[440px] shrink-0 bg-[#0b0b0b] border border-white/12 hover:border-white/25 transition-colors duration-300 rounded-[28px] p-8 sm:p-9 flex flex-col justify-between select-none"
+                  className="w-[85%] max-w-[440px] sm:w-[440px] shrink-0 bg-[#0b0b0b] border border-white/12 hover:border-white/25 transition-colors duration-300 rounded-[var(--radius-card)] sm:rounded-[28px] p-6 sm:p-9 flex flex-col justify-between select-none"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-6">

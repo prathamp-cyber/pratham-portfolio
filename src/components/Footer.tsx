@@ -18,14 +18,14 @@ export const Footer: React.FC = () => {
   };
 
   return (
-    <footer className="cv-section w-full py-8 bg-[#000000] text-white border-t border-white/12">
-      <div className="max-w-[1280px] mx-auto px-5 sm:px-10 flex items-center justify-between text-sm text-[#8a8a8a]">
+    <footer className="cv-section w-full pt-8 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] sm:py-8 bg-[#000000] text-white border-t border-white/12">
+      <div className="max-w-[1280px] mx-auto px-[var(--page-x)] sm:px-10 flex items-center justify-between text-sm text-[#8a8a8a]">
         <div>
           © {currentYear} {fullName}
         </div>
         <button
           onClick={handleScrollToTop}
-          className="hover:text-white transition-colors cursor-pointer group flex items-center gap-1 font-medium"
+          className="touch-press min-h-[44px] sm:min-h-0 hover:text-white transition-colors cursor-pointer group flex items-center gap-1 font-medium"
         >
           <span>Back to top</span>
           <span className="group-hover:-translate-y-0.5 transition-transform">↑</span>

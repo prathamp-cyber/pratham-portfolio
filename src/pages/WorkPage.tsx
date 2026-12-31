@@ -80,7 +80,9 @@ const WorkProjectPanel: React.FC<WorkProjectPanelProps> = ({
   tilt,
 }) => {
   const { work } = siteConfig;
-  const { reduce, finePointer } = useMotionPrefs();
+  const { reduce, finePointer, isMobile } = useMotionPrefs();
+  const allowHoverLift = finePointer && !isMobile && !reduce;
+  const disableParallax = reduce || !finePointer || isMobile;
   const panelRef = useRef<HTMLDivElement>(null);
 
   const { scrollYProgress } = useScroll({
@@ -89,18 +91,18 @@ const WorkProjectPanel: React.FC<WorkProjectPanelProps> = ({
   });
 
   const imageParallaxY = useTransform(() => {
-    if (reduce) return 0;
+    if (disableParallax) return 0;
     const p = Math.min(1, Math.max(0, scrollYProgress.get()));
     return -16 + 32 * p;
   });
 
   const numeralParallaxY = useTransform(() => {
-    if (reduce) return 0;
+    if (disableParallax) return 0;
     const p = Math.min(1, Math.max(0, scrollYProgress.get()));
     return 24 - 48 * p;
   });
 
-  const rotateZ = useTransform(() => (reduce ? 0 : tilt.get() * 0.4));
+  const rotateZ = useTransform(() => (disableParallax ? 0 : tilt.get() * 0.4));
 
   const isReversed = index % 2 === 1;
   const indexNum = `0${index + 1}`;
@@ -111,7 +113,7 @@ const WorkProjectPanel: React.FC<WorkProjectPanelProps> = ({
   const frameContent = (
     <div
       className={`rounded-[20px] border border-white/12 bg-[#0b0b0b] overflow-hidden ${
-        finePointer && !reduce
+        allowHoverLift
           ? 'transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-[6px]'
           : ''
       }`}
@@ -146,12 +148,12 @@ const WorkProjectPanel: React.FC<WorkProjectPanelProps> = ({
         )}
 
         <motion.div
-          style={reduce ? undefined : { y: imageParallaxY, scale: 1.05 }}
+          style={disableParallax ? undefined : { y: imageParallaxY, scale: 1.05 }}
           className="w-full h-full"
         >
           <div
             className={`w-full h-full ${
-              finePointer && !reduce
+              allowHoverLift
                 ? 'transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]'
                 : ''
             }`}
@@ -182,7 +184,7 @@ const WorkProjectPanel: React.FC<WorkProjectPanelProps> = ({
           <div className="relative z-[1] grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             {/* MEDIA COLUMN (7/12 on desktop, first on mobile) */}
             <div className={`lg:col-span-7 ${isReversed ? 'lg:order-2' : 'lg:order-1'}`}>
-              <motion.div style={reduce ? undefined : { skewY: tilt, rotateZ }}>
+              <motion.div style={disableParallax ? undefined : { skewY: tilt, rotateZ }}>
                 {project.liveUrl ? (
                   <a
                     href={project.liveUrl}
@@ -209,7 +211,7 @@ const WorkProjectPanel: React.FC<WorkProjectPanelProps> = ({
               <motion.span
                 aria-hidden="true"
                 style={{
-                  ...(reduce ? {} : { y: numeralParallaxY }),
+                  ...(disableParallax ? {} : { y: numeralParallaxY }),
                   color: 'transparent',
                   WebkitTextStroke: '1px rgba(255, 255, 255, 0.07)',
                 }}

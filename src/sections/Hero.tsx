@@ -2,10 +2,12 @@ import React, { useRef } from 'react';
 import { motion, useScroll, useTransform, type Variants } from 'framer-motion';
 import { siteConfig } from '../data/siteConfig';
 import { SocialLinks } from '../components/SocialLinks';
+import { useMotionPrefs } from '../context/MotionPrefsContext';
 import { ease } from '../lib/motion';
 
 export const Hero: React.FC = () => {
   const { headline, greeting, role, tagline, heroImage } = siteConfig;
+  const { isMobile, reduce } = useMotionPrefs();
   const sectionRef = useRef<HTMLElement>(null);
 
   const { scrollYProgress } = useScroll({
@@ -14,11 +16,13 @@ export const Hero: React.FC = () => {
   });
 
   const textOpacity = useTransform(() => {
+    if (isMobile || reduce) return 1;
     const p = Math.min(1, Math.max(0, scrollYProgress.get() / 0.45));
     return 1 - p;
   });
 
   const textY = useTransform(() => {
+    if (isMobile || reduce) return 0;
     const p = Math.min(1, Math.max(0, scrollYProgress.get() / 0.45));
     return -60 * p;
   });
@@ -74,22 +78,39 @@ export const Hero: React.FC = () => {
   return (
     <section
       ref={sectionRef}
-      className="relative w-full min-h-[100vh] min-h-[100svh] h-[100vh] lg:h-[100svh] bg-[#000000] hero-glow flex flex-col justify-between overflow-hidden pt-[130px] pb-[48px]"
+      className="relative w-full min-h-[100vh] min-h-[100svh] sm:h-[100vh] lg:h-[100svh] bg-[#000000] hero-glow flex flex-col justify-start sm:justify-between overflow-hidden pt-0 pb-[calc(40px+env(safe-area-inset-bottom,0px))] sm:pt-[130px] sm:pb-[48px]"
     >
       {/* Background radial glow overlay */}
       <div
-        className="absolute top-0 left-0 w-full h-full pointer-events-none z-0"
+        className="hero-ambient-glow absolute top-0 left-0 w-full h-full pointer-events-none z-0"
         style={{
           background:
             'radial-gradient(circle 650px at 22% 20%, rgba(135, 90, 35, 0.22) 0%, rgba(85, 55, 18, 0.08) 42%, transparent 75%)',
         }}
       />
 
+      {/* Mobile Stacked Photo Block (< 640px) */}
+      <motion.div
+        variants={imageVariants}
+        initial="hidden"
+        animate="visible"
+        className="sm:hidden relative w-full shrink-0 pointer-events-none z-0 overflow-hidden hero-mobile-photo-box"
+      >
+        <div className="w-full h-full hero-mobile-photo-mask">
+          <img
+            src={heroImage.src}
+            alt={heroImage.alt}
+            className="w-full h-full object-cover object-[74%_30%] hero-portrait-filter select-none pointer-events-none"
+            loading="eager"
+          />
+        </div>
+      </motion.div>
+
       {/* Hero Content Container */}
-      <div className="relative z-20 w-full max-w-[1920px] mx-auto h-full min-h-full flex flex-col justify-center px-5 sm:px-10 lg:pl-[14vw] lg:pr-12 pointer-events-auto">
-        {/* Main Text Content (Scroll-driven Fade & Move Up) */}
+      <div className="relative z-20 w-full max-w-[1920px] mx-auto sm:h-full sm:min-h-full flex flex-col justify-center px-[var(--page-x)] sm:px-10 lg:pl-[14vw] lg:pr-12 pointer-events-auto mt-[-14svh] sm:mt-0">
+        {/* Main Text Content (Scroll-driven Fade & Move Up on >= 640px) */}
         <motion.div
-          style={{ opacity: textOpacity, y: textY }}
+          style={isMobile ? undefined : { opacity: textOpacity, y: textY }}
           className="flex flex-col justify-center flex-1 max-w-[720px]"
         >
           <motion.div
@@ -101,7 +122,7 @@ export const Hero: React.FC = () => {
             {/* 3-Line Stacked Headline */}
             <div className="flex flex-col tracking-[-0.04em]">
               {headline.map((line, index) => (
-                <div key={index} className="overflow-hidden leading-[1.15] pb-[0.18em] -mb-[0.18em]">
+                <div key={index} className="overflow-hidden leading-[1.04] sm:leading-[1.15] pb-[0.18em] -mb-[0.18em]">
                   <motion.h1
                     variants={lineVariants}
                     className="heading-section select-none font-sans"
@@ -113,11 +134,11 @@ export const Hero: React.FC = () => {
             </div>
 
             {/* Greeting & Role */}
-            <motion.div variants={itemVariants} className="mt-[44px] space-y-1">
-              <p className="text-white font-normal text-[clamp(20px,1.5vw,25px)] leading-[1.3] tracking-[-0.01em]">
+            <motion.div variants={itemVariants} className="mt-[28px] sm:mt-[44px] space-y-1">
+              <p className="text-white font-normal text-[19px] sm:text-[clamp(20px,1.5vw,25px)] leading-[1.3] tracking-[-0.01em]">
                 {greeting}
               </p>
-              <p className="text-white font-normal text-[clamp(20px,1.5vw,25px)] leading-[1.3] tracking-[-0.01em]">
+              <p className="text-white font-normal text-[19px] sm:text-[clamp(20px,1.5vw,25px)] leading-[1.3] tracking-[-0.01em]">
                 {role}
               </p>
             </motion.div>
@@ -125,19 +146,19 @@ export const Hero: React.FC = () => {
             {/* Tagline Paragraph */}
             <motion.p
               variants={itemVariants}
-              className="text-[#8f8f8f] font-normal text-[clamp(15px,1.05vw,17px)] leading-[1.5] max-w-[440px] mt-[14px] [text-wrap:pretty]"
+              className="text-[#8f8f8f] font-normal text-[15.5px] sm:text-[clamp(15px,1.05vw,17px)] leading-[1.5] max-w-[34ch] sm:max-w-[440px] mt-[14px] [text-wrap:pretty]"
             >
               {tagline}
             </motion.p>
 
             {/* Social Icons Row */}
-            <motion.div variants={itemVariants} className="mt-[40px]">
+            <motion.div variants={itemVariants} className="mt-[28px] sm:mt-[40px]">
               <SocialLinks />
             </motion.div>
           </motion.div>
         </motion.div>
 
-        {/* Hero Image Layer */}
+        {/* Hero Image Layer (Desktop >= 1024px) */}
         <motion.div
           variants={imageVariants}
           initial="hidden"
@@ -154,12 +175,12 @@ export const Hero: React.FC = () => {
           </div>
         </motion.div>
 
-        {/* Mobile/Tablet Image Variant */}
+        {/* Tablet Image Variant (640px to 1023px) */}
         <motion.div
           variants={imageVariants}
           initial="hidden"
           animate="visible"
-          className="lg:hidden absolute right-0 bottom-0 top-0 w-full h-full pointer-events-none z-0 opacity-20 overflow-hidden"
+          className="hidden sm:block lg:hidden absolute right-0 bottom-0 top-0 w-full h-full pointer-events-none z-0 opacity-20 overflow-hidden"
         >
           <div className="relative w-full h-full hero-portrait-mask">
             <img

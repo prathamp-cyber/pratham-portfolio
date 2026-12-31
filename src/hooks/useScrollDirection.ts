@@ -6,9 +6,8 @@ export function useScrollDirection() {
   const lastScrollY = useRef(0);
 
   useEffect(() => {
-    const threshold = 6;
-
     const updateScrollDirection = () => {
+      const threshold = typeof window !== 'undefined' && window.innerWidth < 1024 ? 8 : 6;
       const scrollY = window.scrollY;
 
       if (scrollY > 80) {

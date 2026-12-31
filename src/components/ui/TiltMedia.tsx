@@ -20,12 +20,13 @@ export const TiltMedia: React.FC<TiltMediaProps> = ({
   max = 2.5,
   className = '',
 }) => {
-  const { reduce } = useMotionPrefs();
+  const { reduce, finePointer, isMobile } = useMotionPrefs();
+  const disableTilt = reduce || !finePointer || isMobile;
   const fallbackTilt = useScrollVelocityTilt({ max });
   const activeTilt = tilt ?? fallbackTilt;
-  const rotateZ = useTransform(activeTilt, (v) => (reduce ? 0 : v * 0.4));
+  const rotateZ = useTransform(activeTilt, (v) => (disableTilt ? 0 : v * 0.4));
 
-  if (reduce) {
+  if (disableTilt) {
     return className ? <div className={className}>{children}</div> : <>{children}</>;
   }
 

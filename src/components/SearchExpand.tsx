@@ -23,6 +23,7 @@ interface SearchExpandProps {
   onCloseMenu: () => void;
   focusRequestToken: number;
   onExpandChange?: (expanded: boolean) => void;
+  variant?: 'pill' | 'inline';
 }
 
 function scoreMatch(title: string, keywords: string | undefined, query: string): number {
@@ -79,6 +80,7 @@ export const SearchExpand: React.FC<SearchExpandProps> = ({
   onCloseMenu,
   focusRequestToken,
   onExpandChange,
+  variant = 'pill',
 }) => {
   const { reduce } = useMotionPrefs();
   const { open: openContactModal } = useContactModal();
@@ -87,6 +89,7 @@ export const SearchExpand: React.FC<SearchExpandProps> = ({
   const navigate = useNavigate();
 
   const [isExpanded, setIsExpanded] = useState(false);
+  const [isInlineFocused, setIsInlineFocused] = useState(false);
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -186,8 +189,9 @@ export const SearchExpand: React.FC<SearchExpandProps> = ({
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const limit = variant === 'inline' ? 5 : 6;
     if (!q) {
-      return index.slice(0, 6);
+      return index.slice(0, limit);
     }
 
     return index
@@ -197,9 +201,9 @@ export const SearchExpand: React.FC<SearchExpandProps> = ({
       }))
       .filter((entry) => entry.score > 0)
       .sort((a, b) => b.score - a.score)
-      .slice(0, 6)
+      .slice(0, limit)
       .map((entry) => entry.item);
-  }, [index, query]);
+  }, [index, query, variant]);
 
   useEffect(() => {
     onExpandChange?.(isExpanded);
@@ -328,11 +332,127 @@ export const SearchExpand: React.FC<SearchExpandProps> = ({
   const activeItem = results[activeIndex];
   const activeOptionId = activeItem ? `${listboxId}-opt-${activeItem.id}` : undefined;
 
+  if (variant === 'inline') {
+    const showInlineResults = isInlineFocused || query.trim().length > 0;
+    return (
+      <div
+        ref={containerRef}
+        onBlur={(e) => {
+          const nextFocus = e.relatedTarget as Node | null;
+          if (nextFocus && containerRef.current?.contains(nextFocus)) {
+            return;
+          }
+          setIsInlineFocused(false);
+        }}
+        className="w-full"
+      >
+        <div className="w-full h-[52px] px-4 rounded-[16px] border border-white/15 bg-[#0a0a0a] text-white flex items-center gap-3 focus-within:border-[var(--red-400)] focus-within:ring-2 focus-within:ring-[rgba(255,45,61,0.35)]">
+          <svg
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className="shrink-0 text-[#a8a8a8]"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" />
+          </svg>
+          <input
+            ref={inputRef}
+            type="text"
+            value={query}
+            onFocus={() => setIsInlineFocused(true)}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder="Search pages, stories and skills"
+            role="combobox"
+            aria-expanded={showInlineResults}
+            aria-controls={listboxId}
+            aria-activedescendant={activeOptionId}
+            aria-autocomplete="list"
+            aria-label="Search pages, stories and skills"
+            className="flex-1 min-w-0 bg-transparent text-[16px] text-white placeholder:text-[#777] focus:outline-none"
+          />
+          {query.length > 0 && (
+            <button
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                setQuery('');
+                inputRef.current?.focus();
+              }}
+              aria-label="Clear search"
+              className="min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center text-[#8a8a8a] active:text-white"
+            >
+              ×
+            </button>
+          )}
+        </div>
+
+        {/* In-flow results pushing list down (max 5 rows, 56px each) */}
+        {showInlineResults && (
+          <div
+            id={listboxId}
+            role="listbox"
+            aria-label="Search results"
+            className="mt-2 bg-[#141414] border border-white/12 rounded-[18px] p-1.5"
+          >
+            {results.length > 0 ? (
+              <div className="flex flex-col">
+                {results.map((item, idx) => {
+                  const isHighlighted = idx === activeIndex;
+                  const optionId = `${listboxId}-opt-${item.id}`;
+                  return (
+                    <button
+                      key={item.id}
+                      id={optionId}
+                      type="button"
+                      role="option"
+                      aria-selected={isHighlighted}
+                      aria-disabled={item.disabled || undefined}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => activateItem(item)}
+                      className={`relative w-full h-[56px] flex items-center justify-between gap-3 px-4 rounded-[14px] text-left active:bg-[rgba(255,45,61,0.12)] ${
+                        isHighlighted ? 'bg-[rgba(255,45,61,0.12)]' : ''
+                      } ${item.disabled ? 'cursor-default opacity-70' : 'cursor-pointer'}`}
+                    >
+                      {isHighlighted && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute left-1.5 top-3 bottom-3 w-[2.5px] rounded-full bg-[var(--red-500)]"
+                        />
+                      )}
+                      <span className="relative z-10 text-[15px] truncate">
+                        {renderHighlightedTitle(item.title, query, isHighlighted)}
+                      </span>
+                      <span className="relative z-10 text-[13px] text-[#777] shrink-0">
+                        {item.tag || item.category}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="px-4 h-[56px] flex items-center text-[14px] text-[#8a8a8a] select-none">
+                No results. Try 'about' or 'python'.
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div
       ref={containerRef}
       onBlur={handleBlur}
-      className={`relative flex justify-end ${isExpanded ? 'w-full sm:w-[min(420px,calc(100vw-260px))]' : ''}`}
+      className={`relative flex justify-end ${isExpanded ? 'w-full sm:w-[min(420px,100%)]' : ''}`}
     >
       <motion.div
         layout={!reduce}

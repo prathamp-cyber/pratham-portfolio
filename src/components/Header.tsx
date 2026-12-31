@@ -70,9 +70,9 @@ export const Header: React.FC<HeaderProps> = ({ isMenuOpen, setIsMenuOpen }) => 
           zIndex: 50,
           willChange: isAnimating ? 'transform' : 'auto',
         }}
-        className={`w-full flex items-center justify-between px-4 sm:px-10 lg:px-12 pt-5 pb-5 md:pt-6 md:pb-6 pointer-events-auto transition-colors duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`w-full flex items-center justify-between h-[calc(64px+env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top,0px)] px-[var(--page-x)] sm:h-auto sm:px-10 lg:px-12 sm:pt-5 sm:pb-5 md:pt-6 md:pb-6 pointer-events-auto transition-colors duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           scrolled
-            ? 'bg-black/55 backdrop-blur-[14px] border-b border-[rgba(255,45,61,0.18)] shadow-lg'
+            ? 'bg-black/60 backdrop-blur-[10px] lg:bg-black/55 lg:backdrop-blur-[14px] border-b border-[rgba(255,45,61,0.18)] shadow-lg'
             : 'bg-transparent border-b border-transparent'
         }`}
       >
@@ -81,11 +81,11 @@ export const Header: React.FC<HeaderProps> = ({ isMenuOpen, setIsMenuOpen }) => 
           to="/"
           onClick={handleBrandClick}
           aria-label="Pratham Parmar, go to home"
-          className="flex items-center gap-[14px] group cursor-pointer shrink-0"
+          className="flex items-center gap-[10px] sm:gap-[14px] group cursor-pointer shrink-0"
         >
           <FlipLogo />
 
-          <span className="text-[16px] sm:text-[20px] font-medium text-white leading-[1.2] tracking-[-0.01em] whitespace-nowrap select-none shrink-0">
+          <span className="text-[17px] sm:text-[20px] font-medium text-white leading-[1.2] tracking-[-0.01em] whitespace-nowrap select-none shrink-0">
             {fullName}
           </span>
         </Link>

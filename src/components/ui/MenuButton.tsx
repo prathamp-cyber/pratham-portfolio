@@ -21,12 +21,13 @@ const BOTTOM_LINE_REST_SCALE = 14 / 22;
  */
 export const MenuButton = forwardRef<HTMLButtonElement, MenuButtonProps>(
   ({ open, onClick, className = '', ariaControls = 'site-menu-overlay' }, ref) => {
-    const { reduce, finePointer } = useMotionPrefs();
+    const { reduce, finePointer, isMobile } = useMotionPrefs();
     const [isHovered, setIsHovered] = useState(false);
     const [isFocused, setIsFocused] = useState(false);
 
-    const isRingHighlighted = finePointer && (isHovered || isFocused);
-    const isLineExtended = finePointer && !reduce && (isHovered || isFocused);
+    const allowHover = finePointer && !isMobile;
+    const isRingHighlighted = allowHover && (isHovered || isFocused);
+    const isLineExtended = allowHover && !reduce && (isHovered || isFocused);
 
     return (
       <div className={`inline-flex items-center gap-[14px] shrink-0 z-50 ${className}`}>
@@ -35,7 +36,7 @@ export const MenuButton = forwardRef<HTMLButtonElement, MenuButtonProps>(
           aria-hidden="true"
           onClick={onClick}
           onPointerEnter={(e) => {
-            if (finePointer && e.pointerType !== 'touch') setIsHovered(true);
+            if (allowHover && e.pointerType !== 'touch') setIsHovered(true);
           }}
           onPointerLeave={() => setIsHovered(false)}
           className="hidden sm:block h-[20px] overflow-hidden relative text-[15px] font-medium leading-[20px] text-[#d6d6d6] select-none cursor-pointer"
@@ -72,10 +73,11 @@ export const MenuButton = forwardRef<HTMLButtonElement, MenuButtonProps>(
             type="button"
             onClick={onClick}
             onPointerEnter={(e) => {
-              if (finePointer && e.pointerType !== 'touch') setIsHovered(true);
+              if (allowHover && e.pointerType !== 'touch') setIsHovered(true);
             }}
             onPointerLeave={() => setIsHovered(false)}
             onFocus={(e) => {
+              if (!allowHover) return;
               try {
                 setIsFocused(e.currentTarget.matches(':focus-visible'));
               } catch {
@@ -83,13 +85,13 @@ export const MenuButton = forwardRef<HTMLButtonElement, MenuButtonProps>(
               }
             }}
             onBlur={() => setIsFocused(false)}
-            whileTap={reduce ? undefined : { scale: 0.95 }}
+            whileTap={reduce ? undefined : { scale: allowHover ? 0.95 : 0.97 }}
             transition={reduce ? { duration: 0 } : springs.squash}
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
             aria-controls={ariaControls}
             title={open ? 'Close menu' : 'Open menu'}
-            className="relative w-[48px] h-[48px] sm:w-[52px] sm:h-[52px] rounded-full bg-white/[0.03] flex items-center justify-center cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--red-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+            className="touch-press relative w-[44px] h-[44px] sm:w-[52px] sm:h-[52px] rounded-full bg-white/[0.03] flex items-center justify-center cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--red-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
           >
             {/* Base ring */}
             <motion.span

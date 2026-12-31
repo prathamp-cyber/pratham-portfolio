@@ -24,7 +24,7 @@ export const HoldButton: React.FC<HoldButtonProps> = ({
   hint = 'Hold to download',
   className = '',
 }) => {
-  const { reduce } = useMotionPrefs();
+  const { reduce, finePointer } = useMotionPrefs();
 
   const [phase, setPhase] = useState<HoldPhase>('idle');
   const [isHovered, setIsHovered] = useState(false);
@@ -51,7 +51,7 @@ export const HoldButton: React.FC<HoldButtonProps> = ({
 
   const triggerConfirmed = async () => {
     if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-      navigator.vibrate(12);
+      navigator.vibrate?.(12);
     }
 
     updatePhase('downloading');
@@ -154,7 +154,8 @@ export const HoldButton: React.FC<HoldButtonProps> = ({
       ? 'Resume coming soon'
       : label;
 
-  const showHint = !reduce && Boolean(hint) && (isHovered || isFocused) && phase === 'idle';
+  const isTouch = !finePointer;
+  const showHoverHint = !reduce && !isTouch && Boolean(hint) && (isHovered || isFocused) && phase === 'idle';
 
   return (
     <div className={`relative inline-flex flex-col items-center ${className}`}>
@@ -177,8 +178,13 @@ export const HoldButton: React.FC<HoldButtonProps> = ({
         onKeyDown={handleKeyDown}
         onKeyUp={handleKeyUp}
         onContextMenu={(e) => e.preventDefault()}
+        style={{
+          WebkitTouchCallout: 'none',
+          WebkitUserSelect: 'none',
+          userSelect: 'none',
+        }}
         aria-live="polite"
-        className="relative isolate overflow-hidden inline-flex items-center justify-center min-w-[205px] px-[28px] py-[16px] rounded-full text-[16px] font-medium bg-[#000000] text-white border border-white/20 hover:border-[var(--red-500)] transition-colors cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--red-400)] touch-manipulation"
+        className="touch-press relative isolate overflow-hidden inline-flex items-center justify-center w-full sm:w-auto min-w-[205px] h-[56px] sm:h-auto px-[28px] py-[16px] rounded-full text-[16px] font-medium bg-[#000000] text-white border border-white/20 hover:border-[var(--red-500)] active:border-[var(--red-500)] transition-colors cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--red-400)] touch-manipulation"
       >
         {/* Linear Left-to-Right Red Fill Layer */}
         {!reduce && (
@@ -198,9 +204,16 @@ export const HoldButton: React.FC<HoldButtonProps> = ({
         </span>
       </button>
 
-      {/* Hover / Focus Hint */}
+      {/* Permanent hint on touch devices */}
+      {isTouch && !reduce && (
+        <span className="mt-2.5 text-[13px] text-[#8a8a8a] text-center select-none pointer-events-none">
+          Press and hold to download
+        </span>
+      )}
+
+      {/* Hover / Focus Hint on desktop */}
       <AnimatePresence>
-        {showHint && (
+        {showHoverHint && (
           <motion.span
             initial={{ opacity: 0, y: -2 }}
             animate={{ opacity: 1, y: 0 }}

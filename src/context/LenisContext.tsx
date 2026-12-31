@@ -9,9 +9,26 @@ export const useLenis = () => useContext(LenisContext);
 export const LenisProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [lenis, setLenis] = useState<Lenis | null>(null);
   const { reduce } = useMotionPrefs();
+  const [isBelowDesktop, setIsBelowDesktop] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return false;
+    }
+    return window.matchMedia('(max-width: 1023px)').matches;
+  });
 
   useEffect(() => {
-    if (reduce) {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return;
+    }
+    const desktopQuery = window.matchMedia('(max-width: 1023px)');
+    const onChange = (e: MediaQueryListEvent) => setIsBelowDesktop(e.matches);
+    setIsBelowDesktop(desktopQuery.matches);
+    desktopQuery.addEventListener('change', onChange);
+    return () => desktopQuery.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    if (reduce || isBelowDesktop) {
       setLenis(null);
       return;
     }
@@ -32,7 +49,7 @@ export const LenisProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       lenisInstance.destroy();
       setLenis(null);
     };
-  }, [reduce]);
+  }, [reduce, isBelowDesktop]);
 
   return <LenisContext.Provider value={lenis}>{children}</LenisContext.Provider>;
 };

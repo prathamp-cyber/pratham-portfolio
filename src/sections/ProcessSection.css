@@ -37,19 +37,11 @@
   transition: opacity 0.45s ease;
 }
 
-.process-step-card:hover .process-watermark-hover {
-  opacity: 1;
-}
-
 /* Top subtle red accent bar reveal */
 .process-card-accent {
   opacity: 0.4;
   transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   transform-origin: left;
-}
-
-.process-step-card:hover .process-card-accent {
-  opacity: 1;
 }
 
 /* Toolkit Pill Chips */
@@ -60,18 +52,45 @@
     box-shadow 0.3s ease;
 }
 
-.process-tool-chip:hover {
-  border-color: rgba(255, 45, 61, 0.45);
-  background-color: rgba(255, 45, 61, 0.06);
-  box-shadow: 0 8px 24px -8px var(--red-glow);
-}
-
-.process-tool-chip:hover .process-tool-icon {
-  color: var(--red-400);
-}
-
 .process-tool-icon {
   transition: color 0.3s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .process-step-card:hover .process-watermark-hover {
+    opacity: 1;
+  }
+
+  .process-step-card:hover .process-card-accent {
+    opacity: 1;
+  }
+
+  .process-tool-chip:hover {
+    border-color: rgba(255, 45, 61, 0.45);
+    background-color: rgba(255, 45, 61, 0.06);
+    box-shadow: 0 8px 24px -8px var(--red-glow);
+  }
+
+  .process-tool-chip:hover .process-tool-icon {
+    color: var(--red-400);
+  }
+}
+
+@media (hover: none) {
+  .process-tool-chip:active {
+    transform: scale(0.97);
+    border-color: rgba(255, 45, 61, 0.55);
+    background-color: rgba(255, 45, 61, 0.09);
+    transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s ease, background-color 0.15s ease;
+  }
+}
+
+@media (max-width: 639px) {
+  .process-ambient-blob {
+    width: 312px !important;
+    height: 312px !important;
+    filter: blur(20px) !important;
+  }
 }
 
 /* Pause infinite animation when section is off screen */

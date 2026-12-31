@@ -13,14 +13,23 @@ import { Footer } from '../components/Footer';
 import { useMotionPrefs } from '../context/MotionPrefsContext';
 import { Magnetic, MagneticInner } from '../components/ui/Magnetic';
 
-const FactTextRoll: React.FC<{ text: string }> = ({ text }) => (
-  <span className="relative inline-block overflow-hidden h-[1.2em] leading-[1.2]">
-    <span className="flex flex-col transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1/2">
-      <span>{text}</span>
-      <span>{text}</span>
+const FactTextRoll: React.FC<{ text: string; disableRoll?: boolean }> = ({
+  text,
+  disableRoll = false,
+}) => {
+  if (disableRoll) {
+    return <span className="inline-block select-none">{text}</span>;
+  }
+
+  return (
+    <span className="relative inline-block overflow-hidden h-[1.2em] leading-[1.2]">
+      <span className="flex flex-col transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1/2">
+        <span>{text}</span>
+        <span>{text}</span>
+      </span>
     </span>
-  </span>
-);
+  );
+};
 
 const ScrollParagraphWord: React.FC<{
   word: string;
@@ -56,7 +65,8 @@ const ScrollParagraphWord: React.FC<{
 
 export const AboutPage: React.FC = () => {
   const { about } = siteConfig;
-  const { reduce } = useMotionPrefs();
+  const { reduce, finePointer, isMobile } = useMotionPrefs();
+  const disableRoll = reduce || !finePointer || isMobile;
   const paragraphRef = useRef<HTMLDivElement>(null);
 
   const portraitSources = [
@@ -118,7 +128,7 @@ export const AboutPage: React.FC = () => {
                   background: 'radial-gradient(circle, rgba(255, 45, 61, 0.12) 0%, transparent 70%)',
                   filter: 'blur(60px)',
                 }}
-                className="pointer-events-none absolute -inset-6 rounded-full z-0"
+                className="about-portrait-blob pointer-events-none absolute -inset-6 rounded-full z-0"
               />
               <div className="relative z-10">
                 <Reveal>
@@ -218,9 +228,9 @@ export const AboutPage: React.FC = () => {
                   {fact.href ? (
                     <a
                       href={fact.href}
-                      className="text-[22px] sm:text-[24px] font-medium text-white hover:text-neutral-300 transition-colors sm:text-right cursor-pointer select-none"
+                      className="text-[22px] sm:text-[24px] font-medium text-white hover:text-neutral-300 active:text-[var(--red-400)] transition-colors sm:text-right cursor-pointer select-none"
                     >
-                      <FactTextRoll text={fact.value} />
+                      <FactTextRoll text={fact.value} disableRoll={disableRoll} />
                     </a>
                   ) : (
                     <span className="text-[22px] sm:text-[24px] font-medium text-white sm:text-right">

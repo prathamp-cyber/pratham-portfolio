@@ -516,7 +516,7 @@ export const siteConfig: SiteConfig = {
         place: 'GTU, held at Dunes College',
         dateLabel: '12 September 2026',
         description:
-          'Won the District Level Hackathon organised by GTU and held at Dunes College, a day of building, pitching and problem solving under pressure.',
+          'Won the District Level Hackathon organised by Dunes College Gandhidham & GTU.',
         photos: [
           {
             src: '/assets/achievements/district-hackathon/photo-1.png?v=4',

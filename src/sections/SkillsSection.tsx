@@ -70,12 +70,12 @@ const BentoCard: React.FC<BentoCardProps> = ({ group, index }) => {
             '--pill-wave': reduce ? '0ms' : `${PILL_WAVE_MS}ms`,
           } as React.CSSProperties
         }
-        className="skills-bento-card h-full bg-[#0a0a0a] border border-white/[0.08] rounded-[28px] p-[24px] sm:p-[36px] flex flex-col justify-between"
+        className="skills-bento-card h-full bg-[#0a0a0a] border border-white/[0.08] rounded-[var(--radius-card)] sm:rounded-[28px] p-[24px] sm:p-[36px] flex flex-col justify-between"
       >
         {/* Watermark Numeral "01".."04" */}
         <div
           aria-hidden="true"
-          className="pointer-events-none select-none absolute -right-[10px] -bottom-[24px] text-[96px] sm:text-[140px] font-bold leading-none z-0"
+          className="pointer-events-none select-none absolute -right-[10px] -bottom-[24px] text-[88px] sm:text-[140px] font-bold leading-none z-0"
         >
           <span className="skills-watermark-base block">{numText}</span>
           <span className="skills-watermark-hover absolute inset-0 block">{numText}</span>
@@ -83,11 +83,11 @@ const BentoCard: React.FC<BentoCardProps> = ({ group, index }) => {
 
         {/* Card Content (sits cleanly above glows & watermark at z-1) */}
         <div className="relative z-[1]">
-          {/* Header Row: 44px Circular Red Icon Chip + Index Number */}
-          <div className="flex items-center justify-between gap-4 mb-7">
+          {/* Header Row: Circular Red Icon Chip + Index Number */}
+          <div className="flex items-center justify-between gap-4 mb-5 sm:mb-7">
             <span
               aria-hidden="true"
-              className="w-[44px] h-[44px] rounded-full border border-[rgba(255,45,61,0.35)] bg-[rgba(255,45,61,0.08)] text-[var(--red-400)] flex items-center justify-center shrink-0"
+              className="w-[40px] h-[40px] sm:w-[44px] sm:h-[44px] rounded-full border border-[rgba(255,45,61,0.35)] bg-[rgba(255,45,61,0.08)] text-[var(--red-400)] flex items-center justify-center shrink-0"
             >
               {getCategoryIcon(group.title)}
             </span>
@@ -96,10 +96,10 @@ const BentoCard: React.FC<BentoCardProps> = ({ group, index }) => {
             </span>
           </div>
 
-          <h3 className="text-[28px] font-semibold tracking-[-0.02em] leading-snug text-white">
+          <h3 className="text-[24px] sm:text-[28px] font-semibold tracking-[-0.02em] leading-snug text-white">
             {group.title}
           </h3>
-          <p className="text-[17px] text-[#8f8f8f] font-normal mt-2 mb-8 leading-relaxed">
+          <p className="text-[15.5px] sm:text-[17px] text-[#8f8f8f] font-normal mt-1.5 sm:mt-2 mb-6 sm:mb-8 leading-relaxed">
             {group.description}
           </p>
 
@@ -131,7 +131,7 @@ const BentoCard: React.FC<BentoCardProps> = ({ group, index }) => {
                       }
                 }
                 style={{ '--i': pIdx } as React.CSSProperties}
-                className="skills-pill rounded-full px-[22px] py-[12px] text-[16px] font-medium text-white border border-white/[0.14] bg-white/[0.02] cursor-default select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--red-400)]"
+                className="skills-pill rounded-full px-[16px] py-[10px] sm:px-[22px] sm:py-[12px] text-[14.5px] sm:text-[16px] font-medium text-white border border-white/[0.14] bg-white/[0.02] cursor-default select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--red-400)]"
               >
                 {skill}
               </motion.li>
@@ -145,7 +145,8 @@ const BentoCard: React.FC<BentoCardProps> = ({ group, index }) => {
 
 export const SkillsSection: React.FC = () => {
   const { skillGroups } = siteConfig;
-  const { reduce } = useMotionPrefs();
+  const { reduce, finePointer, isMobile } = useMotionPrefs();
+  const disableParallax = reduce || !finePointer || isMobile;
   const { open: openContactModal } = useContactModal();
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -178,7 +179,7 @@ export const SkillsSection: React.FC = () => {
   });
 
   const ghostY = useTransform(() => {
-    if (reduce) return 0;
+    if (disableParallax) return 0;
     const p = Math.min(1, Math.max(0, scrollYProgress.get()));
     return 40 - 80 * p;
   });
@@ -188,7 +189,7 @@ export const SkillsSection: React.FC = () => {
       id="skills"
       ref={sectionRef}
       data-inview="true"
-      className="cv-section w-full py-20 sm:py-28 bg-[#000000] text-white relative overflow-hidden"
+      className="cv-section w-full py-[var(--section-y)] sm:py-28 bg-[#000000] text-white relative overflow-hidden"
     >
       {/* Background Ambience Layers (Blobs + Masked Dot Grid + Seam Edge Fades) */}
       <div
@@ -234,7 +235,7 @@ export const SkillsSection: React.FC = () => {
       </div>
 
       {/* Main Content Container */}
-      <div className="relative z-[1] max-w-[1280px] mx-auto px-5 sm:px-10">
+      <div className="relative z-[1] max-w-[1280px] mx-auto px-[var(--page-x)] sm:px-10">
         {/* Eyebrow Label with 8px Red Pulsing Dot */}
         <Reveal>
           <SectionLabel observe={false} className="mb-5">
@@ -242,12 +243,12 @@ export const SkillsSection: React.FC = () => {
           </SectionLabel>
         </Reveal>
 
-        {/* Parallax Header Container (Preserving Shared Heading Token) */}
-        <div className="relative mb-14 select-none">
+        {/* Parallax Header Container (outlined ghost copy hidden on phones) */}
+        <div className="relative mb-10 sm:mb-14 select-none">
           <motion.h2
-            style={reduce ? undefined : { y: ghostY }}
+            style={disableParallax ? undefined : { y: ghostY }}
             aria-hidden="true"
-            className="absolute inset-0 heading-section !text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.14)] pointer-events-none pb-[0.18em] -mb-[0.18em]"
+            className="hidden sm:block absolute inset-0 heading-section !text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.14)] pointer-events-none pb-[0.18em] -mb-[0.18em]"
           >
             Skills
           </motion.h2>
@@ -261,8 +262,8 @@ export const SkillsSection: React.FC = () => {
 
         {/* 12-Column Asymmetric Bento Grid (7/5 & 5/7 on Desktop, 2-col on Tablet, 1-col on Mobile) */}
         <div
-          style={{ perspective: '1000px' }}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-[20px]"
+          style={disableParallax ? undefined : { perspective: '1000px' }}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-[14px] sm:gap-[20px]"
         >
           {skillGroups.map((group, idx) => (
             <BentoCard key={group.title} group={group} index={idx} />
@@ -271,7 +272,7 @@ export const SkillsSection: React.FC = () => {
       </div>
 
       {/* Skills Marquee Band */}
-      <div className="relative z-[1] mt-[96px] border-t border-b border-white/[0.08] py-[28px]">
+      <div className="relative z-[1] mt-[64px] sm:mt-[96px] border-t border-b border-white/[0.08] py-[22px] sm:py-[28px]">
         {/* Accessible non-duplicated list for screen readers */}
         <ul className="sr-only">
           {allSkills.map((skill) => (
@@ -280,10 +281,10 @@ export const SkillsSection: React.FC = () => {
         </ul>
 
         {reduce ? (
-          <div className="max-w-[1280px] mx-auto px-5 sm:px-10 flex flex-wrap items-center gap-[16px]">
+          <div className="max-w-[1280px] mx-auto px-[var(--page-x)] sm:px-10 flex flex-wrap items-center gap-[16px]">
             {allSkills.map((skill, idx) => (
               <React.Fragment key={skill}>
-                <span className="skills-marquee-item text-[clamp(32px,9vw,48px)] sm:text-[clamp(40px,6vw,84px)] font-semibold tracking-[-0.03em] leading-[1.2] pb-[0.12em] cursor-default select-none">
+                <span className="skills-marquee-item text-[clamp(32px,9vw,46px)] sm:text-[clamp(40px,6vw,84px)] font-semibold tracking-[-0.03em] leading-[1.2] pb-[0.12em] cursor-default select-none">
                   {skill}
                 </span>
                 {idx < allSkills.length - 1 && <FourPointStar />}
@@ -292,10 +293,16 @@ export const SkillsSection: React.FC = () => {
           </div>
         ) : (
           <div aria-hidden="true">
-            <Marquee speed={MARQUEE_SPEED_S} direction="left" gap="48px" pauseOnHover={true} mask={true}>
+            <Marquee
+              speed={isMobile ? 40 : MARQUEE_SPEED_S}
+              direction="left"
+              gap={isMobile ? '28px' : '48px'}
+              pauseOnHover={!isMobile}
+              mask={true}
+            >
               {allSkills.map((skill) => (
-                <div key={skill} className="flex items-center gap-[48px] shrink-0">
-                  <span className="skills-marquee-item text-[clamp(32px,9vw,48px)] sm:text-[clamp(40px,6vw,84px)] font-semibold tracking-[-0.03em] leading-[1.2] pb-[0.12em] cursor-default select-none">
+                <div key={skill} className="flex items-center gap-[28px] sm:gap-[48px] shrink-0">
+                  <span className="skills-marquee-item text-[clamp(32px,9vw,46px)] sm:text-[clamp(40px,6vw,84px)] font-semibold tracking-[-0.03em] leading-[1.2] pb-[0.12em] cursor-default select-none">
                     {skill}
                   </span>
                   <FourPointStar />
@@ -307,10 +314,10 @@ export const SkillsSection: React.FC = () => {
       </div>
 
       {/* Red CTA Row */}
-      <div className="relative z-[1] max-w-[1280px] mx-auto px-5 sm:px-10 mt-[72px]">
+      <div className="relative z-[1] max-w-[1280px] mx-auto px-[var(--page-x)] sm:px-10 mt-[56px] sm:mt-[72px]">
         <Reveal>
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-8">
-            <p className="text-[clamp(24px,2.6vw,36px)] font-semibold tracking-[-0.02em] leading-snug text-white max-w-[520px]">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 sm:gap-8">
+            <p className="text-[clamp(22px,6.4vw,28px)] sm:text-[clamp(24px,2.6vw,36px)] font-semibold tracking-[-0.02em] leading-snug text-white max-w-[520px]">
               Need this stack on your next project?
             </p>
 
@@ -323,7 +330,7 @@ export const SkillsSection: React.FC = () => {
                   <button
                     type="button"
                     onClick={(e) => openContactModal(e.currentTarget)}
-                    className="skills-cta-btn group relative overflow-hidden w-full md:w-auto h-[60px] px-[34px] rounded-full text-white text-[18px] font-semibold inline-flex items-center justify-center gap-3 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--red-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                    className="skills-cta-btn group relative overflow-hidden w-full md:w-auto h-[56px] sm:h-[60px] px-[34px] rounded-full text-white text-[17px] sm:text-[18px] font-semibold inline-flex items-center justify-center gap-3 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--red-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                   >
                     <span aria-hidden="true" className="skills-cta-shine" />
                     <MagneticInner className="relative z-10 inline-flex items-center gap-3">

@@ -26,6 +26,27 @@
   --red-glow: rgba(255, 45, 61, 0.35);
   --accent: var(--red-500);
   --accent-soft: var(--red-400);
+
+  /* Mobile & Tablet Layout Tokens */
+  --page-x: 20px;
+  --section-y: 80px;
+  --radius-card: 24px;
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  :root {
+    --page-x: 32px;
+  }
+}
+
+@media (max-width: 639px) {
+  :root {
+    --page-x: 20px;
+    --section-y: 80px;
+    --radius-card: 24px;
+    --heading-size: clamp(34px, 10.2vw, 46px);
+    --heading-leading: 1.04;
+  }
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {
@@ -43,14 +64,33 @@
 }
 
 @layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     font-feature-settings: "cv11", "ss01";
     text-rendering: optimizeLegibility;
     background-color: #000000;
     color: #ffffff;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  button,
+  a,
+  [role="button"],
+  input,
+  select,
+  textarea,
+  label {
+    touch-action: manipulation;
   }
 
   ::selection {
@@ -67,6 +107,19 @@
   textarea,
   select {
     caret-color: var(--red-400);
+  }
+
+  @media (max-width: 639px) {
+    body {
+      font-size: 16px;
+      line-height: 1.55;
+    }
+
+    input,
+    select,
+    textarea {
+      font-size: 16px;
+    }
   }
 }
 
@@ -116,6 +169,79 @@
 /* Additional vignette filter for high contrast low-key portrait */
 .hero-portrait-filter {
   filter: grayscale(100%) contrast(118%) brightness(96%);
+}
+
+/* Mobile Stacked Hero Photo Frame & Fade Mask */
+.hero-mobile-photo-box {
+  height: 60vh;
+  height: 60svh;
+  min-height: 380px;
+  max-height: 560px;
+}
+
+@media (max-width: 639px) and (max-height: 699px) {
+  .hero-mobile-photo-box {
+    height: 52vh;
+    height: 52svh;
+    min-height: 0;
+  }
+}
+
+.hero-mobile-photo-mask {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 12%,
+    #000 60%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 12%,
+    #000 60%,
+    transparent 100%
+  );
+}
+
+/* Hidden horizontal scrollbar for mobile scroll-snap carousels */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .hero-glow {
+    background: radial-gradient(
+      ellipse 420px 330px at 22% 18%,
+      rgba(140, 95, 35, 0.22) 0%,
+      rgba(95, 62, 22, 0.09) 40%,
+      rgba(0, 0, 0, 0) 75%
+    );
+  }
+
+  .hero-ambient-glow {
+    background: radial-gradient(
+      circle 390px at 22% 20%,
+      rgba(135, 90, 35, 0.22) 0%,
+      rgba(85, 55, 18, 0.08) 42%,
+      transparent 75%
+    ) !important;
+  }
+
+  .about-portrait-blob {
+    transform: scale(0.6);
+    filter: blur(30px) !important;
+  }
+
+  .red-cta-pulse-ring {
+    animation: none !important;
+    display: none;
+  }
 }
 
 /* Skeleton Shimmer Animation (transform-only) */
@@ -197,13 +323,32 @@
     box-shadow 0.25s ease;
 }
 
-.red-cta-btn:hover {
-  background-color: var(--red-400);
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .red-cta-btn:hover {
+    background-color: var(--red-400);
+    transform: translateY(-2px);
+  }
+
+  .red-cta-btn:hover .red-cta-shine {
+    transform: translateX(360px) skewX(-20deg);
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
 }
 
 .red-cta-btn:active {
   transform: scale(0.98);
+}
+
+@media (hover: none) {
+  .red-cta-btn:active,
+  .touch-press:active {
+    transform: scale(0.97);
+    filter: brightness(1.08);
+    transition:
+      transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.15s ease,
+      border-color 0.15s ease;
+  }
 }
 
 .red-cta-shine {
@@ -215,11 +360,6 @@
   background: rgba(255, 255, 255, 0.28);
   transform: translateX(-80px) skewX(-20deg);
   pointer-events: none;
-}
-
-.red-cta-btn:hover .red-cta-shine {
-  transform: translateX(360px) skewX(-20deg);
-  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .red-cta-pulse-ring {
@@ -268,9 +408,11 @@
   animation: marquee-reverse var(--marquee-speed, 30s) linear infinite;
 }
 
-.pause-on-hover:hover .animate-marquee,
-.pause-on-hover:hover .animate-marquee-reverse {
-  animation-play-state: paused;
+@media (hover: hover) and (pointer: fine) {
+  .pause-on-hover:hover .animate-marquee,
+  .pause-on-hover:hover .animate-marquee-reverse {
+    animation-play-state: paused;
+  }
 }
 
 .marquee-mask {
@@ -289,8 +431,10 @@
     animation: none !important;
   }
 
-  .red-cta-btn:hover {
-    transform: none !important;
+  @media (hover: hover) and (pointer: fine) {
+    .red-cta-btn:hover {
+      transform: none !important;
+    }
   }
 
   .red-cta-shine {

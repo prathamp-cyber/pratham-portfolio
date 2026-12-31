@@ -11,6 +11,7 @@ export function useHeaderVisibility(isMenuOpen: boolean) {
     const handleScroll = (currentScroll: number) => {
       const delta = currentScroll - lastScrollY.current;
       const isScrollPastTop = currentScroll > 80;
+      const threshold = typeof window !== 'undefined' && window.innerWidth < 1024 ? 8 : 4;
 
       setScrolled(isScrollPastTop);
 
@@ -22,9 +23,9 @@ export function useHeaderVisibility(isMenuOpen: boolean) {
 
       if (currentScroll <= 80) {
         setHidden(false);
-      } else if (delta > 4 && currentScroll > 120) {
+      } else if (delta > threshold && currentScroll > 120) {
         setHidden(true);
-      } else if (delta < -4) {
+      } else if (delta < -threshold) {
         setHidden(false);
       }
 

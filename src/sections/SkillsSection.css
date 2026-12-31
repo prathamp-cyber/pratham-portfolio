@@ -71,10 +71,6 @@
   transition: opacity 0.5s ease;
 }
 
-.skills-bento-card:hover .skills-watermark-hover {
-  opacity: 1;
-}
-
 /* Pills Wave & Direct Hover/Focus */
 .skills-pill {
   transition-property: background-color, border-color, box-shadow, color;
@@ -83,33 +79,11 @@
   transition-delay: 0ms;
 }
 
-.skills-bento-card:hover .skills-pill {
-  border-color: rgba(255, 45, 61, 0.45);
-  background-color: rgba(255, 45, 61, 0.06);
-  transition-delay: calc(var(--i, 0) * var(--pill-wave, 45ms));
-}
-
-.skills-bento-card .skills-pill:hover,
-.skills-bento-card .skills-pill:focus-visible {
-  background-color: var(--red-500);
-  border-color: var(--red-500);
-  color: #ffffff;
-  box-shadow:
-    0 0 0 4px rgba(255, 45, 61, 0.15),
-    0 8px 28px -6px var(--red-glow);
-  transition-delay: 0ms;
-}
-
 /* Outlined Marquee Items */
 .skills-marquee-item {
   color: transparent;
   -webkit-text-stroke: 1.2px rgba(255, 255, 255, 0.28);
   transition: color 0.3s ease, -webkit-text-stroke-color 0.3s ease;
-}
-
-.skills-marquee-item:hover {
-  color: var(--red-500);
-  -webkit-text-stroke-color: transparent;
 }
 
 /* Red CTA Button Shine & Idle Pulse Ring */
@@ -122,11 +96,6 @@
     background-color 0.25s ease,
     transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.25s ease;
-}
-
-.skills-cta-btn:hover {
-  background-color: var(--red-400);
-  transform: translateY(-2px);
 }
 
 .skills-cta-btn:active {
@@ -144,9 +113,77 @@
   pointer-events: none;
 }
 
-.skills-cta-btn:hover .skills-cta-shine {
-  transform: translateX(360px) skewX(-20deg);
-  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+@media (hover: hover) and (pointer: fine) {
+  .skills-bento-card:hover .skills-watermark-hover {
+    opacity: 1;
+  }
+
+  .skills-bento-card:hover .skills-pill {
+    border-color: rgba(255, 45, 61, 0.45);
+    background-color: rgba(255, 45, 61, 0.06);
+    transition-delay: calc(var(--i, 0) * var(--pill-wave, 45ms));
+  }
+
+  .skills-bento-card .skills-pill:hover,
+  .skills-bento-card .skills-pill:focus-visible {
+    background-color: var(--red-500);
+    border-color: var(--red-500);
+    color: #ffffff;
+    box-shadow:
+      0 0 0 4px rgba(255, 45, 61, 0.15),
+      0 8px 28px -6px var(--red-glow);
+    transition-delay: 0ms;
+  }
+
+  .skills-marquee-item:hover {
+    color: var(--red-500);
+    -webkit-text-stroke-color: transparent;
+  }
+
+  .skills-cta-btn:hover {
+    background-color: var(--red-400);
+    transform: translateY(-2px);
+  }
+
+  .skills-cta-btn:hover .skills-cta-shine {
+    transform: translateX(360px) skewX(-20deg);
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@media (hover: none) {
+  .skills-pill:active {
+    transform: scale(0.97);
+    border-color: rgba(255, 45, 61, 0.65);
+    background-color: rgba(255, 45, 61, 0.14);
+    transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .skills-cta-btn:active {
+    transform: scale(0.97);
+    filter: brightness(1.08);
+  }
+}
+
+@media (max-width: 639px) {
+  .skills-blob-a {
+    width: 360px !important;
+    height: 360px !important;
+    filter: blur(20px) !important;
+    animation: none !important;
+  }
+
+  .skills-blob-b {
+    width: 252px !important;
+    height: 252px !important;
+    filter: blur(20px) !important;
+    animation: none !important;
+  }
+
+  .skills-cta-pulse-ring {
+    animation: none !important;
+    display: none;
+  }
 }
 
 .skills-cta-pulse-ring {

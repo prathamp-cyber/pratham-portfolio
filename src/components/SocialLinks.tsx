@@ -15,7 +15,8 @@ export const SocialLinks: React.FC<SocialLinksProps> = ({
   className = '',
   hoverAccent = 'white',
 }) => {
-  const { reduce } = useMotionPrefs();
+  const { reduce, finePointer, isMobile } = useMotionPrefs();
+  const allowHover = finePointer && !isMobile && !reduce;
 
   const getIcon = (label: string) => {
     const l = label.toLowerCase();
@@ -49,7 +50,7 @@ export const SocialLinks: React.FC<SocialLinksProps> = ({
   };
 
   return (
-    <div className={`flex items-center gap-[36px] ${className}`}>
+    <div className={`flex items-center gap-[4px] sm:gap-[36px] ${className}`}>
       {socials.map((social) => (
         <Magnetic key={social.label}>
           <motion.a
@@ -57,11 +58,13 @@ export const SocialLinks: React.FC<SocialLinksProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Visit ${social.label} Profile`}
-            whileHover={reduce ? undefined : { y: -2, scale: 1.05 }}
-            whileTap={reduce ? undefined : { scale: 0.95 }}
-            className={`text-[#8f8f8f] ${
-              hoverAccent === 'red' ? 'hover:text-[var(--red-400)]' : 'hover:text-white'
-            } transition-colors duration-300 flex items-center justify-center p-1 focus:outline-none rounded-md`}
+            whileHover={allowHover ? { y: -2, scale: 1.05 } : undefined}
+            whileTap={reduce ? undefined : { scale: allowHover ? 0.95 : 0.97 }}
+            className={`touch-press text-[#8f8f8f] ${
+              hoverAccent === 'red'
+                ? 'hover:text-[var(--red-400)] active:text-[var(--red-400)]'
+                : 'hover:text-white active:text-white'
+            } transition-colors duration-300 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 sm:p-1 flex items-center justify-center focus:outline-none rounded-md`}
           >
             <MagneticInner>{getIcon(social.label)}</MagneticInner>
           </motion.a>

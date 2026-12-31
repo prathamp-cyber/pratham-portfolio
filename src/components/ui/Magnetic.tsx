@@ -30,7 +30,7 @@ export const Magnetic: React.FC<MagneticProps> = ({
   maxOffset = 12,
   hitExpansion = 40,
 }) => {
-  const { finePointer, reduce } = useMotionPrefs();
+  const { finePointer, reduce, isMobile } = useMotionPrefs();
   const containerRef = useRef<HTMLDivElement>(null);
   const [isHovered, setIsHovered] = useState(false);
 
@@ -42,7 +42,7 @@ export const Magnetic: React.FC<MagneticProps> = ({
   const innerX = useTransform(x, (v) => v * 0.5);
   const innerY = useTransform(y, (v) => v * 0.5);
 
-  if (!finePointer || reduce) {
+  if (!finePointer || reduce || isMobile) {
     return <>{children}</>;
   }
 
@@ -114,9 +114,9 @@ interface MagneticInnerProps {
  */
 export const MagneticInner: React.FC<MagneticInnerProps> = ({ children, className = '' }) => {
   const ctx = useContext(MagneticContext);
-  const { finePointer, reduce } = useMotionPrefs();
+  const { finePointer, reduce, isMobile } = useMotionPrefs();
 
-  if (!ctx || !ctx.active || !finePointer || reduce) {
+  if (!ctx || !ctx.active || !finePointer || reduce || isMobile) {
     return className ? <span className={className}>{children}</span> : <>{children}</>;
   }
 

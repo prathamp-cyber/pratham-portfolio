@@ -5,12 +5,14 @@ const STORAGE_KEY = 'motion-reduce';
 interface MotionPrefsContextType {
   reduce: boolean;
   finePointer: boolean;
+  isMobile: boolean;
   setReduce: (value: boolean | ((prev: boolean) => boolean)) => void;
 }
 
 const MotionPrefsContext = createContext<MotionPrefsContextType>({
   reduce: false,
   finePointer: false,
+  isMobile: false,
   setReduce: () => {},
 });
 
@@ -41,6 +43,9 @@ export const MotionPrefsProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [finePointer, setFinePointer] = useState<boolean>(() =>
     readMediaMatch('(hover: hover) and (pointer: fine)')
   );
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
+    readMediaMatch('(max-width: 639px)')
+  );
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
@@ -49,19 +54,24 @@ export const MotionPrefsProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
     const reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const pointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const mobileQuery = window.matchMedia('(max-width: 639px)');
 
     const onReduceChange = (e: MediaQueryListEvent) => setSystemReduce(e.matches);
     const onPointerChange = (e: MediaQueryListEvent) => setFinePointer(e.matches);
+    const onMobileChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
 
     setSystemReduce(reduceQuery.matches);
     setFinePointer(pointerQuery.matches);
+    setIsMobile(mobileQuery.matches);
 
     reduceQuery.addEventListener('change', onReduceChange);
     pointerQuery.addEventListener('change', onPointerChange);
+    mobileQuery.addEventListener('change', onMobileChange);
 
     return () => {
       reduceQuery.removeEventListener('change', onReduceChange);
       pointerQuery.removeEventListener('change', onPointerChange);
+      mobileQuery.removeEventListener('change', onMobileChange);
     };
   }, []);
 
@@ -89,7 +99,7 @@ export const MotionPrefsProvider: React.FC<{ children: React.ReactNode }> = ({ c
   }, []);
 
   return (
-    <MotionPrefsContext.Provider value={{ reduce, finePointer, setReduce }}>
+    <MotionPrefsContext.Provider value={{ reduce, finePointer, isMobile, setReduce }}>
       {children}
     </MotionPrefsContext.Provider>
   );

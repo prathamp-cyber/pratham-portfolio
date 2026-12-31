@@ -13,8 +13,9 @@ import { useMotionPrefs } from '../../context/MotionPrefsContext';
 import { SectionLabel } from '../ui/SectionLabel';
 
 const SCROLL_HEIGHT_VH_DESKTOP = 260;
-const SCROLL_HEIGHT_VH_MOBILE = 220;
+const SCROLL_HEIGHT_VH_MOBILE = 200;
 const UNLIT_OPACITY = 0.24;
+const UNLIT_OPACITY_MOBILE = 0.28;
 const SETTLED_OPACITY = 0.6;
 const SPOTLIGHT_OPACITY = 0.55;
 const KEYWORD_COLOR = 'var(--red-500)';
@@ -24,7 +25,7 @@ const SPOTLIGHT_RADIAL_GRADIENT =
 const CURSOR_LIGHT_OPACITY = 0.5;
 const CURSOR_LIGHT_RADIUS_PX = 170;
 const DUST_COUNT_DESKTOP = 14;
-const DUST_COUNT_MOBILE = 7;
+const DUST_COUNT_MOBILE = 6;
 const GHOST_WAVE = true;
 
 function clamp(val: number, min: number, max: number): number {
@@ -82,6 +83,7 @@ interface SpotlightWordLitProps {
   totalWords: number;
   isKeyword: boolean;
   progress: MotionValue<number>;
+  maxBlurPx: number;
 }
 
 const SpotlightWordLit: React.FC<SpotlightWordLitProps> = ({
@@ -90,6 +92,7 @@ const SpotlightWordLit: React.FC<SpotlightWordLitProps> = ({
   totalWords,
   isKeyword,
   progress,
+  maxBlurPx,
 }) => {
   const settled = isKeyword ? 1 : SETTLED_OPACITY;
 
@@ -112,7 +115,7 @@ const SpotlightWordLit: React.FC<SpotlightWordLitProps> = ({
     const pv = pClamp(progress.get());
     const h = pv * (totalWords + 4) - 2;
     const d = h - index;
-    const x = (1 - smoothstep(-1.5, 0.2, d)) * 2.5;
+    const x = (1 - smoothstep(-1.5, 0.2, d)) * maxBlurPx;
     return `blur(${x.toFixed(2)}px)`;
   });
 
@@ -211,8 +214,9 @@ const ScrollDrivenSpotlight: React.FC<{
   text: string;
   words: string[];
   keywordSet: Set<string>;
-  finePointer: boolean;
-}> = ({ label, text, words, keywordSet, finePointer }) => {
+  enableFlashlight: boolean;
+  isMobile: boolean;
+}> = ({ label, text, words, keywordSet, enableFlashlight, isMobile }) => {
   const wrapperRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const paraRef = useRef<HTMLParagraphElement>(null);
@@ -406,7 +410,7 @@ const ScrollDrivenSpotlight: React.FC<{
   };
 
   const handleStagePointerEnter = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!finePointer || e.pointerType === 'touch') return;
+    if (!enableFlashlight || e.pointerType === 'touch') return;
     const rect = paraRef.current?.getBoundingClientRect();
     const state = cursorStateRef.current;
     if (rect) {
@@ -431,7 +435,7 @@ const ScrollDrivenSpotlight: React.FC<{
   };
 
   const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!finePointer || e.pointerType === 'touch') return;
+    if (!enableFlashlight || e.pointerType === 'touch') return;
     const rect = paraRef.current?.getBoundingClientRect();
     if (!rect) return;
     const state = cursorStateRef.current;
@@ -443,7 +447,7 @@ const ScrollDrivenSpotlight: React.FC<{
   };
 
   const handleStagePointerLeave = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!finePointer || e.pointerType === 'touch') return;
+    if (!enableFlashlight || e.pointerType === 'touch') return;
     cursorStateRef.current.targetPresence = 0;
     setIsCursorOver(false);
     ensureCursorLoop();
@@ -456,9 +460,14 @@ const ScrollDrivenSpotlight: React.FC<{
   });
 
   const stageY = useTransform(() => {
+    if (isMobile) return 0;
     const pv = pClamp(p.get());
     return (1 - smoothstep(0, 0.08, pv)) * 24;
   });
+
+  const effectiveUnlitOpacity = isMobile ? UNLIT_OPACITY_MOBILE : UNLIT_OPACITY;
+  const useGhostWave = !isMobile && GHOST_WAVE;
+  const maxBlurPx = isMobile ? 1.5 : 2.5;
 
   const getBaseCenter = (): { x: number; y: number } => {
     const pv = pClamp(p.get());
@@ -485,7 +494,7 @@ const ScrollDrivenSpotlight: React.FC<{
   const spotlightX = useTransform(() => {
     const base = getBaseCenter();
     const presence = cursorPresenceMV.get();
-    if (!finePointer || presence <= 0) return base.x;
+    if (!enableFlashlight || presence <= 0) return base.x;
     const drift = clamp((cursorXMV.get() - base.x) * 0.06, -24, 24) * presence;
     return base.x + drift;
   });
@@ -493,7 +502,7 @@ const ScrollDrivenSpotlight: React.FC<{
   const spotlightY = useTransform(() => {
     const base = getBaseCenter();
     const presence = cursorPresenceMV.get();
-    if (!finePointer || presence <= 0) return base.y;
+    if (!enableFlashlight || presence <= 0) return base.y;
     const drift = clamp((cursorYMV.get() - base.y) * 0.06, -24, 24) * presence;
     return base.y + drift;
   });
@@ -515,14 +524,14 @@ const ScrollDrivenSpotlight: React.FC<{
       data-inview="true"
       style={
         {
-          '--sh-mobile': `${SCROLL_HEIGHT_VH_MOBILE}vh`,
+          '--sh-mobile': `${SCROLL_HEIGHT_VH_MOBILE}svh`,
           '--sh-desktop': `${SCROLL_HEIGHT_VH_DESKTOP}vh`,
-          '--ghost-min': Math.max(0.04, UNLIT_OPACITY - 0.04),
-          '--ghost-max': Math.min(1, UNLIT_OPACITY + 0.06),
+          '--ghost-min': Math.max(0.04, effectiveUnlitOpacity - 0.04),
+          '--ghost-max': Math.min(1, effectiveUnlitOpacity + 0.06),
           contentVisibility: 'visible',
         } as React.CSSProperties
       }
-      className="relative w-full bg-[#000000] text-white h-[var(--sh-mobile)] md:h-[var(--sh-desktop)]"
+      className="relative w-full bg-[#000000] text-white h-[200vh] h-[var(--sh-mobile)] md:h-[var(--sh-desktop)]"
     >
       <style>{`
         @keyframes ghost-wave {
@@ -573,7 +582,7 @@ const ScrollDrivenSpotlight: React.FC<{
             '--my': '-9999px',
           } as React.CSSProperties
         }
-        className={`spotlight-stage sticky top-0 h-[100svh] flex items-center overflow-hidden bg-[#000000] ${
+        className={`spotlight-stage sticky top-0 h-[100vh] h-[100svh] flex items-center overflow-hidden bg-[#000000] ${
           isSettled ? 'settled' : ''
         }`}
       >
@@ -589,7 +598,7 @@ const ScrollDrivenSpotlight: React.FC<{
 
         <motion.div
           style={{ opacity: stageOpacity, y: stageY }}
-          className="w-full max-w-[1280px] mx-auto px-5 sm:px-10 relative z-10"
+          className="w-full max-w-[1280px] mx-auto px-[var(--page-x)] sm:px-10 relative z-10"
         >
           <div className="max-w-[1100px]">
             <SectionLabel observe={false} className="mb-6">
@@ -610,9 +619,9 @@ const ScrollDrivenSpotlight: React.FC<{
                     translateY: '-50%',
                     opacity: spotlightOpacity,
                     background: SPOTLIGHT_RADIAL_GRADIENT,
-                    filter: 'blur(30px)',
+                    filter: isMobile ? 'blur(15px)' : 'blur(30px)',
                   }}
-                  className="pointer-events-none absolute left-0 top-0 w-[90vw] md:w-[60vw] h-[34vh] mix-blend-normal"
+                  className="pointer-events-none absolute left-0 top-0 w-[120%] sm:w-[90%] md:w-[60%] h-[24svh] sm:h-[34svh] mix-blend-normal"
                 />
 
                 {/* Trailing Red Dust Group */}
@@ -666,7 +675,7 @@ const ScrollDrivenSpotlight: React.FC<{
               <p
                 ref={paraRef}
                 aria-label={text}
-                className="relative z-10 text-[clamp(28px,7.4vw,40px)] md:text-[clamp(32px,4.4vw,68px)] font-semibold tracking-[-0.035em] leading-[1.15] text-left [text-wrap:balance]"
+                className="relative z-10 text-[clamp(26px,7.4vw,34px)] leading-[1.22] md:text-[clamp(32px,4.4vw,68px)] md:leading-[1.15] font-semibold tracking-[-0.035em] text-left [text-wrap:balance]"
               >
                 <span className="sr-only">{text}</span>
                 {words.map((word, idx) => (
@@ -675,9 +684,9 @@ const ScrollDrivenSpotlight: React.FC<{
                     ref={(el) => setWordRef(idx, el)}
                     aria-hidden="true"
                     style={
-                      GHOST_WAVE
+                      useGhostWave
                         ? {
-                            opacity: UNLIT_OPACITY,
+                            opacity: effectiveUnlitOpacity,
                             animationName: 'ghost-wave',
                             animationDuration: '8s',
                             animationTimingFunction: 'ease-in-out',
@@ -685,11 +694,11 @@ const ScrollDrivenSpotlight: React.FC<{
                             animationDelay: `${idx * 140}ms`,
                           }
                         : {
-                            opacity: UNLIT_OPACITY,
+                            opacity: effectiveUnlitOpacity,
                           }
                     }
                     className={`inline-block mr-[0.26em] align-baseline text-white select-none ${
-                      GHOST_WAVE ? 'spotlight-anim' : ''
+                      useGhostWave ? 'spotlight-anim' : ''
                     }`}
                   >
                     {word}
@@ -697,8 +706,8 @@ const ScrollDrivenSpotlight: React.FC<{
                 ))}
               </p>
 
-              {/* 2) Cursor Flashlight Layer (strictly between ghost and lit, finePointer only) */}
-              {finePointer && (
+              {/* 2) Cursor Flashlight Layer (strictly between ghost and lit, finePointer & !isMobile only) */}
+              {enableFlashlight && (
                 <motion.p
                   aria-hidden="true"
                   initial={false}
@@ -708,7 +717,7 @@ const ScrollDrivenSpotlight: React.FC<{
                     maskImage: `radial-gradient(circle ${CURSOR_LIGHT_RADIUS_PX}px at var(--mx) var(--my), #000 0%, transparent 100%)`,
                     WebkitMaskImage: `radial-gradient(circle ${CURSOR_LIGHT_RADIUS_PX}px at var(--mx) var(--my), #000 0%, transparent 100%)`,
                   }}
-                  className="pointer-events-none select-none absolute inset-0 z-20 text-[clamp(28px,7.4vw,40px)] md:text-[clamp(32px,4.4vw,68px)] font-semibold tracking-[-0.035em] leading-[1.15] text-left [text-wrap:balance]"
+                  className="pointer-events-none select-none absolute inset-0 z-20 text-[clamp(26px,7.4vw,34px)] leading-[1.22] md:text-[clamp(32px,4.4vw,68px)] md:leading-[1.15] font-semibold tracking-[-0.035em] text-left [text-wrap:balance]"
                 >
                   {words.map((word, idx) => (
                     <span
@@ -725,7 +734,7 @@ const ScrollDrivenSpotlight: React.FC<{
               {/* 3) Lit + Focus-Pull + Glow + Keyword Underline Layer */}
               <p
                 aria-hidden="true"
-                className="pointer-events-none select-none absolute inset-0 z-30 text-[clamp(28px,7.4vw,40px)] md:text-[clamp(32px,4.4vw,68px)] font-semibold tracking-[-0.035em] leading-[1.15] text-left [text-wrap:balance]"
+                className="pointer-events-none select-none absolute inset-0 z-30 text-[clamp(26px,7.4vw,34px)] leading-[1.22] md:text-[clamp(32px,4.4vw,68px)] md:leading-[1.15] font-semibold tracking-[-0.035em] text-left [text-wrap:balance]"
               >
                 {words.map((word, idx) => (
                   <SpotlightWordLit
@@ -735,6 +744,7 @@ const ScrollDrivenSpotlight: React.FC<{
                     totalWords={totalWords}
                     isKeyword={keywordSet.has(normalizeToken(word))}
                     progress={p}
+                    maxBlurPx={maxBlurPx}
                   />
                 ))}
               </p>
@@ -748,7 +758,7 @@ const ScrollDrivenSpotlight: React.FC<{
 
 export const SpotlightStatement: React.FC = () => {
   const { statement } = siteConfig;
-  const { reduce, finePointer } = useMotionPrefs();
+  const { reduce, finePointer, isMobile } = useMotionPrefs();
 
   const words = useMemo(() => {
     const trimmed = statement.text.trim();
@@ -768,12 +778,12 @@ export const SpotlightStatement: React.FC = () => {
         style={{ contentVisibility: 'visible' }}
         className="relative w-full bg-[#000000] text-white py-[160px]"
       >
-        <div className="max-w-[1280px] mx-auto px-5 sm:px-10">
+        <div className="max-w-[1280px] mx-auto px-[var(--page-x)] sm:px-10">
           <div className="max-w-[1100px]">
             <SectionLabel className="mb-6">
               {statement.label}
             </SectionLabel>
-            <p className="text-[clamp(28px,7.4vw,40px)] md:text-[clamp(32px,4.4vw,68px)] font-semibold tracking-[-0.035em] leading-[1.15] text-white [text-wrap:balance]">
+            <p className="text-[clamp(26px,7.4vw,34px)] leading-[1.22] md:text-[clamp(32px,4.4vw,68px)] md:leading-[1.15] font-semibold tracking-[-0.035em] text-white [text-wrap:balance]">
               {statement.text}
             </p>
           </div>
@@ -790,14 +800,14 @@ export const SpotlightStatement: React.FC = () => {
         style={{ contentVisibility: 'visible' }}
         className="relative w-full bg-[#000000] text-white py-[160px]"
       >
-        <div className="max-w-[1280px] mx-auto px-5 sm:px-10">
+        <div className="max-w-[1280px] mx-auto px-[var(--page-x)] sm:px-10">
           <div className="max-w-[1100px]">
             <SectionLabel className="mb-6">
               {statement.label}
             </SectionLabel>
             <p
               aria-label={statement.text}
-              className="text-[clamp(28px,7.4vw,40px)] md:text-[clamp(32px,4.4vw,68px)] font-semibold tracking-[-0.035em] leading-[1.15] text-left [text-wrap:balance]"
+              className="text-[clamp(26px,7.4vw,34px)] leading-[1.22] md:text-[clamp(32px,4.4vw,68px)] md:leading-[1.15] font-semibold tracking-[-0.035em] text-left [text-wrap:balance]"
             >
               <span className="sr-only">{statement.text}</span>
               {words.map((word, idx) => {
@@ -839,7 +849,8 @@ export const SpotlightStatement: React.FC = () => {
       text={statement.text}
       words={words}
       keywordSet={keywordSet}
-      finePointer={finePointer}
+      enableFlashlight={finePointer && !isMobile}
+      isMobile={isMobile}
     />
   );
 };

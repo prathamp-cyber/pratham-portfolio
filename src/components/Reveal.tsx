@@ -16,9 +16,20 @@ export const Reveal: React.FC<RevealProps> = ({
   className = '',
   staggerChildren,
 }) => {
-  const { reduce } = useMotionPrefs();
+  const { reduce, isMobile } = useMotionPrefs();
 
   if (staggerChildren !== undefined) {
+    const effectiveStagger = reduce
+      ? 0
+      : isMobile
+      ? Math.min(staggerChildren, 0.06)
+      : staggerChildren;
+    const effectiveDelay = reduce
+      ? 0
+      : isMobile
+      ? Math.min(delay, 0.18)
+      : delay;
+
     return (
       <motion.div
         initial="hidden"
@@ -28,8 +39,8 @@ export const Reveal: React.FC<RevealProps> = ({
           hidden: {},
           visible: {
             transition: {
-              staggerChildren: reduce ? 0 : staggerChildren,
-              delayChildren: reduce ? 0 : delay,
+              staggerChildren: effectiveStagger,
+              delayChildren: effectiveDelay,
             },
           },
         }}
@@ -42,15 +53,15 @@ export const Reveal: React.FC<RevealProps> = ({
 
   return (
     <motion.div
-      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 28 }}
+      initial={reduce ? { opacity: 0 } : { opacity: 0, y: isMobile ? 20 : 28 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-10%' }}
       transition={
         reduce
           ? { duration: 0.2 }
           : {
-              duration: 0.8,
-              delay,
+              duration: isMobile ? 0.6 : 0.8,
+              delay: isMobile ? Math.min(delay, 0.24) : delay,
               ease: ease.out,
             }
       }

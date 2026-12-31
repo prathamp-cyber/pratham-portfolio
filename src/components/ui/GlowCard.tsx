@@ -40,7 +40,7 @@ export const GlowCard: React.FC<GlowCardProps> = ({
   style,
   children,
 }) => {
-  const { reduce, finePointer } = useMotionPrefs();
+  const { reduce, finePointer, isMobile } = useMotionPrefs();
   const cardRef = useRef<HTMLDivElement>(null);
   const scanHeightRef = useRef<number>(420);
 
@@ -49,7 +49,8 @@ export const GlowCard: React.FC<GlowCardProps> = ({
 
   const isInView = useInView(cardRef, { once: true, margin: '-10%' });
 
-  const enableTilt = finePointer && !reduce && tiltMax > 0;
+  const allowInteractivePointer = finePointer && !isMobile;
+  const enableTilt = allowInteractivePointer && !reduce && tiltMax > 0;
   const targetRotateX = useMotionValue(0);
   const targetRotateY = useMotionValue(0);
   const rotateX = useSpring(targetRotateX, springs.tilt);
@@ -77,7 +78,7 @@ export const GlowCard: React.FC<GlowCardProps> = ({
   }, []);
 
   const handlePointerEnter = (e: React.PointerEvent<HTMLElement>) => {
-    if (!finePointer || reduce || e.pointerType === 'touch') return;
+    if (!allowInteractivePointer || reduce || e.pointerType === 'touch') return;
     setIsHovered(true);
     if (enableTilt && cardRef.current) {
       cardRef.current.style.willChange = 'transform';
@@ -85,7 +86,7 @@ export const GlowCard: React.FC<GlowCardProps> = ({
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (!finePointer || reduce || e.pointerType === 'touch') return;
+    if (!allowInteractivePointer || reduce || e.pointerType === 'touch') return;
     const card = cardRef.current;
     if (!card) return;
 
@@ -122,7 +123,7 @@ export const GlowCard: React.FC<GlowCardProps> = ({
   };
 
   const handlePointerLeave = (e: React.PointerEvent<HTMLElement>) => {
-    if (!finePointer || reduce || e.pointerType === 'touch') return;
+    if (!allowInteractivePointer || reduce || e.pointerType === 'touch') return;
     if (pointerRafRef.current !== null) {
       window.cancelAnimationFrame(pointerRafRef.current);
       pointerRafRef.current = null;
@@ -135,7 +136,7 @@ export const GlowCard: React.FC<GlowCardProps> = ({
     }
   };
 
-  const pointerMode = finePointer && !reduce ? 'fine' : !finePointer ? 'coarse' : 'reduced';
+  const pointerMode = allowInteractivePointer && !reduce ? 'fine' : !allowInteractivePointer ? 'coarse' : 'reduced';
   const MotionTag = MOTION_TAGS[as] as typeof motion.div;
 
   return (

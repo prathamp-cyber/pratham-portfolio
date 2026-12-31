@@ -47,15 +47,15 @@ const StatCounter: React.FC<{ stat: AchievementStat }> = ({ stat }) => {
   }, [isInView, reduce, stat.value, countMV]);
 
   return (
-    <div ref={ref} className="border-t border-white/12 pt-[28px]">
-      <div className="text-[clamp(48px,5vw,72px)] font-semibold tracking-[-0.04em] leading-none text-white tabular-nums">
+    <div ref={ref} className="border-t border-white/12 pt-[20px] sm:pt-[28px]">
+      <div className="text-[clamp(34px,10vw,44px)] sm:text-[clamp(48px,5vw,72px)] font-semibold tracking-[-0.04em] leading-none text-white tabular-nums">
         {reduce ? <span>{stat.value}</span> : <motion.span>{displayValue}</motion.span>}
       </div>
       <span
         aria-hidden="true"
-        className="block w-[28px] h-[2px] rounded-full bg-[var(--red-500)] mt-3.5"
+        className="block w-[24px] sm:w-[28px] h-[2px] rounded-full bg-[var(--red-500)] mt-3 sm:mt-3.5"
       />
-      <p className="text-[16px] text-[#8a8a8a] font-normal mt-3">
+      <p className="text-[13px] sm:text-[16px] leading-snug text-[#8a8a8a] font-normal mt-2.5 sm:mt-3">
         {stat.label}
       </p>
     </div>
@@ -92,10 +92,10 @@ const CertificateBannerCard: React.FC<{
 
   if (bannerImage) {
     return (
-      <div ref={cardRef} className="mt-[40px] max-w-[520px]">
+      <div ref={cardRef} className="mt-[32px] sm:mt-[40px] w-full sm:max-w-[520px]">
         <GlowCard
           scan={false}
-          className="bg-[#0b0b0b] border border-white/12 rounded-[24px] p-[32px]"
+          className="bg-[#0b0b0b] border border-white/12 rounded-[var(--radius-card)] sm:rounded-[24px] p-[24px] sm:p-[32px]"
         >
           <SmartImage
             src={bannerImage}
@@ -111,10 +111,10 @@ const CertificateBannerCard: React.FC<{
   }
 
   return (
-    <div ref={cardRef} className="mt-[40px] max-w-[520px]">
+    <div ref={cardRef} className="mt-[32px] sm:mt-[40px] w-full sm:max-w-[520px]">
       <GlowCard
         scan={false}
-        className="bg-[#0b0b0b] border border-white/12 rounded-[24px] p-[32px] select-none"
+        className="bg-[#0b0b0b] border border-white/12 rounded-[var(--radius-card)] sm:rounded-[24px] p-[24px] sm:p-[32px] select-none"
       >
         {!reduce && (
           <span
@@ -192,7 +192,8 @@ const PhotoFrame: React.FC<PhotoFrameProps> = ({
   revealDelay,
   onOpen,
 }) => {
-  const { reduce, finePointer } = useMotionPrefs();
+  const { reduce, finePointer, isMobile } = useMotionPrefs();
+  const disableParallax = reduce || !finePointer || isMobile;
   const fitClass = photo.fit === 'contain' ? 'w-full h-full object-contain' : 'w-full h-full object-cover';
 
   return (
@@ -207,7 +208,7 @@ const PhotoFrame: React.FC<PhotoFrameProps> = ({
       }
       className={className}
     >
-      <motion.div style={reduce ? undefined : { y: parallaxY }}>
+      <motion.div style={disableParallax ? undefined : { y: parallaxY }}>
         <motion.div
           animate={hoverAnimate}
           transition={reduce ? { duration: 0.2 } : springs.soft}
@@ -243,7 +244,8 @@ const AchievementTimelineItem: React.FC<{
   index: number;
   onOpenLightbox: (photos: AchievementPhoto[], photoIndex: number) => void;
 }> = ({ item, index, onOpenLightbox }) => {
-  const { reduce, finePointer } = useMotionPrefs();
+  const { reduce, finePointer, isMobile } = useMotionPrefs();
+  const disableParallax = reduce || !finePointer || isMobile;
   const itemRef = useRef<HTMLLIElement>(null);
   const tilt = useScrollVelocityTilt({ max: 2.5 });
   const [isMediaHovered, setIsMediaHovered] = useState(false);
@@ -265,19 +267,19 @@ const AchievementTimelineItem: React.FC<{
 
   // Parallax ranges: 3-photo (+-14, +-28, +-40) vs 2-photo (+-18, +-34)
   const photo1ParallaxY = useTransform(() => {
-    if (reduce) return 0;
+    if (disableParallax) return 0;
     const p = Math.min(1, Math.max(0, itemProgress.get()));
     return isThreePhoto ? -14 + 28 * p : -18 + 36 * p;
   });
 
   const photo2ParallaxY = useTransform(() => {
-    if (reduce) return 0;
+    if (disableParallax) return 0;
     const p = Math.min(1, Math.max(0, itemProgress.get()));
     return isThreePhoto ? -28 + 56 * p : -34 + 68 * p;
   });
 
   const photo3ParallaxY = useTransform(() => {
-    if (reduce) return 0;
+    if (disableParallax) return 0;
     const p = Math.min(1, Math.max(0, itemProgress.get()));
     return -40 + 80 * p;
   });
@@ -304,7 +306,7 @@ const AchievementTimelineItem: React.FC<{
   return (
     <li
       ref={itemRef}
-      className="relative border-t border-white/12 py-[64px] lg:py-[96px]"
+      className="relative border-t border-white/12 py-[56px] lg:py-[96px]"
     >
       {/* Desktop Timeline Rail Dot */}
       <span
@@ -353,7 +355,7 @@ const AchievementTimelineItem: React.FC<{
 
           <div className="pb-[0.18em] -mb-[0.18em] overflow-hidden">
             <Reveal delay={0.06}>
-              <h3 className="text-[clamp(28px,3vw,44px)] font-semibold tracking-[-0.03em] leading-[1.15] text-white">
+              <h3 className="text-[clamp(26px,7.4vw,32px)] sm:text-[clamp(28px,3vw,44px)] font-semibold tracking-[-0.03em] leading-[1.15] text-white">
                 {item.title}
               </h3>
             </Reveal>
@@ -361,23 +363,23 @@ const AchievementTimelineItem: React.FC<{
 
           {metaLine && (
             <Reveal delay={0.1}>
-              <p className="text-[18px] text-[#d6d6d6] font-normal mt-3">
+              <p className="text-[16px] sm:text-[18px] text-[#d6d6d6] font-normal mt-3">
                 {metaLine}
               </p>
             </Reveal>
           )}
 
           <Reveal delay={0.14}>
-            <p className="text-[20px] leading-[1.6] text-[#a8a8a8] max-w-[520px] mt-4">
+            <p className="text-[17px] leading-[1.6] sm:text-[20px] sm:leading-[1.6] text-[#a8a8a8] max-w-[520px] mt-4">
               {item.description}
             </p>
           </Reveal>
 
           {item.link && item.link.url && (
-            <Reveal delay={0.18}>
-              <div className="mt-7">
-                <Magnetic>
-                  <div className="relative inline-flex">
+            <Reveal delay={0.18} className="w-full sm:w-auto">
+              <div className="mt-7 w-full sm:w-auto">
+                <Magnetic className="w-full sm:w-auto">
+                  <div className="relative inline-flex w-full sm:w-auto">
                     {!reduce && (
                       <span aria-hidden="true" className="red-cta-pulse-ring" />
                     )}
@@ -386,7 +388,7 @@ const AchievementTimelineItem: React.FC<{
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`${item.link.label} (opens in a new tab)`}
-                      className="red-cta-btn group relative overflow-hidden h-[56px] px-[28px] rounded-full text-white text-[16px] font-semibold inline-flex items-center justify-center gap-2.5 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--red-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                      className="red-cta-btn group relative overflow-hidden w-full sm:w-auto h-[52px] sm:h-[56px] px-[28px] rounded-full text-white text-[16px] font-semibold inline-flex items-center justify-center gap-2.5 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--red-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                     >
                       {!reduce && (
                         <span aria-hidden="true" className="red-cta-shine" />
@@ -424,7 +426,7 @@ const AchievementTimelineItem: React.FC<{
 
         {/* MEDIA COLUMN */}
         <div
-          className={`lg:col-span-7 ${isMirrored ? 'lg:order-1' : 'lg:order-2'}`}
+          className={`lg:col-span-7 overflow-hidden p-2 sm:p-0 ${isMirrored ? 'lg:order-1' : 'lg:order-2'}`}
         >
           <TiltMedia tilt={tilt}>
             <div
@@ -583,9 +585,9 @@ export const AchievementsSection: React.FC = () => {
   return (
     <section
       id="achievements"
-      className="w-full pt-[140px] pb-16 sm:pb-24 bg-[#000000] text-white border-t border-white/12 relative"
+      className="w-full py-[var(--section-y)] sm:pt-[140px] sm:pb-24 bg-[#000000] text-white border-t border-white/12 relative"
     >
-      <div className="max-w-[1280px] mx-auto px-5 sm:px-10">
+      <div className="max-w-[1280px] mx-auto px-[var(--page-x)] sm:px-10">
         {/* Section Header */}
         <Reveal>
           <SectionLabel className="mb-6">
@@ -602,13 +604,13 @@ export const AchievementsSection: React.FC = () => {
         </div>
 
         <Reveal delay={0.2}>
-          <p className="text-[#a8a8a8] text-[20px] leading-[1.5] max-w-[560px] font-normal mt-5">
+          <p className="text-[#a8a8a8] text-[17px] sm:text-[20px] leading-[1.5] max-w-[560px] font-normal mt-4 sm:mt-5">
             {achievements.intro}
           </p>
         </Reveal>
 
-        {/* Stats Row */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 mt-[56px]">
+        {/* Stats Row (3 columns kept on phones) */}
+        <div className="grid grid-cols-3 gap-3 sm:gap-8 mt-[44px] sm:mt-[56px]">
           {achievements.stats.map((stat) => (
             <StatCounter key={stat.label} stat={stat} />
           ))}
@@ -617,7 +619,7 @@ export const AchievementsSection: React.FC = () => {
         {/* Timeline List */}
         <ol
           ref={listRef}
-          className="relative mt-[100px] list-none p-0 m-0"
+          className="relative mt-[64px] sm:mt-[100px] list-none p-0 m-0"
         >
           <span
             aria-hidden="true"

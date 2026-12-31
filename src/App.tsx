@@ -231,7 +231,7 @@ export const App: React.FC = () => {
         <ContactModalProvider>
           <BrowserRouter>
             <ScrollToTop />
-            <div className="relative min-h-screen bg-[#000000] text-white font-sans antialiased overflow-x-clip">
+            <div className="relative min-h-screen bg-[#000000] text-white font-sans antialiased">
               <ScrollProgress />
               <Header isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
               <AnimatedRoutes />

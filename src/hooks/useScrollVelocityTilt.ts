@@ -11,12 +11,12 @@ interface UseScrollVelocityTiltOptions {
  * Returns a MotionValue holding 0 when reduced motion is enabled.
  */
 export function useScrollVelocityTilt({ max = 2.5 }: UseScrollVelocityTiltOptions = {}): MotionValue<number> {
-  const { reduce } = useMotionPrefs();
+  const { reduce, finePointer, isMobile } = useMotionPrefs();
   const { scrollY } = useScroll();
   const v = useVelocity(scrollY);
   const smooth = useSpring(v, springs.tilt);
   const safeMax = Math.max(0.001, Math.abs(max));
   const clamped = useTransform(smooth, [-3000, 0, 3000], [-safeMax, 0, safeMax], { clamp: true });
 
-  return useTransform(() => (reduce ? 0 : clamped.get()));
+  return useTransform(() => (reduce || !finePointer || isMobile ? 0 : clamped.get()));
 }

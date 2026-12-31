@@ -4,6 +4,7 @@ import { Reveal } from '../components/Reveal';
 import { Marquee } from '../components/Marquee';
 import { GlowCard } from '../components/ui/GlowCard';
 import { SectionLabel } from '../components/ui/SectionLabel';
+import { useMotionPrefs } from '../context/MotionPrefsContext';
 import {
   SiReact,
   SiNodedotjs,
@@ -48,7 +49,7 @@ const ProcessStepCard: React.FC<{ step: ProcessStep; index: number }> = ({
 
   return (
     <Reveal delay={0.08 * index}>
-      <GlowCard className="process-step-card group bg-[#0a0a0a] border border-white/[0.08] rounded-[24px] p-7 min-h-[250px] flex flex-col justify-between h-full">
+      <GlowCard className="process-step-card group bg-[#0a0a0a] border border-white/[0.08] rounded-[var(--radius-card)] sm:rounded-[24px] p-[24px] sm:p-7 min-h-0 sm:min-h-[250px] flex flex-col justify-between h-full">
         {/* Watermark Step Numeral */}
         <div
           aria-hidden="true"
@@ -60,7 +61,7 @@ const ProcessStepCard: React.FC<{ step: ProcessStep; index: number }> = ({
 
         <div className="relative z-[1] flex flex-col justify-between h-full">
           <div className="flex items-center justify-between gap-3">
-            <span className="process-step-num text-[13px] font-mono text-[#8a8a8a] px-3 py-1 rounded-full border border-white/12 bg-white/[0.02] group-hover:text-[var(--red-400)] group-hover:border-[rgba(255,45,61,0.32)] group-hover:bg-[rgba(255,45,61,0.08)]">
+            <span className="process-step-num text-[13px] font-mono text-[var(--red-400)] sm:text-[#8a8a8a] px-3 py-1 rounded-full border border-[rgba(255,45,61,0.32)] sm:border-white/12 bg-[rgba(255,45,61,0.08)] sm:bg-white/[0.02] group-hover:text-[var(--red-400)] group-hover:border-[rgba(255,45,61,0.32)] group-hover:bg-[rgba(255,45,61,0.08)]">
               Step {numText}
             </span>
             <span
@@ -69,11 +70,11 @@ const ProcessStepCard: React.FC<{ step: ProcessStep; index: number }> = ({
             />
           </div>
 
-          <div className="mt-8">
-            <h3 className="text-[22px] font-medium text-white mb-2.5 leading-snug">
+          <div className="mt-6 sm:mt-8">
+            <h3 className="text-[21px] sm:text-[22px] font-medium text-white mb-2.5 leading-snug">
               {step.title}
             </h3>
-            <p className="text-[15px] text-[#a8a8a8] leading-[1.55]">
+            <p className="text-[15.5px] sm:text-[15px] text-[#a8a8a8] leading-[1.55]">
               {step.text}
             </p>
           </div>
@@ -85,6 +86,7 @@ const ProcessStepCard: React.FC<{ step: ProcessStep; index: number }> = ({
 
 export const ProcessSection: React.FC = () => {
   const { process } = siteConfig;
+  const { isMobile } = useMotionPrefs();
   const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -116,7 +118,7 @@ export const ProcessSection: React.FC = () => {
       id="process"
       ref={sectionRef}
       data-inview="true"
-      className="cv-section w-full py-16 sm:py-24 bg-[#000000] text-white border-t border-white/[0.08] relative overflow-hidden"
+      className="cv-section w-full py-[var(--section-y)] sm:py-24 bg-[#000000] text-white border-t border-white/[0.08] relative overflow-hidden"
     >
       {/* Subtle Red Ambient Glow */}
       <div
@@ -128,11 +130,11 @@ export const ProcessSection: React.FC = () => {
             background: 'radial-gradient(circle, rgba(255, 45, 61, 0.07) 0%, transparent 70%)',
             filter: 'blur(40px)',
           }}
-          className="absolute -top-[120px] right-[8%] w-[520px] h-[520px] rounded-full"
+          className="process-ambient-blob absolute -top-[120px] right-[8%] w-[520px] h-[520px] rounded-full"
         />
       </div>
 
-      <div className="relative z-[1] max-w-[1280px] mx-auto px-5 sm:px-10 mb-16">
+      <div className="relative z-[1] max-w-[1280px] mx-auto px-[var(--page-x)] sm:px-10 mb-12 sm:mb-16">
         <Reveal>
           <SectionLabel observe={false} className="mb-4">
             Workflow
@@ -159,13 +161,13 @@ export const ProcessSection: React.FC = () => {
         </div>
 
         <Reveal delay={0.2}>
-          <p className="text-[19px] text-[#8a8a8a] font-normal mb-12 max-w-[600px]">
+          <p className="text-[18px] sm:text-[19px] text-[#8a8a8a] font-normal mb-10 sm:mb-12 max-w-[600px]">
             {process.subtitle}
           </p>
         </Reveal>
 
         {/* 4 Step Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6">
           {process.steps.map((step, idx) => (
             <ProcessStepCard key={idx} step={step} index={idx} />
           ))}
@@ -173,13 +175,13 @@ export const ProcessSection: React.FC = () => {
       </div>
 
       {/* Toolkit Marquee */}
-      <div className="relative z-[1] mt-14">
-        <Marquee speed={35} direction="left" gap="20px" mask={true} pauseOnHover={true}>
+      <div className="relative z-[1] mt-10 sm:mt-14">
+        <Marquee speed={isMobile ? 30 : 35} direction="left" gap={isMobile ? '12px' : '20px'} mask={true} pauseOnHover={!isMobile}>
           {process.tools.map((tool, idx) => (
             <div
               key={idx}
               title={tool}
-              className="process-tool-chip px-5 h-[60px] rounded-[16px] bg-[#0a0a0a] border border-white/[0.10] flex items-center gap-3 shrink-0 cursor-pointer"
+              className="process-tool-chip px-5 h-[56px] sm:h-[60px] rounded-[16px] bg-[#0a0a0a] border border-white/[0.10] flex items-center gap-3 shrink-0 cursor-pointer"
             >
               <span className="process-tool-icon text-white">
                 {getToolIcon(tool)}
