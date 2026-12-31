@@ -402,10 +402,10 @@ export const siteConfig: SiteConfig = {
             fit: 'contain',
           },
           {
-            src: '/assets/achievements/google-ux-design/photo-2.png',
+            src: '/assets/achievements/google-ux-design/photo-2.png?v=2',
             alt: 'Google UX Design Professional Certificate badge',
-            width: 147,
-            height: 147,
+            width: 1024,
+            height: 1024,
             fit: 'contain',
           },
         ],
