@@ -116,19 +116,19 @@ const BentoCard: React.FC<BentoCardProps> = ({ group, index }) => {
                   reduce
                     ? undefined
                     : {
-                        y: -2,
-                        scale: [1.04, 1],
-                        transition: springs.pill,
-                      }
+                      y: -2,
+                      scale: [1.04, 1],
+                      transition: springs.pill,
+                    }
                 }
                 transition={
                   reduce
                     ? { duration: 0.2 }
                     : {
-                        duration: 0.45,
-                        delay: index * 0.1 + pIdx * 0.04,
-                        ease: ease.out,
-                      }
+                      duration: 0.45,
+                      delay: index * 0.1 + pIdx * 0.04,
+                      ease: ease.out,
+                    }
                 }
                 style={{ '--i': pIdx } as React.CSSProperties}
                 className="skills-pill rounded-full px-[16px] py-[10px] sm:px-[22px] sm:py-[12px] text-[14.5px] sm:text-[16px] font-medium text-white border border-white/[0.14] bg-white/[0.02] cursor-default select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--red-400)]"
