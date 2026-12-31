@@ -1,5 +1,6 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import { motion, useScroll, useTransform, MotionValue } from 'framer-motion';
 import { siteConfig } from '../data/siteConfig';
 import { Reveal } from '../components/Reveal';
 import { GlowCard } from '../components/ui/GlowCard';
@@ -31,10 +32,43 @@ const FactTextRoll: React.FC<{ text: string; disableRoll?: boolean }> = ({
   );
 };
 
+const ScrollParagraphWord: React.FC<{
+  word: string;
+  isWhite: boolean;
+  progress: MotionValue<number>;
+  index: number;
+  total: number;
+}> = ({ word, isWhite, progress, index, total }) => {
+  const n = Math.max(1, total);
+  const rawStart = index / n;
+  const start = Math.max(0, Math.min(1, rawStart));
+  let end = Math.max(0, Math.min(1, start + 1.5 / n));
+  if (end <= start) {
+    end = Math.min(1, start + 0.001);
+  }
+
+  const opacity = useTransform(() => {
+    const p = progress.get();
+    const rangeSpan = end - start || 0.001;
+    const t = Math.min(1, Math.max(0, (p - start) / rangeSpan));
+    return 0.25 + 0.75 * t;
+  });
+
+  return (
+    <motion.span
+      style={{ opacity }}
+      className={`inline-block mr-[0.3em] ${isWhite ? 'text-white font-medium' : ''}`}
+    >
+      {word}
+    </motion.span>
+  );
+};
+
 export const AboutPage: React.FC = () => {
   const { about } = siteConfig;
   const { reduce, finePointer, isMobile } = useMotionPrefs();
   const disableRoll = reduce || !finePointer || isMobile;
+  const paragraphRef = useRef<HTMLDivElement>(null);
 
   const portraitSources = [
     about.portrait || '/assets/about.jpg',
@@ -45,6 +79,11 @@ export const AboutPage: React.FC = () => {
   useEffect(() => {
     document.title = 'About | Pratham Parmar';
   }, []);
+
+  const { scrollYProgress } = useScroll({
+    target: paragraphRef,
+    offset: ['start 0.9', 'end 0.3'],
+  });
 
   const statementLines = about.statement
     .split('. ')
@@ -76,7 +115,10 @@ export const AboutPage: React.FC = () => {
       </section>
 
       {/* 2. TWO-COLUMN BLOCK */}
-      <section className="w-full py-16 sm:py-24 bg-[#000000] text-white border-t border-white/12">
+      <section
+        ref={paragraphRef}
+        className="w-full py-16 sm:py-24 bg-[#000000] text-white border-t border-white/12"
+      >
         <div className="max-w-[1280px] mx-auto px-5 sm:px-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             {/* LEFT: Sticky Portrait Card */}
@@ -85,6 +127,7 @@ export const AboutPage: React.FC = () => {
                 aria-hidden="true"
                 style={{
                   background: 'radial-gradient(circle, rgba(255, 45, 61, 0.12) 0%, transparent 70%)',
+                  filter: 'blur(60px)',
                 }}
                 className="about-portrait-blob pointer-events-none absolute -inset-6 rounded-full z-0"
               />
@@ -111,26 +154,36 @@ export const AboutPage: React.FC = () => {
             </div>
 
             {/* RIGHT: Paragraphs + Direct Link to Work */}
-            <div className="lg:col-span-7 space-y-[28px] text-[22px] leading-[1.55] text-[#e5e5e5]">
+            <div className="lg:col-span-7 space-y-[28px] text-[22px] leading-[1.55] text-[#a8a8a8]">
               {about.paragraphs.map((p, pIdx) => {
-                if (pIdx === 0) {
-                  const words = p.split(' ');
-                  const leadWords = words.slice(0, 3).join(' ');
-                  const restWords = words.slice(3).join(' ');
+                if (reduce) {
                   return (
-                    <Reveal key={pIdx} delay={0.05 * pIdx}>
-                      <p className="block">
-                        <span className="text-white font-medium">{leadWords}</span>
-                        {restWords ? ` ${restWords}` : ''}
-                      </p>
-                    </Reveal>
+                    <p key={pIdx} className="block">
+                      {p}
+                    </p>
                   );
                 }
 
+                const words = p.split(' ');
+                const totalWords = words.length;
+
                 return (
-                  <Reveal key={pIdx} delay={0.05 * pIdx}>
-                    <p className="block">{p}</p>
-                  </Reveal>
+                  <div key={pIdx} className="block">
+                    {words.map((word, wIdx) => {
+                      const isWhite = pIdx === 0 && wIdx < 3;
+
+                      return (
+                        <ScrollParagraphWord
+                          key={wIdx}
+                          word={word}
+                          isWhite={isWhite}
+                          progress={scrollYProgress}
+                          index={wIdx}
+                          total={totalWords}
+                        />
+                      );
+                    })}
+                  </div>
                 );
               })}
 
@@ -225,7 +278,7 @@ export const AboutPage: React.FC = () => {
                     <h3 className="text-[24px] font-medium text-white mb-2 leading-snug">
                       {principle.title}
                     </h3>
-                    <p className="text-[16px] text-[#d4d4d4] leading-[1.5]">
+                    <p className="text-[16px] text-[#8a8a8a] leading-[1.5]">
                       {principle.text}
                     </p>
                   </div>
@@ -252,7 +305,7 @@ export const AboutPage: React.FC = () => {
               <h2 className="text-[32px] sm:text-[40px] font-semibold text-white tracking-tight mb-4">
                 {about.beyond.title}
               </h2>
-              <p className="text-[#d4d4d4] text-[20px] leading-[1.5] max-w-[720px] font-normal">
+              <p className="text-[#8a8a8a] text-[20px] leading-[1.5] max-w-[720px] font-normal">
                 {about.beyond.text}
               </p>
             </div>

@@ -42,7 +42,7 @@ export const ComingSoonPage: React.FC = () => {
           </div>
 
           <Reveal delay={0.2}>
-            <p className="text-[#d4d4d4] text-[20px] leading-[1.5] max-w-[560px] font-normal mb-10">
+            <p className="text-[#8a8a8a] text-[20px] leading-[1.5] max-w-[560px] font-normal mb-10">
               I'm putting the finishing touches on this page. Please check back soon.
             </p>
           </Reveal>

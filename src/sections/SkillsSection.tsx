@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { Code2, Database, Smartphone, Users } from 'lucide-react';
 import { siteConfig, type SkillGroup } from '../data/siteConfig';
 import { Reveal } from '../components/Reveal';
@@ -92,7 +92,7 @@ const BentoCard: React.FC<BentoCardProps> = ({ group, index }) => {
             >
               {getCategoryIcon(group.title)}
             </span>
-            <span className="text-[13px] font-mono text-[#b5b5b5] select-none">
+            <span className="text-[13px] font-mono text-[#6b6b6b] select-none">
               {numText}
             </span>
           </div>
@@ -100,7 +100,7 @@ const BentoCard: React.FC<BentoCardProps> = ({ group, index }) => {
           <h3 className="text-[24px] sm:text-[28px] font-semibold tracking-[-0.02em] leading-snug text-white">
             {group.title}
           </h3>
-          <p className="text-[15.5px] sm:text-[17px] text-[#d4d4d4] font-normal mt-1.5 sm:mt-2 mb-6 sm:mb-8 leading-relaxed">
+          <p className="text-[15.5px] sm:text-[17px] text-[#8f8f8f] font-normal mt-1.5 sm:mt-2 mb-6 sm:mb-8 leading-relaxed">
             {group.description}
           </p>
 
@@ -174,6 +174,17 @@ export const SkillsSection: React.FC = () => {
     return () => observer.disconnect();
   }, []);
 
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end start'],
+  });
+
+  const ghostY = useTransform(() => {
+    if (disableParallax) return 0;
+    const p = Math.min(1, Math.max(0, scrollYProgress.get()));
+    return 40 - 80 * p;
+  });
+
   return (
     <section
       id="skills"
@@ -181,7 +192,7 @@ export const SkillsSection: React.FC = () => {
       data-inview="true"
       className="cv-section w-full py-[var(--section-y)] sm:py-28 bg-[#000000] text-white relative overflow-hidden"
     >
-      {/* Background Ambience Layers (Non-blurred radial glow + Dot Grid) */}
+      {/* Background Ambience Layers (Blobs + Masked Dot Grid + Seam Edge Fades) */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
@@ -191,6 +202,7 @@ export const SkillsSection: React.FC = () => {
             <div
               style={{
                 background: 'radial-gradient(circle, rgba(255, 45, 61, 0.10) 0%, transparent 70%)',
+                filter: 'blur(40px)',
                 willChange: 'transform',
               }}
               className="skills-blob-a skills-anim absolute -top-[140px] -left-[120px] w-[600px] h-[600px] rounded-full"
@@ -198,6 +210,7 @@ export const SkillsSection: React.FC = () => {
             <div
               style={{
                 background: 'radial-gradient(circle, rgba(255, 45, 61, 0.06) 0%, transparent 70%)',
+                filter: 'blur(40px)',
                 willChange: 'transform',
               }}
               className="skills-blob-b skills-anim absolute -bottom-[100px] -right-[80px] w-[420px] h-[420px] rounded-full"
@@ -206,6 +219,20 @@ export const SkillsSection: React.FC = () => {
         )}
 
         <div className="skills-dot-grid absolute inset-0" />
+
+        {/* Soft black edge fades so section dissolves into neighbouring sections */}
+        <div
+          style={{
+            background: 'linear-gradient(to bottom, #000000 0%, transparent 100%)',
+          }}
+          className="absolute top-0 left-0 right-0 h-[84px]"
+        />
+        <div
+          style={{
+            background: 'linear-gradient(to top, #000000 0%, transparent 100%)',
+          }}
+          className="absolute bottom-0 left-0 right-0 h-[84px]"
+        />
       </div>
 
       {/* Main Content Container */}
@@ -217,8 +244,16 @@ export const SkillsSection: React.FC = () => {
           </SectionLabel>
         </Reveal>
 
-        {/* Section Header */}
+        {/* Parallax Header Container (outlined ghost copy hidden on phones) */}
         <div className="relative mb-10 sm:mb-14 select-none">
+          <motion.h2
+            style={disableParallax ? undefined : { y: ghostY }}
+            aria-hidden="true"
+            className="hidden sm:block absolute inset-0 heading-section !text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.14)] pointer-events-none pb-[0.18em] -mb-[0.18em]"
+          >
+            Skills
+          </motion.h2>
+
           <div className="relative z-10 pb-[0.18em] -mb-[0.18em] overflow-hidden">
             <h2 className="heading-section">
               Skills

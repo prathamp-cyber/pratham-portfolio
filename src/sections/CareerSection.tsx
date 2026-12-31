@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useRef } from 'react';
+import { motion, useScroll, useTransform, MotionValue } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { siteConfig } from '../data/siteConfig';
-import { Reveal } from '../components/Reveal';
 import { useMotionPrefs } from '../context/MotionPrefsContext';
 import { Magnetic, MagneticInner } from '../components/ui/Magnetic';
 
@@ -24,33 +24,101 @@ const TextRoll: React.FC<{ text: string; disableRoll?: boolean }> = ({
   );
 };
 
+// Word-by-word scroll opacity component (JS function form)
+const ScrollWord: React.FC<{
+  word: string;
+  progress: MotionValue<number>;
+  index: number;
+  total: number;
+  baseOpacity?: number;
+}> = ({ word, progress, index, total, baseOpacity = 0.2 }) => {
+  const n = Math.max(1, total);
+  const rawStart = index / n;
+  const start = Math.max(0, Math.min(1, rawStart));
+  let end = Math.max(0, Math.min(1, start + 1.5 / n));
+  if (end <= start) {
+    end = Math.min(1, start + 0.001);
+  }
+
+  const opacity = useTransform(() => {
+    const p = progress.get();
+    const rangeSpan = end - start || 0.001;
+    const t = Math.min(1, Math.max(0, (p - start) / rangeSpan));
+    return baseOpacity + (1 - baseOpacity) * t;
+  });
+
+  return (
+    <motion.span style={{ opacity }} className="inline-block mr-[0.3em]">
+      {word}
+    </motion.span>
+  );
+};
+
 export const CareerSection: React.FC = () => {
   const { career } = siteConfig;
   const { reduce, finePointer, isMobile } = useMotionPrefs();
   const disablePointerEffects = reduce || !finePointer || isMobile;
+  const sectionRef = useRef<HTMLDivElement>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start 0.9', 'end 0.3'],
+  });
+
+  // Parallax: background ghost title moves up ~40px slower (disabled when reduce/touch/mobile)
+  const ghostY = useTransform(() => {
+    if (disablePointerEffects) return 0;
+    const p = Math.min(1, Math.max(0, scrollYProgress.get()));
+    return 40 - 80 * p;
+  });
+
+  // Words array for scroll-linked opacity reveal
+  const words = career.text.split(' ');
+  const totalWords = words.length;
 
   return (
-    <section className="cv-section w-full py-[var(--section-y)] sm:pt-14 sm:pb-24 bg-[#000000] text-white relative">
+    <section
+      ref={sectionRef}
+      className="cv-section w-full py-[var(--section-y)] sm:pt-14 sm:pb-24 bg-[#000000] text-white relative overflow-hidden"
+    >
       <div className="max-w-[1280px] mx-auto px-[var(--page-x)] sm:px-10">
-        {/* Heading */}
-        <div className="relative z-10 pb-[0.18em] -mb-[0.18em] overflow-hidden mb-8 sm:mb-12">
-          <Reveal>
+        {/* Parallax Header Container (outlined ghost copy hidden on phones) */}
+        <div className="relative mb-8 sm:mb-12 select-none">
+          {/* Outlined Ghost Copy Behind */}
+          <motion.h2
+            style={disablePointerEffects ? undefined : { y: ghostY }}
+            aria-hidden="true"
+            className="hidden sm:block absolute inset-0 heading-section !text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.14)] pointer-events-none pb-[0.18em] -mb-[0.18em]"
+          >
+            {career.title}
+          </motion.h2>
+
+          {/* Foreground Title */}
+          <div className="relative z-10 pb-[0.18em] -mb-[0.18em] overflow-hidden">
             <h2 className="heading-section">
               {career.title}
             </h2>
-          </Reveal>
+          </div>
         </div>
 
-        {/* Full-clarity Paragraph */}
-        <Reveal delay={0.08}>
-          <p className="max-w-[780px] text-[18px] leading-[1.55] sm:text-[22px] sm:leading-[1.5] text-[#e5e5e5] mb-10 sm:mb-12">
-            {career.text}
-          </p>
-        </Reveal>
+        {/* Scroll-Linked Word Opacity Paragraph */}
+        <div className="max-w-[780px] text-[18px] leading-[1.55] sm:text-[22px] sm:leading-[1.5] text-[#8a8a8a] mb-10 sm:mb-12">
+          {reduce
+            ? career.text
+            : words.map((word, i) => (
+                <ScrollWord
+                  key={i}
+                  word={word}
+                  progress={scrollYProgress}
+                  index={i}
+                  total={totalWords}
+                  baseOpacity={isMobile ? 0.3 : 0.2}
+                />
+              ))}
+        </div>
 
-        {/* Action Button */}
+        {/* View About Pill Button */}
         <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-4 pb-6 w-full sm:w-auto">
-          {/* View About Pill Button */}
           <Magnetic className="w-full sm:w-auto">
             <Link
               to="/about"

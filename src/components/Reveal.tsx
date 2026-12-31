@@ -34,7 +34,7 @@ export const Reveal: React.FC<RevealProps> = ({
       <motion.div
         initial="hidden"
         whileInView="visible"
-        viewport={{ once: true, amount: 0.05 }}
+        viewport={{ once: true, margin: '-10%' }}
         variants={{
           hidden: {},
           visible: {
@@ -55,7 +55,7 @@ export const Reveal: React.FC<RevealProps> = ({
     <motion.div
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: isMobile ? 20 : 28 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.05 }}
+      viewport={{ once: true, margin: '-10%' }}
       transition={
         reduce
           ? { duration: 0.2 }

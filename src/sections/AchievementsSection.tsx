@@ -370,7 +370,7 @@ const AchievementTimelineItem: React.FC<{
           )}
 
           <Reveal delay={0.14}>
-            <p className="text-[17px] leading-[1.6] sm:text-[20px] sm:leading-[1.6] text-[#d4d4d4] max-w-[520px] mt-4">
+            <p className="text-[17px] leading-[1.6] sm:text-[20px] sm:leading-[1.6] text-[#a8a8a8] max-w-[520px] mt-4">
               {item.description}
             </p>
           </Reveal>
@@ -604,7 +604,7 @@ export const AchievementsSection: React.FC = () => {
         </div>
 
         <Reveal delay={0.2}>
-          <p className="text-[#d4d4d4] text-[17px] sm:text-[20px] leading-[1.5] max-w-[560px] font-normal mt-4 sm:mt-5">
+          <p className="text-[#a8a8a8] text-[17px] sm:text-[20px] leading-[1.5] max-w-[560px] font-normal mt-4 sm:mt-5">
             {achievements.intro}
           </p>
         </Reveal>

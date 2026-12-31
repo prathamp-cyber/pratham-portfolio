@@ -61,7 +61,7 @@ const ProcessStepCard: React.FC<{ step: ProcessStep; index: number }> = ({
 
         <div className="relative z-[1] flex flex-col justify-between h-full">
           <div className="flex items-center justify-between gap-3">
-            <span className="process-step-num text-[13px] font-mono text-[var(--red-400)] sm:text-[#d4d4d4] px-3 py-1 rounded-full border border-[rgba(255,45,61,0.32)] sm:border-white/15 bg-[rgba(255,45,61,0.08)] sm:bg-white/[0.03] group-hover:text-[var(--red-400)] group-hover:border-[rgba(255,45,61,0.32)] group-hover:bg-[rgba(255,45,61,0.08)]">
+            <span className="process-step-num text-[13px] font-mono text-[var(--red-400)] sm:text-[#8a8a8a] px-3 py-1 rounded-full border border-[rgba(255,45,61,0.32)] sm:border-white/12 bg-[rgba(255,45,61,0.08)] sm:bg-white/[0.02] group-hover:text-[var(--red-400)] group-hover:border-[rgba(255,45,61,0.32)] group-hover:bg-[rgba(255,45,61,0.08)]">
               Step {numText}
             </span>
             <span
@@ -74,7 +74,7 @@ const ProcessStepCard: React.FC<{ step: ProcessStep; index: number }> = ({
             <h3 className="text-[21px] sm:text-[22px] font-medium text-white mb-2.5 leading-snug">
               {step.title}
             </h3>
-            <p className="text-[15.5px] sm:text-[15px] text-[#d4d4d4] leading-[1.55]">
+            <p className="text-[15.5px] sm:text-[15px] text-[#a8a8a8] leading-[1.55]">
               {step.text}
             </p>
           </div>
@@ -127,7 +127,8 @@ export const ProcessSection: React.FC = () => {
       >
         <div
           style={{
-            background: 'radial-gradient(circle, rgba(255, 45, 61, 0.08) 0%, transparent 70%)',
+            background: 'radial-gradient(circle, rgba(255, 45, 61, 0.07) 0%, transparent 70%)',
+            filter: 'blur(40px)',
           }}
           className="process-ambient-blob absolute -top-[120px] right-[8%] w-[520px] h-[520px] rounded-full"
         />
@@ -160,7 +161,7 @@ export const ProcessSection: React.FC = () => {
         </div>
 
         <Reveal delay={0.2}>
-          <p className="text-[18px] sm:text-[19px] text-[#d4d4d4] font-normal mb-10 sm:mb-12 max-w-[600px]">
+          <p className="text-[18px] sm:text-[19px] text-[#8a8a8a] font-normal mb-10 sm:mb-12 max-w-[600px]">
             {process.subtitle}
           </p>
         </Reveal>

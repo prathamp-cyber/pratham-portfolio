@@ -40,7 +40,7 @@ export const NotFoundPage: React.FC = () => {
           </div>
 
           <Reveal delay={0.2}>
-            <p className="text-[#d4d4d4] text-[18px] sm:text-[20px] max-w-[480px] mb-10 font-normal">
+            <p className="text-[#8a8a8a] text-[18px] sm:text-[20px] max-w-[480px] mb-10 font-normal">
               The page you are looking for does not exist or has been moved.
             </p>
           </Reveal>

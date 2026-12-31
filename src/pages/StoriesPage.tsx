@@ -33,7 +33,7 @@ const ChapterRow: React.FC<{ chapter: StoryChapter; index: number }> = ({ chapte
         <div className="lg:col-span-4 lg:sticky lg:top-[120px] lg:self-start">
           <motion.span
             variants={{
-              idle: { color: '#b5b5b5' },
+              idle: { color: '#8a8a8a' },
               focused: { color: 'var(--red-400)' },
             }}
             transition={{ duration: reduce ? 0.2 : 0.5, ease: ease.out }}
@@ -43,7 +43,7 @@ const ChapterRow: React.FC<{ chapter: StoryChapter; index: number }> = ({ chapte
           </motion.span>
           <motion.h2
             variants={{
-              idle: { color: '#e5e5e5' },
+              idle: { color: '#6b6b6b' },
               focused: { color: '#ffffff' },
             }}
             transition={{ duration: reduce ? 0.2 : 0.5, ease: ease.out }}
@@ -57,8 +57,8 @@ const ChapterRow: React.FC<{ chapter: StoryChapter; index: number }> = ({ chapte
         <div className="lg:col-span-8">
           <motion.p
             variants={{
-              idle: { color: '#d4d4d4' },
-              focused: { color: '#f5f5f5' },
+              idle: { color: '#8a8a8a' },
+              focused: { color: '#c9c9c9' },
             }}
             transition={{ duration: reduce ? 0.2 : 0.5, ease: ease.out }}
             className="text-[22px] leading-[1.6] font-normal"
@@ -144,7 +144,7 @@ export const StoriesPage: React.FC = () => {
           </div>
 
           <Reveal delay={0.2}>
-            <p className="text-[#d6d6d6] text-[22px] leading-[1.5] max-w-[640px] font-normal">
+            <p className="text-[#a8a8a8] text-[22px] leading-[1.5] max-w-[640px] font-normal">
               {stories.intro}
             </p>
           </Reveal>
