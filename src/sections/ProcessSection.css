@@ -89,7 +89,6 @@
   .process-ambient-blob {
     width: 312px !important;
     height: 312px !important;
-    filter: blur(20px) !important;
   }
 }
 

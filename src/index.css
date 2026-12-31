@@ -213,7 +213,6 @@
 @media (max-width: 639px) {
   .about-portrait-blob {
     transform: scale(0.6);
-    filter: blur(30px) !important;
   }
 
   .red-cta-pulse-ring {

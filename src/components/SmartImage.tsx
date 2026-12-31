@@ -201,17 +201,15 @@ export const SmartImage: React.FC<SmartImageProps> = ({
                   ? {
                       opacity: 1,
                       scale: 1,
-                      filter: 'blur(0px)',
                       transition: skippedSkeleton
                         ? { duration: 0 }
                         : reduce
                         ? { duration: 0.2 }
-                        : { duration: 0.8, ease: ease.out },
+                        : { duration: 0.65, ease: ease.out },
                     }
                   : {
                       opacity: 0,
-                      scale: skippedSkeleton || reduce ? 1 : 1.03,
-                      filter: skippedSkeleton || reduce ? 'blur(0px)' : 'blur(12px)',
+                      scale: skippedSkeleton || reduce ? 1 : 1.02,
                       transition: { duration: 0 },
                     }
               }

@@ -132,7 +132,7 @@ export const PillTabs: React.FC<PillTabsProps> = ({
 
             <span
               className={`relative z-10 transition-colors duration-[250ms] ${
-                isActive ? 'text-white' : 'text-[#8a8a8a] hover:text-white'
+                isActive ? 'text-white' : 'text-[#cccccc] hover:text-white'
               }`}
             >
               {item.label}
@@ -169,15 +169,14 @@ export const PillTabPanel: React.FC<PillTabPanelProps> = ({
         role="tabpanel"
         id={`${idPrefix}-panel-${activeKey}`}
         aria-labelledby={`${idPrefix}-tab-${activeKey}`}
-        initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10, filter: 'blur(4px)' }}
+        initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
         animate={
           reduce
             ? { opacity: 1, transition: { duration: 0.2 } }
             : {
                 opacity: 1,
                 y: 0,
-                filter: 'blur(0px)',
-                transition: { duration: 0.4, ease: ease.out },
+                transition: { duration: 0.35, ease: ease.out },
               }
         }
         exit={

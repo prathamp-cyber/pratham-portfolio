@@ -166,7 +166,7 @@ export const ShowcaseSection: React.FC = () => {
             </div>
 
             <Reveal delay={0.2}>
-              <p className="text-[#8a8a8a] text-[17px] sm:text-[18px] leading-[1.5] mt-3 sm:mt-4 max-w-[620px]">
+              <p className="text-[#d4d4d4] text-[17px] sm:text-[18px] leading-[1.5] mt-3 sm:mt-4 max-w-[620px]">
                 {showcase.text}
               </p>
             </Reveal>

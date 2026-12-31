@@ -9,14 +9,12 @@ interface SocialLinksProps {
   socials?: SocialItem[];
   className?: string;
   hoverAccent?: 'white' | 'red';
-  tone?: 'default' | 'mobileHero';
 }
 
 export const SocialLinks: React.FC<SocialLinksProps> = ({
   socials = siteConfig.socials,
   className = '',
   hoverAccent = 'white',
-  tone = 'default',
 }) => {
   const { reduce, finePointer, isMobile } = useMotionPrefs();
   const allowHover = finePointer && !isMobile && !reduce;
@@ -56,7 +54,7 @@ export const SocialLinks: React.FC<SocialLinksProps> = ({
   };
 
   return (
-    <div className={`flex items-center gap-[4px] sm:gap-[36px] ${className}`}>
+    <div className={`flex flex-wrap items-center gap-3 sm:gap-4 ${className}`}>
       {socials.map((social) => {
         const isEmail =
           social.label.toLowerCase().includes('email') ||
@@ -72,13 +70,11 @@ export const SocialLinks: React.FC<SocialLinksProps> = ({
               aria-label={ariaLabel}
               whileHover={allowHover ? { y: -2, scale: 1.05 } : undefined}
               whileTap={reduce ? undefined : { scale: allowHover ? 0.95 : 0.97 }}
-              className={`touch-press ${
-                tone === 'mobileHero' ? 'text-[#9a9a9a]' : 'text-[#8f8f8f]'
-              } ${
+              className={`touch-press w-[44px] h-[44px] rounded-full border border-white/25 bg-[#111111] text-white ${
                 hoverAccent === 'red'
-                  ? 'hover:text-[var(--red-400)] active:text-[var(--red-400)]'
-                  : 'hover:text-white active:text-white'
-              } transition-colors duration-300 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 sm:p-1 flex items-center justify-center focus:outline-none rounded-md`}
+                  ? 'hover:border-[var(--red-500)] hover:bg-[rgba(255,45,61,0.16)] hover:text-white active:border-[var(--red-500)] active:bg-[rgba(255,45,61,0.2)]'
+                  : 'hover:border-[var(--red-500)] hover:bg-[rgba(255,45,61,0.14)] hover:text-white active:border-[var(--red-500)] active:bg-[rgba(255,45,61,0.18)]'
+              } transition-colors duration-200 flex items-center justify-center shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--red-400)]`}
             >
               <MagneticInner>{getIcon(social.label)}</MagneticInner>
             </motion.a>

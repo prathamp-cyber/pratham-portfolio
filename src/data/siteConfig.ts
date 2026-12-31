@@ -192,7 +192,6 @@ export interface SiteConfig {
   fullName: string;
   avatarImage: string;
   email: string;
-  resumeUrl: string;
   headline: [string, string, string];
   greeting: string;
   role: string;
@@ -347,7 +346,6 @@ export const siteConfig: SiteConfig = {
   fullName: 'Pratham Parmar',
   avatarImage: '/assets/avatar.png',
   email: CONTACT_EMAIL,
-  resumeUrl: '#',
   headline: ['Turning ideas', 'into working', 'realities.'],
   greeting: 'Hi, I am Pratham',
   role: 'Co-founder at Rann Studio & Web Developer',

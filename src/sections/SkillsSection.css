@@ -169,14 +169,12 @@
   .skills-blob-a {
     width: 360px !important;
     height: 360px !important;
-    filter: blur(20px) !important;
     animation: none !important;
   }
 
   .skills-blob-b {
     width: 252px !important;
     height: 252px !important;
-    filter: blur(20px) !important;
     animation: none !important;
   }
 

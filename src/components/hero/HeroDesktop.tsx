@@ -15,16 +15,10 @@ export const HeroDesktop: React.FC = () => {
     offset: ['start start', 'end start'],
   });
 
-  const textOpacity = useTransform(() => {
-    if (reduce) return 1;
-    const p = Math.min(1, Math.max(0, scrollYProgress.get() / 0.45));
-    return 1 - p;
-  });
-
   const textY = useTransform(() => {
     if (reduce) return 0;
     const p = Math.min(1, Math.max(0, scrollYProgress.get() / 0.45));
-    return -60 * p;
+    return -40 * p;
   });
 
   const containerVariants: Variants = {
@@ -97,9 +91,9 @@ export const HeroDesktop: React.FC = () => {
 
       {/* Hero Content Container */}
       <div className="relative z-20 w-full max-w-[1920px] mx-auto h-full min-h-full flex flex-col justify-center px-10 lg:pl-[14vw] lg:pr-12 pointer-events-auto">
-        {/* Main Text Content (Scroll-driven Fade & Move Up) */}
+        {/* Main Text Content (Always crisp full opacity; gentle upward parallax only) */}
         <motion.div
-          style={{ opacity: textOpacity, y: textY }}
+          style={{ y: textY }}
           className="flex flex-col justify-center flex-1 max-w-[720px]"
         >
           <motion.div
@@ -135,7 +129,7 @@ export const HeroDesktop: React.FC = () => {
             {/* Tagline Paragraph */}
             <motion.p
               variants={itemVariants}
-              className="text-[#8f8f8f] font-normal text-[clamp(15px,1.05vw,17px)] leading-[1.5] max-w-[440px] mt-[14px] [text-wrap:pretty]"
+              className="text-[#e5e5e5] font-normal text-[clamp(15px,1.05vw,17px)] leading-[1.5] max-w-[440px] mt-[14px] [text-wrap:pretty]"
             >
               {tagline}
             </motion.p>

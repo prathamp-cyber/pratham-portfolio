@@ -24,7 +24,7 @@
         position: fixed;
         inset: 0;
         z-index: 9999;
-        background-color: #090705;
+        background-color: #000000;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -32,92 +32,150 @@
         opacity: 1;
         transform: translateY(0);
         transition:
-          opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
-          transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+          opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
       #intro-preloader.is-exiting {
         opacity: 0;
-        transform: translateY(-20px);
+        transform: translateY(-14px);
         pointer-events: none;
       }
 
-      .intro-preloader-text {
-        display: inline-flex;
+      .intro-loader-wrap {
+        position: relative;
+        display: flex;
+        flex-direction: column;
         align-items: center;
-        font-family: 'Google Sans', 'Inter', system-ui, sans-serif;
-        font-weight: 700;
-        font-size: clamp(2rem, 5vw, 4rem);
-        letter-spacing: -0.02em;
-        line-height: 1.15;
-        color: #ffffff;
+        justify-content: center;
+      }
+
+      .intro-loader-tile {
+        position: relative;
+        width: 96px;
+        height: 96px;
+        border-radius: 24px;
+        background-color: #0d0d0d;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
         user-select: none;
+        animation: intro-tile-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
       }
 
-      #intro-preloader-name {
-        white-space: pre;
+      .intro-loader-tile::before {
+        content: '';
+        position: absolute;
+        inset: 5px;
+        border-radius: 19px;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        pointer-events: none;
       }
 
-      .intro-preloader-cursor {
-        display: inline-block;
-        width: 0.075em;
-        min-width: 2px;
-        height: 0.92em;
-        margin-left: 0.1em;
+      .intro-loader-tile::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          circle at 0% 0%,
+          rgba(255, 255, 255, 0.07) 0%,
+          transparent 70%
+        );
+        pointer-events: none;
+      }
+
+      .intro-loader-glyph {
+        position: relative;
+        z-index: 1;
+        font-family: 'Tiro Devanagari Hindi', 'Noto Serif Devanagari', 'Nirmala UI', 'Kohinoor Devanagari', serif;
+        font-size: 50px;
+        line-height: 1;
+        color: #ffffff;
+        transform: translateY(-4px);
+        text-rendering: geometricPrecision;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .intro-loader-bar {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 18px;
+        margin: 0 auto;
+        width: 44px;
+        height: 2.5px;
         border-radius: 999px;
         background-color: #ff2d3d;
-        animation: intro-cursor-blink 0.85s ease-in-out infinite;
+        box-shadow: 0 0 12px rgba(255, 45, 61, 0.4);
+        transform-origin: center;
+        animation: intro-bar-pulse 0.85s cubic-bezier(0.22, 1, 0.36, 1) infinite alternate;
       }
 
-      @keyframes intro-cursor-blink {
-        0%, 40% {
-          opacity: 1;
-        }
-        50%, 90% {
+      @keyframes intro-tile-enter {
+        from {
           opacity: 0;
+          transform: scale(0.92);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      @keyframes intro-bar-pulse {
+        0% {
+          transform: scaleX(0.45);
+          opacity: 0.7;
         }
         100% {
+          transform: scaleX(1);
           opacity: 1;
         }
       }
 
       @media (prefers-reduced-motion: reduce) {
         #intro-preloader {
-          transition: opacity 0.25s ease;
+          transition: opacity 0.2s ease;
         }
         #intro-preloader.is-exiting {
           transform: none;
         }
-        .intro-preloader-cursor {
+        .intro-loader-tile,
+        .intro-loader-bar {
           animation: none;
         }
       }
 
       #intro-preloader.is-reduced {
-        transition: opacity 0.25s ease;
+        transition: opacity 0.2s ease;
       }
       #intro-preloader.is-reduced.is-exiting {
         transform: none;
       }
-      #intro-preloader.is-reduced .intro-preloader-cursor {
+      #intro-preloader.is-reduced .intro-loader-tile,
+      #intro-preloader.is-reduced .intro-loader-bar {
         animation: none;
       }
     </style>
   </head>
   <body class="bg-[#050505] text-white font-sans antialiased overflow-x-clip min-h-screen">
-    <div id="intro-preloader" role="status" aria-label="Pratham Parmar">
-      <div class="intro-preloader-text">
-        <span id="intro-preloader-name"></span><span class="intro-preloader-cursor" aria-hidden="true"></span>
+    <div id="intro-preloader" role="status" aria-label="Loading Pratham Parmar portfolio">
+      <div class="intro-loader-wrap">
+        <div class="intro-loader-tile">
+          <span class="intro-loader-glyph" aria-hidden="true">&#x092A;&#x094D;&#x0930;</span>
+          <span class="intro-loader-bar" aria-hidden="true"></span>
+        </div>
       </div>
     </div>
 
     <script>
       (function () {
         var preloader = document.getElementById('intro-preloader');
-        var nameEl = document.getElementById('intro-preloader-name');
-        if (!preloader || !nameEl) return;
+        if (!preloader) return;
 
-        var STORAGE_KEY = 'intro_preloader_played';
+        var STORAGE_KEY = 'intro_preloader_pra_v1';
         var alreadyPlayed = false;
 
         try {
@@ -137,7 +195,6 @@
           // Ignore sessionStorage restrictions
         }
 
-        var fullText = 'Pratham Parmar';
         var prefersReduced =
           typeof window.matchMedia === 'function' &&
           window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -172,30 +229,16 @@
             preloader.classList.add('is-exiting');
           });
 
-          window.setTimeout(removePreloader, 950);
+          window.setTimeout(removePreloader, 650);
         }
 
         if (prefersReduced || manualReduced) {
           preloader.classList.add('is-reduced');
-          nameEl.textContent = fullText;
-          window.setTimeout(startExit, 350);
+          window.setTimeout(startExit, 300);
           return;
         }
 
-        var index = 0;
-        var charDelay = 85;
-
-        function typeNext() {
-          if (index < fullText.length) {
-            index += 1;
-            nameEl.textContent = fullText.slice(0, index);
-            window.setTimeout(typeNext, charDelay);
-          } else {
-            window.setTimeout(startExit, 600);
-          }
-        }
-
-        window.setTimeout(typeNext, 80);
+        window.setTimeout(startExit, 850);
       })();
     </script>
 

@@ -14,19 +14,19 @@ import { SectionLabel } from '../ui/SectionLabel';
 
 const SCROLL_HEIGHT_VH_DESKTOP = 260;
 const SCROLL_HEIGHT_VH_MOBILE = 200;
-const UNLIT_OPACITY = 0.24;
-const UNLIT_OPACITY_MOBILE = 0.28;
-const SETTLED_OPACITY = 0.6;
+const UNLIT_OPACITY = 0.85;
+const UNLIT_OPACITY_MOBILE = 0.85;
+const SETTLED_OPACITY = 1;
 const SPOTLIGHT_OPACITY = 0.55;
 const KEYWORD_COLOR = 'var(--red-500)';
 const KEYWORD_TEXT_COLOR = 'var(--red-400)';
 const SPOTLIGHT_RADIAL_GRADIENT =
   'radial-gradient(ellipse at center, rgba(255,45,61,0.16) 0%, rgba(255,45,61,0.06) 35%, transparent 70%)';
-const CURSOR_LIGHT_OPACITY = 0.5;
+const CURSOR_LIGHT_OPACITY = 0.85;
 const CURSOR_LIGHT_RADIUS_PX = 170;
 const DUST_COUNT_DESKTOP = 14;
 const DUST_COUNT_MOBILE = 6;
-const GHOST_WAVE = true;
+const GHOST_WAVE = false;
 
 function clamp(val: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, val));
@@ -83,7 +83,6 @@ interface SpotlightWordLitProps {
   totalWords: number;
   isKeyword: boolean;
   progress: MotionValue<number>;
-  maxBlurPx: number;
 }
 
 const SpotlightWordLit: React.FC<SpotlightWordLitProps> = ({
@@ -92,7 +91,6 @@ const SpotlightWordLit: React.FC<SpotlightWordLitProps> = ({
   totalWords,
   isKeyword,
   progress,
-  maxBlurPx,
 }) => {
   const settled = isKeyword ? 1 : SETTLED_OPACITY;
 
@@ -111,38 +109,11 @@ const SpotlightWordLit: React.FC<SpotlightWordLitProps> = ({
     return settled;
   });
 
-  const litFilter = useTransform(() => {
-    const pv = pClamp(progress.get());
-    const h = pv * (totalWords + 4) - 2;
-    const d = h - index;
-    const x = (1 - smoothstep(-1.5, 0.2, d)) * maxBlurPx;
-    return `blur(${x.toFixed(2)}px)`;
-  });
-
-  const glowOpacity = useTransform(() => {
-    const pv = pClamp(progress.get());
-    const h = pv * (totalWords + 4) - 2;
-    const d = h - index;
-    const peak = 0.9 * (1 - clamp(Math.abs(d - 0.4) / 1.8, 0, 1));
-
-    if (!isKeyword) {
-      return peak;
-    }
-
-    const pulse = Math.exp(-(((d - 0.8) / 0.6) ** 2));
-    const decayT = clamp((d - 0.4) / 2.6, 0, 1);
-    const baseGlow =
-      d <= 0.4
-        ? peak
-        : Math.max(peak, 0.9 * (1 - 0.61 * decayT), 0.35 * smoothstep(0.4, 1.4, d));
-    return clamp(baseGlow + pulse, 0, 1);
-  });
-
   const liftY = useTransform(() => {
     const pv = pClamp(progress.get());
     const h = pv * (totalWords + 4) - 2;
     const d = h - index;
-    return (1 - smoothstep(-1.5, 0.5, d)) * 8;
+    return (1 - smoothstep(-1.5, 0.5, d)) * 6;
   });
 
   const underlineScaleX = useTransform(() => {
@@ -159,32 +130,13 @@ const SpotlightWordLit: React.FC<SpotlightWordLitProps> = ({
       style={{ y: liftY }}
       className="relative inline-block mr-[0.26em] align-baseline"
     >
-      {/* Wrapper separating settled breathing opacity (0.8 <-> 1) from glow MotionValue */}
-      <span
-        className={`absolute inset-0 pointer-events-none select-none ${
-          isKeyword ? 'spotlight-keyword-glow-wrap spotlight-anim' : ''
-        }`}
-      >
-        <motion.span
-          style={{
-            opacity: glowOpacity,
-            color: KEYWORD_COLOR,
-            filter: 'blur(14px)',
-          }}
-          className="block"
-        >
-          {word}
-        </motion.span>
-      </span>
-
       {/* Placeholder keeps identical inline-block layout footprint */}
       <span className="opacity-0 select-none">{word}</span>
 
-      {/* Lit keyword/word layer with focus-pull blur */}
+      {/* Crisp lit keyword/word layer (no blur filter) */}
       <motion.span
         style={{
           opacity: litOpacity,
-          filter: litFilter,
           ...(isKeyword ? { color: KEYWORD_TEXT_COLOR } : {}),
         }}
         className={`absolute inset-0 pointer-events-none select-none ${
@@ -453,12 +405,6 @@ const ScrollDrivenSpotlight: React.FC<{
     ensureCursorLoop();
   };
 
-  // Ghost text stays visible (opacity 1) from first paint; fades out only during last 6%
-  const stageOpacity = useTransform(() => {
-    const pv = pClamp(p.get());
-    return 1 - smoothstep(0.94, 1, pv);
-  });
-
   const stageY = useTransform(() => {
     if (isMobile) return 0;
     const pv = pClamp(p.get());
@@ -467,7 +413,6 @@ const ScrollDrivenSpotlight: React.FC<{
 
   const effectiveUnlitOpacity = isMobile ? UNLIT_OPACITY_MOBILE : UNLIT_OPACITY;
   const useGhostWave = !isMobile && GHOST_WAVE;
-  const maxBlurPx = isMobile ? 1.5 : 2.5;
 
   const getBaseCenter = (): { x: number; y: number } => {
     const pv = pClamp(p.get());
@@ -586,18 +531,8 @@ const ScrollDrivenSpotlight: React.FC<{
           isSettled ? 'settled' : ''
         }`}
       >
-        {/* Top & Bottom Soft Vignette Overlays */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-0 right-0 h-[18vh] bg-gradient-to-b from-[#000000] to-transparent z-20"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 left-0 right-0 h-[18vh] bg-gradient-to-t from-[#000000] to-transparent z-20"
-        />
-
         <motion.div
-          style={{ opacity: stageOpacity, y: stageY }}
+          style={{ y: stageY }}
           className="w-full max-w-[1280px] mx-auto px-[var(--page-x)] sm:px-10 relative z-10"
         >
           <div className="max-w-[1100px]">
@@ -619,7 +554,6 @@ const ScrollDrivenSpotlight: React.FC<{
                     translateY: '-50%',
                     opacity: spotlightOpacity,
                     background: SPOTLIGHT_RADIAL_GRADIENT,
-                    filter: isMobile ? 'blur(15px)' : 'blur(30px)',
                   }}
                   className="pointer-events-none absolute left-0 top-0 w-[120%] sm:w-[90%] md:w-[60%] h-[24svh] sm:h-[34svh] mix-blend-normal"
                 />
@@ -653,7 +587,6 @@ const ScrollDrivenSpotlight: React.FC<{
                             borderRadius: '9999px',
                             backgroundColor: KEYWORD_COLOR,
                             opacity: pt.opacity,
-                            filter: 'blur(0.5px)',
                             '--dx': `${pt.dx.toFixed(1)}px`,
                             '--dy': `${pt.dy.toFixed(1)}px`,
                             animationName: 'spotlight-dust-drift',
@@ -731,7 +664,7 @@ const ScrollDrivenSpotlight: React.FC<{
                 </motion.p>
               )}
 
-              {/* 3) Lit + Focus-Pull + Glow + Keyword Underline Layer */}
+              {/* 3) Crisp Lit + Keyword Underline Layer */}
               <p
                 aria-hidden="true"
                 className="pointer-events-none select-none absolute inset-0 z-30 text-[clamp(26px,7.4vw,34px)] leading-[1.22] md:text-[clamp(32px,4.4vw,68px)] md:leading-[1.15] font-semibold tracking-[-0.035em] text-left [text-wrap:balance]"
@@ -744,7 +677,6 @@ const ScrollDrivenSpotlight: React.FC<{
                     totalWords={totalWords}
                     isKeyword={keywordSet.has(normalizeToken(word))}
                     progress={p}
-                    maxBlurPx={maxBlurPx}
                   />
                 ))}
               </p>

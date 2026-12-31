@@ -381,7 +381,7 @@ export const ContactModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
                   exit={{ opacity: 0 }}
                   transition={{ duration: reduce ? 0.2 : 0.3, ease: ease.out }}
                   onClick={handleCloseModal}
-                  className="fixed inset-0 bg-black/70 backdrop-blur-[6px] lg:backdrop-blur-[10px]"
+                  className="fixed inset-0 bg-black/80"
                 />
 
                 <motion.div

@@ -34,7 +34,7 @@ export const HeroMobile: React.FC = () => {
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: reduce ? 0.2 : 1.1, ease: ease.out }}
         style={{
-          height: 'clamp(320px, calc(100svh - 360px), 560px)',
+          height: 'clamp(290px, calc(100svh - 380px), 480px)',
           WebkitMaskImage:
             'linear-gradient(to bottom, transparent 0%, #000 14%, #000 64%, transparent 100%), linear-gradient(to right, transparent 0%, #000 20%, #000 100%)',
           maskImage:
@@ -61,8 +61,8 @@ export const HeroMobile: React.FC = () => {
         />
       </motion.div>
 
-      {/* c) TEXT BLOCK (full opacity, overlaps only dark lower fade) */}
-      <div className="relative z-20 px-[var(--page-x,20px)] -mt-[56px]">
+      {/* c) TEXT BLOCK (full opacity, sits cleanly below photo fade) */}
+      <div className="relative z-20 px-[var(--page-x,20px)] -mt-[16px]">
         {/* Headline: 3 fixed lines with descender-safe masks */}
         <div className="flex flex-col">
           {headline.map((line, index) => (
@@ -115,7 +115,7 @@ export const HeroMobile: React.FC = () => {
               delay: reduce ? 0 : 0.35,
               ease: ease.out,
             }}
-            className="text-[17px] font-normal text-[#d6d6d6] leading-[1.35] [text-wrap:balance] mt-1"
+            className="text-[17px] font-normal text-[#f2f2f2] leading-[1.35] [text-wrap:balance] mt-1"
           >
             {role}
           </motion.p>
@@ -130,7 +130,7 @@ export const HeroMobile: React.FC = () => {
             delay: reduce ? 0 : 0.42,
             ease: ease.out,
           }}
-          className="text-[15px] leading-[1.55] font-normal text-[#9a9a9a] max-w-[36ch] [text-wrap:pretty] mt-[14px]"
+          className="text-[15px] leading-[1.55] font-normal text-[#e5e5e5] max-w-[36ch] [text-wrap:pretty] mt-[14px]"
         >
           {tagline}
         </motion.p>
@@ -146,7 +146,7 @@ export const HeroMobile: React.FC = () => {
           }}
           className="mt-[28px]"
         >
-          <SocialLinks tone="mobileHero" />
+          <SocialLinks />
         </motion.div>
       </div>
     </section>

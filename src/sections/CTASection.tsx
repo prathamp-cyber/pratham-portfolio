@@ -81,9 +81,9 @@ export const CTASection: React.FC = () => {
           })}
         </div>
 
-        {/* Muted Paragraph */}
+        {/* Lead Paragraph */}
         <Reveal delay={0.3}>
-          <p className="text-[#8a8a8a] text-[17px] sm:text-[20px] leading-[1.5] max-w-[580px] font-normal mb-8 sm:mb-10">
+          <p className="text-[#d4d4d4] text-[17px] sm:text-[20px] leading-[1.5] max-w-[580px] font-normal mb-8 sm:mb-10">
             {cta.text}
           </p>
         </Reveal>

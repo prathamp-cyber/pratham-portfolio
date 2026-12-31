@@ -244,7 +244,7 @@ const WorkProjectPanel: React.FC<WorkProjectPanelProps> = ({
 
                 {project.summary && (
                   <Reveal delay={0.1}>
-                    <p className="text-[18px] leading-[1.6] text-[#a8a8a8]">
+                    <p className="text-[18px] leading-[1.6] text-[#d4d4d4]">
                       {project.summary}
                     </p>
                   </Reveal>
@@ -432,7 +432,7 @@ export const WorkPage: React.FC = () => {
 
           {work.intro && (
             <Reveal delay={0.16}>
-              <p className="text-[#a8a8a8] text-[21px] leading-[1.5] max-w-[640px] font-normal">
+              <p className="text-[#d4d4d4] text-[21px] leading-[1.5] max-w-[640px] font-normal">
                 {work.intro}
               </p>
             </Reveal>
@@ -532,7 +532,7 @@ export const WorkPage: React.FC = () => {
                       <h3 className="text-[20px] font-medium text-white leading-snug mb-2">
                         {step.title}
                       </h3>
-                      <p className="text-[15px] text-[#8a8a8a] leading-[1.55]">
+                      <p className="text-[15px] text-[#d4d4d4] leading-[1.55]">
                         {step.text}
                       </p>
                     </div>

@@ -159,9 +159,7 @@ export const Lightbox: React.FC<LightboxProps> = ({
             if (e.target === e.currentTarget) onClose();
           }}
           style={{
-            backgroundColor: isTouchMode ? '#000000' : 'rgba(0, 0, 0, 0.92)',
-            backdropFilter: isTouchMode ? undefined : 'blur(8px)',
-            WebkitBackdropFilter: isTouchMode ? undefined : 'blur(8px)',
+            backgroundColor: isTouchMode ? '#000000' : 'rgba(0, 0, 0, 0.94)',
           }}
           className="fixed inset-0 h-[100dvh] sm:h-auto overscroll-contain z-[80] flex flex-col items-center justify-center p-4 sm:p-8"
         >
