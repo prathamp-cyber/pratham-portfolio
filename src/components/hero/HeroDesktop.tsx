@@ -89,12 +89,47 @@ export const HeroDesktop: React.FC = () => {
         }}
       />
 
+      {/* Hero Image Layer (Desktop >= 1024px, strictly below z-20 text) */}
+      <motion.div
+        variants={imageVariants}
+        initial="hidden"
+        animate="visible"
+        className="absolute right-0 top-0 h-[100svh] w-auto pointer-events-none z-[1] hidden lg:block overflow-hidden"
+      >
+        <div className="relative h-full w-auto hero-portrait-mask">
+          <img
+            src={heroImage.src}
+            alt={heroImage.alt}
+            className="hero-portrait-image select-none pointer-events-none hero-portrait-filter"
+            style={{ mixBlendMode: 'screen' }}
+            loading="eager"
+          />
+        </div>
+      </motion.div>
+
+      {/* Tablet Image Variant (768px to 1023px, strictly below z-20 text) */}
+      <motion.div
+        variants={imageVariants}
+        initial="hidden"
+        animate="visible"
+        className="lg:hidden absolute right-0 bottom-0 top-0 w-full h-full pointer-events-none z-[1] opacity-20 overflow-hidden"
+      >
+        <div className="relative w-full h-full hero-portrait-mask">
+          <img
+            src={heroImage.src}
+            alt={heroImage.alt}
+            className="w-full h-full object-cover object-top hero-portrait-image-mobile hero-portrait-filter select-none"
+            style={{ mixBlendMode: 'screen' }}
+          />
+        </div>
+      </motion.div>
+
       {/* Hero Content Container */}
       <div className="relative z-20 w-full max-w-[1920px] mx-auto h-full min-h-full flex flex-col justify-center px-10 lg:pl-[14vw] lg:pr-12 pointer-events-auto">
-        {/* Main Text Content (Always crisp full opacity; gentle upward parallax only) */}
+        {/* Main Text Content (Always crisp full opacity above portrait layer) */}
         <motion.div
           style={{ y: textY }}
-          className="flex flex-col justify-center flex-1 max-w-[720px]"
+          className="relative z-20 flex flex-col justify-center flex-1 max-w-[720px]"
         >
           <motion.div
             variants={containerVariants}
@@ -139,39 +174,6 @@ export const HeroDesktop: React.FC = () => {
               <SocialLinks />
             </motion.div>
           </motion.div>
-        </motion.div>
-
-        {/* Hero Image Layer (Desktop >= 1024px) */}
-        <motion.div
-          variants={imageVariants}
-          initial="hidden"
-          animate="visible"
-          className="absolute right-0 top-0 h-[100svh] w-auto pointer-events-none z-0 hidden lg:block overflow-hidden"
-        >
-          <div className="relative h-full w-auto hero-portrait-mask">
-            <img
-              src={heroImage.src}
-              alt={heroImage.alt}
-              className="hero-portrait-image select-none pointer-events-none hero-portrait-filter"
-              loading="eager"
-            />
-          </div>
-        </motion.div>
-
-        {/* Tablet Image Variant (768px to 1023px) */}
-        <motion.div
-          variants={imageVariants}
-          initial="hidden"
-          animate="visible"
-          className="lg:hidden absolute right-0 bottom-0 top-0 w-full h-full pointer-events-none z-0 opacity-20 overflow-hidden"
-        >
-          <div className="relative w-full h-full hero-portrait-mask">
-            <img
-              src={heroImage.src}
-              alt={heroImage.alt}
-              className="w-full h-full object-cover object-top hero-portrait-image-mobile hero-portrait-filter select-none"
-            />
-          </div>
         </motion.div>
       </div>
     </section>

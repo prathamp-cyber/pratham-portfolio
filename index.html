@@ -175,26 +175,6 @@
         var preloader = document.getElementById('intro-preloader');
         if (!preloader) return;
 
-        var STORAGE_KEY = 'intro_preloader_pra_v1';
-        var alreadyPlayed = false;
-
-        try {
-          alreadyPlayed = window.sessionStorage.getItem(STORAGE_KEY) === '1';
-        } catch (e) {
-          alreadyPlayed = false;
-        }
-
-        if (alreadyPlayed) {
-          preloader.remove();
-          return;
-        }
-
-        try {
-          window.sessionStorage.setItem(STORAGE_KEY, '1');
-        } catch (e) {
-          // Ignore sessionStorage restrictions
-        }
-
         var prefersReduced =
           typeof window.matchMedia === 'function' &&
           window.matchMedia('(prefers-reduced-motion: reduce)').matches;
