@@ -1,0 +1,277 @@
+/* Section Background Ambience */
+@keyframes skills-blob-drift-a {
+  0% {
+    transform: translate3d(-40px, -25px, 0);
+  }
+  100% {
+    transform: translate3d(60px, 50px, 0);
+  }
+}
+
+@keyframes skills-blob-drift-b {
+  0% {
+    transform: translate3d(40px, 30px, 0);
+  }
+  100% {
+    transform: translate3d(-55px, -45px, 0);
+  }
+}
+
+@keyframes skills-dot-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  70%, 100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@keyframes skills-cta-ring-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  65%, 100% {
+    transform: scaleX(1.08) scaleY(1.26);
+    opacity: 0;
+  }
+}
+
+.skills-blob-a {
+  animation: skills-blob-drift-a 22s ease-in-out infinite alternate;
+}
+
+.skills-blob-b {
+  animation: skills-blob-drift-b 26s ease-in-out infinite alternate;
+}
+
+.skills-dot-pulse {
+  animation: skills-dot-pulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.skills-dot-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
+  -webkit-mask-image: radial-gradient(ellipse 78% 72% at 50% 50%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 78% 72% at 50% 50%, #000 35%, transparent 100%);
+}
+
+/* Bento Card Pseudo-Element Cursor Glows */
+.skills-bento-card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.skills-bento-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: radial-gradient(
+    var(--glow-radius, 260px) circle at var(--mx, -999px) var(--my, -999px),
+    rgba(255, 45, 61, 0.95),
+    transparent 60%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.skills-bento-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    var(--glow-radius, 260px) circle at var(--mx, -999px) var(--my, -999px),
+    rgba(255, 45, 61, 0.12),
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.skills-bento-card[data-pointer="fine"][data-hovered="true"]::before,
+.skills-bento-card[data-pointer="fine"][data-hovered="true"]::after {
+  opacity: 1;
+}
+
+/* Touch / No-hover static soft top-right red corner glow */
+.skills-bento-card[data-pointer="coarse"]::after {
+  background: radial-gradient(
+    260px circle at 100% 0%,
+    rgba(255, 45, 61, 0.10),
+    transparent 70%
+  );
+  opacity: 1;
+}
+
+/* Watermark Numeral Stroke */
+.skills-watermark-base {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.06);
+}
+
+.skills-watermark-hover {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 45, 61, 0.45);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.skills-bento-card:hover .skills-watermark-hover {
+  opacity: 1;
+}
+
+/* Pills Wave & Direct Hover/Focus */
+.skills-pill {
+  transition-property: background-color, border-color, box-shadow, color;
+  transition-duration: 0.3s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: 0ms;
+}
+
+.skills-bento-card:hover .skills-pill {
+  border-color: rgba(255, 45, 61, 0.45);
+  background-color: rgba(255, 45, 61, 0.06);
+  transition-delay: calc(var(--i, 0) * var(--pill-wave, 45ms));
+}
+
+.skills-bento-card .skills-pill:hover,
+.skills-bento-card .skills-pill:focus-visible {
+  background-color: var(--red-500);
+  border-color: var(--red-500);
+  color: #ffffff;
+  box-shadow:
+    0 0 0 4px rgba(255, 45, 61, 0.15),
+    0 8px 28px -6px var(--red-glow);
+  transition-delay: 0ms;
+}
+
+/* Outlined Marquee Items */
+.skills-marquee-item {
+  color: transparent;
+  -webkit-text-stroke: 1.2px rgba(255, 255, 255, 0.28);
+  transition: color 0.3s ease, -webkit-text-stroke-color 0.3s ease;
+}
+
+.skills-marquee-item:hover {
+  color: var(--red-500);
+  -webkit-text-stroke-color: transparent;
+}
+
+/* Red CTA Button Shine & Idle Pulse Ring */
+.skills-cta-btn {
+  background-color: var(--red-500);
+  box-shadow:
+    0 14px 40px -10px var(--red-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition:
+    background-color 0.25s ease,
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease;
+}
+
+.skills-cta-btn:hover {
+  background-color: var(--red-400);
+  transform: translateY(-2px);
+}
+
+.skills-cta-btn:active {
+  transform: scale(0.98);
+}
+
+.skills-cta-shine {
+  position: absolute;
+  top: -12px;
+  bottom: -12px;
+  left: 0;
+  width: 40px;
+  background: rgba(255, 255, 255, 0.28);
+  transform: translateX(-80px) skewX(-20deg);
+  pointer-events: none;
+}
+
+.skills-cta-btn:hover .skills-cta-shine {
+  transform: translateX(360px) skewX(-20deg);
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.skills-cta-pulse-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 1.5px solid var(--red-500);
+  box-shadow: 0 0 16px var(--red-glow);
+  pointer-events: none;
+  animation: skills-cta-ring-pulse 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Pause infinite CSS animations when section is off screen */
+#skills[data-inview="false"] .skills-anim {
+  animation-play-state: paused !important;
+}
+
+/* Reduced Motion overrides inside Skills Section */
+@media (prefers-reduced-motion: reduce) {
+  .skills-anim,
+  .skills-blob-a,
+  .skills-blob-b,
+  .skills-dot-pulse,
+  .skills-cta-pulse-ring {
+    animation: none !important;
+  }
+
+  .skills-bento-card:hover .skills-pill {
+    transition-delay: 0ms !important;
+  }
+
+  .skills-cta-btn:hover {
+    transform: none !important;
+  }
+
+  .skills-cta-shine {
+    display: none;
+  }
+}
+
+[data-motion-reduce="true"] #skills .skills-anim,
+[data-motion-reduce="true"] #skills .skills-blob-a,
+[data-motion-reduce="true"] #skills .skills-blob-b,
+[data-motion-reduce="true"] #skills .skills-dot-pulse,
+[data-motion-reduce="true"] #skills .skills-cta-pulse-ring {
+  animation: none !important;
+}
+
+[data-motion-reduce="true"] .skills-bento-card:hover .skills-pill {
+  transition-delay: 0ms !important;
+}
+
+[data-motion-reduce="true"] .skills-pill,
+[data-motion-reduce="true"] .skills-watermark-hover,
+[data-motion-reduce="true"] .skills-marquee-item,
+[data-motion-reduce="true"] .skills-bento-card::before,
+[data-motion-reduce="true"] .skills-bento-card::after {
+  transition-duration: 0ms !important;
+}
+
+[data-motion-reduce="true"] .skills-cta-btn:hover {
+  transform: none !important;
+}
+
+[data-motion-reduce="true"] .skills-cta-shine {
+  display: none;
+}

@@ -17,6 +17,13 @@
   --heading-weight: 600;
   --heading-leading: 1.15;
   --heading-tracking: -0.04em;
+
+  /* Skills Section Red Accent Tokens */
+  --red-700: #8f0014;
+  --red-600: #c8001d;
+  --red-500: #ff2d3d;
+  --red-400: #ff5b66;
+  --red-glow: rgba(255, 45, 61, 0.35);
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {
