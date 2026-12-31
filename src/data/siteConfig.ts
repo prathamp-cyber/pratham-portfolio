@@ -413,7 +413,7 @@ export const siteConfig: SiteConfig = {
       {
         slug: 'district-hackathon',
         type: 'Achievement',
-        title: 'District Level Hackathon Winner',
+        title: 'Hackathon Winner',
         place: 'GTU, held at Dunes College',
         dateLabel: '12 September 2026',
         description:
@@ -447,15 +447,15 @@ export const siteConfig: SiteConfig = {
       {
         slug: 'automation-internship',
         type: 'Experience',
-        title: 'Automation Engineering Internship',
+        title: 'Agentic Automation Engineering Internship',
         organization: '',
         dateLabel: '1 Oct 2026 to 30 Nov 2026',
         description:
-          'Completed a two-month internship in the role of Automation Engineer, gaining hands-on experience in a professional environment.',
+          'Completed a two-month internship in the role of Agentic Automation Engineer, gaining hands-on experience in a professional environment.',
         photos: [
           {
             src: '/assets/achievements/automation-internship/photo-1.jpg',
-            alt: 'During the automation engineering internship, photo 1',
+            alt: 'During the agentic automation engineering internship, photo 1',
             width: 1350,
             height: 1800,
             fit: 'cover',
@@ -463,7 +463,7 @@ export const siteConfig: SiteConfig = {
           },
           {
             src: '/assets/achievements/automation-internship/photo-2.jpg',
-            alt: 'During the automation engineering internship, photo 2',
+            alt: 'During the agentic automation engineering internship, photo 2',
             width: 1350,
             height: 1800,
             fit: 'cover',

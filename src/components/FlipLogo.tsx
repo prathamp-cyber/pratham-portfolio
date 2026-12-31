@@ -1,15 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { siteConfig } from '../data/siteConfig';
-import { PLogo } from './PLogo';
-import { Magnetic, MagneticInner } from './ui/Magnetic';
+import { useMotionPrefs } from '../context/MotionPrefsContext';
+import { BrandMark } from './brand/BrandMark';
+import { Magnetic } from './ui/Magnetic';
 
 interface FlipLogoProps {
   className?: string;
 }
 
 export const FlipLogo: React.FC<FlipLogoProps> = ({ className = '' }) => {
+  const { finePointer } = useMotionPrefs();
   const [avatarError, setAvatarError] = useState(false);
   const [isFlipped, setIsFlipped] = useState(false);
+  const [isTileActive, setIsTileActive] = useState(false);
 
   // Preload avatar image on mount
   useEffect(() => {
@@ -21,18 +24,28 @@ export const FlipLogo: React.FC<FlipLogoProps> = ({ className = '' }) => {
   const canFlip = !avatarError;
 
   const handleMouseEnter = () => {
+    if (finePointer) setIsTileActive(true);
     if (canFlip) setIsFlipped(true);
   };
 
   const handleMouseLeave = () => {
+    setIsTileActive(false);
     setIsFlipped(false);
   };
 
-  const handleFocus = () => {
+  const handleFocus = (e: React.FocusEvent<HTMLDivElement>) => {
+    if (finePointer) {
+      try {
+        setIsTileActive(e.currentTarget.matches(':focus-visible'));
+      } catch {
+        setIsTileActive(true);
+      }
+    }
     if (canFlip) setIsFlipped(true);
   };
 
   const handleBlur = () => {
+    setIsTileActive(false);
     setIsFlipped(false);
   };
 
@@ -46,7 +59,7 @@ export const FlipLogo: React.FC<FlipLogoProps> = ({ className = '' }) => {
     <Magnetic>
       <div
         tabIndex={0}
-        className={`flip-logo-container relative w-[56px] h-[56px] sm:w-[72px] sm:h-[72px] rounded-[18px] border border-white/12 bg-[#0d0d0d] shrink-0 overflow-hidden cursor-pointer select-none [perspective:800px] focus:outline-none focus:ring-2 focus:ring-white/30 ${className}`}
+        className={`flip-logo-container relative w-[56px] h-[56px] sm:w-[72px] sm:h-[72px] rounded-[18px] bg-[#0d0d0d] shrink-0 cursor-pointer select-none [perspective:800px] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30 ${className}`}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         onFocus={handleFocus}
@@ -58,15 +71,13 @@ export const FlipLogo: React.FC<FlipLogoProps> = ({ className = '' }) => {
             isFlipped && canFlip ? 'is-flipped [transform:rotateY(180deg)]' : '[transform:rotateY(0deg)]'
           }`}
         >
-          {/* FRONT FACE: Inline P Monogram SVG */}
-          <div className="flip-logo-front absolute inset-0 w-full h-full rounded-[18px] [backface-visibility:hidden] [-webkit-backface-visibility:hidden] flex items-center justify-center bg-[#0d0d0d]">
-            <MagneticInner>
-              <PLogo size={40} className="sm:w-[40px] sm:h-[40px] w-[32px] h-[32px]" />
-            </MagneticInner>
+          {/* FRONT FACE: Devanagari BrandMark */}
+          <div className="flip-logo-front absolute inset-0 w-full h-full rounded-[18px] [backface-visibility:hidden] [-webkit-backface-visibility:hidden]">
+            <BrandMark active={isTileActive} />
           </div>
 
           {/* BACK FACE: Avatar photo */}
-          <div className="flip-logo-back absolute inset-0 w-full h-full rounded-[18px] [backface-visibility:hidden] [-webkit-backface-visibility:hidden] [transform:rotateY(180deg)] [-webkit-transform:rotateY(180deg)] overflow-hidden bg-[#0d0d0d]">
+          <div className="flip-logo-back absolute inset-0 w-full h-full rounded-[18px] border border-white/12 [backface-visibility:hidden] [-webkit-backface-visibility:hidden] [transform:rotateY(180deg)] [-webkit-transform:rotateY(180deg)] overflow-hidden bg-[#0d0d0d]">
             <img
               src={siteConfig.avatarImage}
               alt={siteConfig.fullName}

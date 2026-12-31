@@ -7,8 +7,10 @@ import { useLenis } from '../context/LenisContext';
 import { useMotionPrefs } from '../context/MotionPrefsContext';
 import { ease } from '../lib/motion';
 import { FlipLogo } from './FlipLogo';
-import { MenuToggleButton } from './MenuToggleButton';
+import { MenuButton } from './ui/MenuButton';
 import { MenuPanelOverlay } from './MenuPanelOverlay';
+
+const MENU_PANEL_ID = 'site-menu-overlay';
 
 interface HeaderProps {
   isMenuOpen: boolean;
@@ -88,16 +90,18 @@ export const Header: React.FC<HeaderProps> = ({ isMenuOpen, setIsMenuOpen }) => 
           </span>
         </Link>
 
-        {/* 2x2 Dot Grid / Morphed Diamond Cross Menu Toggle Button */}
-        <MenuToggleButton
+        {/* Menu Toggle Button */}
+        <MenuButton
           ref={menuButtonRef}
-          isMenuOpen={isMenuOpen}
+          open={isMenuOpen}
           onClick={() => setIsMenuOpen(!isMenuOpen)}
+          ariaControls={MENU_PANEL_ID}
         />
       </motion.header>
 
       {/* Panel Menu Overlay */}
       <MenuPanelOverlay
+        id={MENU_PANEL_ID}
         isMenuOpen={isMenuOpen}
         setIsMenuOpen={setIsMenuOpen}
         triggerRef={menuButtonRef}

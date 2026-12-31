@@ -182,12 +182,6 @@
   mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
 }
 
-/* PLogo Amber Dot hover micro-interaction */
-.flip-logo-container:hover .amber-dot,
-.flip-logo-container:focus-visible .amber-dot {
-  transform: scale(1.25);
-}
-
 /* Reduced Motion Crossfade Fallback (media query + manual preference override) */
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee,
@@ -195,11 +189,6 @@
   .skeleton-shimmer-beam,
   .achievement-sheen-band {
     animation: none !important;
-  }
-
-  .flip-logo-container:hover .amber-dot,
-  .flip-logo-container:focus-visible .amber-dot {
-    transform: none !important;
   }
 
   .flip-logo-inner {
@@ -236,11 +225,6 @@
 [data-motion-reduce="true"] .skeleton-shimmer-beam,
 [data-motion-reduce="true"] .achievement-sheen-band {
   animation: none !important;
-}
-
-[data-motion-reduce="true"] .flip-logo-container:hover .amber-dot,
-[data-motion-reduce="true"] .flip-logo-container:focus-visible .amber-dot {
-  transform: none !important;
 }
 
 [data-motion-reduce="true"] .flip-logo-inner {

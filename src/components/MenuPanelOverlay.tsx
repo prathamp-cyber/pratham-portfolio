@@ -6,13 +6,14 @@ import { useLenis } from '../context/LenisContext';
 import { useMotionPrefs } from '../context/MotionPrefsContext';
 import { ease } from '../lib/motion';
 import { FlipLogo } from './FlipLogo';
-import { MenuToggleButton } from './MenuToggleButton';
+import { MenuButton } from './ui/MenuButton';
 import { SmartImage } from './SmartImage';
 import { TiltMedia } from './ui/TiltMedia';
 import { SearchExpand } from './SearchExpand';
 import { Toggle } from './ui/Toggle';
 
 interface MenuPanelOverlayProps {
+  id?: string;
   isMenuOpen: boolean;
   setIsMenuOpen: (open: boolean) => void;
   triggerRef?: React.RefObject<HTMLButtonElement | null>;
@@ -34,6 +35,7 @@ function getButtonCenter(triggerRef?: React.RefObject<HTMLButtonElement | null>)
 }
 
 export const MenuPanelOverlay: React.FC<MenuPanelOverlayProps> = ({
+  id = 'site-menu-overlay',
   isMenuOpen,
   setIsMenuOpen,
   triggerRef,
@@ -116,6 +118,7 @@ export const MenuPanelOverlay: React.FC<MenuPanelOverlayProps> = ({
     <AnimatePresence>
       {isMenuOpen && (
         <motion.div
+          id={id}
           ref={overlayRef}
           data-lenis-prevent
           initial={
@@ -184,14 +187,17 @@ export const MenuPanelOverlay: React.FC<MenuPanelOverlayProps> = ({
                   isSearchExpanded ? 'flex-1' : ''
                 }`}
               >
-                <SearchExpand
-                  onCloseMenu={() => setIsMenuOpen(false)}
-                  focusRequestToken={searchFocusToken}
-                  onExpandChange={setIsSearchExpanded}
-                />
-                <MenuToggleButton
-                  isMenuOpen={true}
+                <div className={`relative z-[2] ${isSearchExpanded ? 'flex-1 flex justify-end' : ''}`}>
+                  <SearchExpand
+                    onCloseMenu={() => setIsMenuOpen(false)}
+                    focusRequestToken={searchFocusToken}
+                    onExpandChange={setIsSearchExpanded}
+                  />
+                </div>
+                <MenuButton
+                  open={true}
                   onClick={() => setIsMenuOpen(false)}
+                  ariaControls={id}
                 />
               </div>
             </div>
