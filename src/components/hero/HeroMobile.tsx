@@ -16,12 +16,12 @@ export const HeroMobile: React.FC = () => {
       }}
       className="relative w-full bg-[#000000] overflow-x-clip isolate"
     >
-      {/* a) GLOW layer (isolated below photo and text) */}
+      {/* a) GLOW layer (top-left ambient glow only; no right-side spot under photo) */}
       <div
         aria-hidden="true"
         style={{
           background:
-            'radial-gradient(70% 45% at 14% 4%, rgba(200, 0, 29, 0.30) 0%, rgba(143, 0, 20, 0.14) 40%, transparent 75%), radial-gradient(60% 40% at 82% 34%, rgba(255, 45, 61, 0.10) 0%, transparent 70%)',
+            'radial-gradient(70% 45% at 14% 4%, rgba(200, 0, 29, 0.30) 0%, rgba(143, 0, 20, 0.14) 40%, transparent 75%)',
           WebkitMaskImage: 'linear-gradient(to bottom, #000 55%, transparent 100%)',
           maskImage: 'linear-gradient(to bottom, #000 55%, transparent 100%)',
         }}
